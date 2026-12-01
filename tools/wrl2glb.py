@@ -157,7 +157,28 @@ def face_normals(T):
     return n, a
 
 
-def build_primitive(T, Minv, uvinfo, crease_deg=35.0):
+def relief_normals(fn, a, k=3.0, lo=0.5, hi=25.0, cap=40.0):
+    """Фрезеровка фасада: пологие скосы (несколько градусов к лицу) почти не видны на экране.
+    Усиливаем наклон их нормалей в k раз (только для света, геометрия не меняется),
+    чтобы клиент видел форму профиля — скос, валик, поле."""
+    D = fn[int(np.argmax(a))]                      # нормаль самой большой грани = лицо/тыл фасада
+    c = fn @ D
+    s = np.where(c < 0, -1.0, 1.0)
+    Ds = D[None, :] * s[:, None]                   # лицо или тыл — по стороне грани
+    cc = np.abs(c)
+    th = np.degrees(np.arccos(np.clip(cc, -1, 1)))
+    m = (th > lo) & (th < hi)
+    if not m.any():
+        return fn
+    t = fn[m] - Ds[m] * cc[m][:, None]
+    t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-12)
+    th2 = np.radians(np.minimum(th[m] * k, cap))
+    out = fn.copy()
+    out[m] = Ds[m] * np.cos(th2)[:, None] + t * np.sin(th2)[:, None]
+    return out
+
+
+def build_primitive(T, Minv, uvinfo, crease_deg=35.0, relief=False):
     """Треугольники (мм) -> индексированная сетка (м): pos, nrm, uv|None, idx."""
     n, a = face_normals(T)
     keep = a > 1e-6
@@ -165,6 +186,11 @@ def build_primitive(T, Minv, uvinfo, crease_deg=35.0):
     if not len(T):
         return None
     fn = n / a[:, None]
+    fn_geo = fn
+    if relief:
+        fn = relief_normals(fn, a)
+        n = fn * a[:, None]
+        crease_deg = min(crease_deg, 10.0)
     P = T.reshape(-1, 3)
     # сглаживание нормалей с порогом излома
     key = np.round(P * 100).astype(np.int64)
@@ -195,7 +221,7 @@ def build_primitive(T, Minv, uvinfo, crease_deg=35.0):
         W, H, grain = uvinfo
         L = np.c_[P, np.ones(len(P))] @ Minv.T
         L = L[:, :3]
-        ln = fn @ Minv[:3, :3].T
+        ln = fn_geo @ Minv[:3, :3].T
         dom = np.argmax(np.abs(ln), axis=1)
         dom = np.repeat(dom, 3)
         UV = np.zeros((len(P), 2))
@@ -403,6 +429,9 @@ def build(model_wrl, room_wrl, out_dir, title='', code='', draco=True, door_angl
             stem = os.path.splitext(os.path.basename(shp['tex']))[0]
             return 'tex:' + stem
         c = shp['color']
+        if any(re.search(r'IN09\d|alyuminiev', nn, re.I) for nn, _ in part['path']) and not (
+                'stekl' in part['raw'].lower() or shp['transp'] > 0.3):
+            return 'blackmetal'       # рамка алюминиевого фасада (INTEGRO чёрный) — матовый чёрный
         if c == (0.0, 1.0, 0.0):      # «зелёная» фурнитура Базиса
             raw = part['raw'].lower()
             if 'stekl' in raw or 'glass' in raw:
@@ -445,6 +474,8 @@ def build(model_wrl, room_wrl, out_dir, title='', code='', draco=True, door_angl
             spec = {'color': (0.75, 0.76, 0.78), 'metal': 0.85, 'rough': 0.35, 'label': 'Металл'}
         elif mkey == 'glass':
             spec = {'color': (0.86, 0.9, 0.92), 'rough': 0.05, 'opacity': 0.22, 'label': 'Стекло'}
+        elif mkey == 'blackmetal':
+            spec = {'color': (0.035, 0.035, 0.038), 'rough': 0.5, 'label': 'Алюминий чёрный'}
         elif mkey == 'black':
             spec = {'color': (0.06, 0.06, 0.06), 'rough': 0.6, 'label': 'Пластик чёрный'}
         else:
@@ -542,7 +573,8 @@ def build(model_wrl, room_wrl, out_dir, title='', code='', draco=True, door_angl
             if uvinfo:
                 # картинка покрывает W мм по ширине, высота — по пропорциям картинки
                 uvinfo = (spec['W'], spec['W'] * spec['px'][1] / spec['px'][0], grain)
-            prim = build_primitive(T, Minv, uvinfo)
+            relief = mk.startswith('tex:') and (pp['kind'] == 'facade' or 'Fasad' in pp['raw'] or 'Фасад' in pp['raw'])
+            prim = build_primitive(T, Minv, uvinfo, relief=relief)
             if prim is None:
                 continue
             total_tris += len(prim[3]) // 3

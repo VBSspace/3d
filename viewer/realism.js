@@ -110,7 +110,14 @@ export function enhanceMaterials(meshes, renderer) {
     }
     if (name.startsWith('tex:')) {
       const code = name.slice(4);
-      if (isMetal(code)) {
+      if (isMetal(code) && /чёрн|черн|9005|black/i.test(code)) {
+        // чёрный металл (RAL 9005, оникс, терра): матовый чёрный, не серебро
+        Object.assign(mat, { metalness: 0.2, roughness: 0.5, envMapIntensity: 0.35 });
+        mat.color.setRGB(0.035, 0.035, 0.038);
+      } else if (isMetal(code) && /бел|9016|white/i.test(code)) {
+        Object.assign(mat, { metalness: 0, roughness: 0.4, envMapIntensity: 0.6 });
+        mat.color.setRGB(0.86, 0.86, 0.84);
+      } else if (isMetal(code)) {
         Object.assign(mat, { metalness: 1, roughness: 0.22, envMapIntensity: 1.3 });
         mat.color.setRGB(0.86, 0.87, 0.89);
       } else {
@@ -120,7 +127,7 @@ export function enhanceMaterials(meshes, renderer) {
       }
     } else if (name === 'steel') {
       Object.assign(mat, { metalness: 1, roughness: 0.25, envMapIntensity: 1.3 });
-    } else if (name === 'black') {
+    } else if (name === 'black' || name === 'blackmetal') {
       Object.assign(mat, { roughness: 0.55, envMapIntensity: 0.5 });
     } else if (name.startsWith('col:')) {
       // бытовая техника: белая эмаль/пластик, тёмное стекло люка, хром
