@@ -1704,7 +1704,7 @@
     3
    ],
    "kind": "facade",
-   "material": "Металл",
+   "material": "Пластик чёрный",
    "block": "b45"
   },
   {
@@ -1716,7 +1716,7 @@
     3
    ],
    "kind": "facade",
-   "material": "Металл",
+   "material": "Пластик чёрный",
    "block": "b45"
   },
   {
@@ -1728,7 +1728,7 @@
     3
    ],
    "kind": "facade",
-   "material": "Металл",
+   "material": "Пластик чёрный",
    "block": "b45"
   },
   {
@@ -1740,7 +1740,7 @@
     3
    ],
    "kind": "facade",
-   "material": "Металл",
+   "material": "Пластик чёрный",
    "block": "b45"
   },
   {
@@ -1848,7 +1848,7 @@
     4
    ],
    "kind": "facade",
-   "material": "Металл, Стекло",
+   "material": "Стекло",
    "block": "b44"
   },
   {
@@ -2201,7 +2201,7 @@
     2
    ],
    "kind": "hardware",
-   "material": "Стекло Белое",
+   "material": "Стекло",
    "block": "b49"
   },
   {
@@ -2213,7 +2213,7 @@
     10
    ],
    "kind": "panel",
-   "material": "Стекло Белое",
+   "material": "Стекло",
    "block": "b49"
   },
   {
@@ -2225,7 +2225,7 @@
     3
    ],
    "kind": "hardware",
-   "material": "Стекло Белое",
+   "material": "Стекло",
    "block": "b49"
   },
   {
@@ -5254,7 +5254,7 @@
   },
   "tex:Стекло": {
    "name": "Стекло",
-   "texture": "Стекло.jpg"
+   "texture": null
   },
   "col:#333333": {
    "name": "col:#333333",
@@ -5264,8 +5264,16 @@
    "name": "Профиль FM1-F чёрный",
    "texture": "Профиль FM1-F чёрный.jpg"
   },
+  "black": {
+   "name": "Пластик чёрный",
+   "texture": null
+  },
   "col:#3e3e3e": {
    "name": "col:#3e3e3e",
+   "texture": null
+  },
+  "glass": {
+   "name": "Стекло",
    "texture": null
   },
   "tex:Профиль FM1-F белый матовый": {
@@ -5273,8 +5281,8 @@
    "texture": "Профиль FM1-F белый матовый.jpg"
   },
   "tex:Стекло Белое": {
-   "name": "Стекло Белое",
-   "texture": "Стекло Белое.jpg"
+   "name": "Стекло",
+   "texture": null
   },
   "col:#f0f0ec": {
    "name": "col:#f0f0ec",

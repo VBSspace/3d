@@ -405,7 +405,9 @@ def build(model_wrl, room_wrl, out_dir, title='', code='', draco=True, door_angl
         c = shp['color']
         if c == (0.0, 1.0, 0.0):      # «зелёная» фурнитура Базиса
             raw = part['raw'].lower()
-            return 'black' if ('chern' in raw or 'black' in raw) else 'steel'
+            if 'stekl' in raw or 'glass' in raw:
+                return 'glass'                                            # стекло во вставке фасада
+            return 'black' if ('chern' in raw or 'black' in raw or 'onyx' in raw or 'oniks' in raw or '_ons' in raw or 'terra' in raw or 'integro' in raw) else 'steel'   # оникс/терра/INTEGRO — чёрные
         return 'col:' + hexcolor(c) + (':t%.2f' % shp['transp'] if shp['transp'] > 0 else '')
 
     mat_specs = {}
@@ -420,7 +422,18 @@ def build(model_wrl, room_wrl, out_dir, title='', code='', draco=True, door_angl
             rec = cat.get(stem.lower())
             W, H = (rec[1], rec[2]) if rec else (1000.0, 1000.0)
             spec = {'color': (1, 1, 1), 'rough': 0.7, 'W': W, 'H': H, 'label': pretty_material(stem, cat)}
-            if 'сталь' in stem.lower() or 'хром' in stem.lower() or 'steel' in stem.lower():
+            low = stem.lower()
+            if 'стекл' in low or 'glass' in low or shp.get('transp', 0) > 0.3:
+                # стекло (текстура «Стекло…» из Базиса) — прозрачное; «белое» — чуть плотнее
+                spec = {'color': (0.93, 0.95, 0.96) if 'бел' in low else (0.86, 0.9, 0.92), 'rough': 0.05,
+                        'opacity': 0.4 if 'бел' in low else 0.22, 'label': 'Стекло'}
+            elif ('сталь' in low or 'steel' in low) and ('чёрн' in low or 'черн' in low or '9005' in low):
+                spec.update(color=(0.05, 0.05, 0.055), metal=0.6, rough=0.45)   # чёрный металл: рамки, петли оникс, ручки
+                spec.pop('W')
+            elif ('сталь' in low or 'steel' in low) and ('бел' in low or '9016' in low):
+                spec.update(color=(0.9, 0.9, 0.88), metal=0.3, rough=0.4)
+                spec.pop('W')
+            elif 'сталь' in low or 'хром' in low or 'steel' in low:
                 spec.update(color=(0.78, 0.79, 0.8), metal=0.9, rough=0.3)
                 spec.pop('W')
             elif path:
@@ -430,6 +443,8 @@ def build(model_wrl, room_wrl, out_dir, title='', code='', draco=True, door_angl
                 log('  нет текстуры', stem)
         elif mkey == 'steel':
             spec = {'color': (0.75, 0.76, 0.78), 'metal': 0.85, 'rough': 0.35, 'label': 'Металл'}
+        elif mkey == 'glass':
+            spec = {'color': (0.86, 0.9, 0.92), 'rough': 0.05, 'opacity': 0.22, 'label': 'Стекло'}
         elif mkey == 'black':
             spec = {'color': (0.06, 0.06, 0.06), 'rough': 0.6, 'label': 'Пластик чёрный'}
         else:
