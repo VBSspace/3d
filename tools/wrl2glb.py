@@ -490,8 +490,8 @@ def build(model_wrl, room_wrl, out_dir, title='', code='', draco=True, door_angl
             low = stem.lower()
             if 'стекл' in low or 'glass' in low or shp.get('transp', 0) > 0.3:
                 # стекло (текстура «Стекло…» из Базиса) — прозрачное; «белое» — чуть плотнее
-                spec = {'color': (0.93, 0.95, 0.96) if 'бел' in low else (0.86, 0.9, 0.92), 'rough': 0.05,
-                        'opacity': 0.4 if 'бел' in low else 0.22, 'label': 'Стекло'}
+                # «Стекло белое» в Базисе = обычное прозрачное (осветлённое) — тоже чистое, не матовое
+                spec = {'color': (0.9, 0.95, 0.95), 'rough': 0.02, 'opacity': 0.12, 'label': 'Стекло'}
             elif ('сталь' in low or 'steel' in low) and ('чёрн' in low or 'черн' in low or '9005' in low):
                 spec.update(color=(0.015, 0.015, 0.016), metal=0.2, rough=0.5)   # чёрный металл: рамки, петли оникс, ручки
                 spec.pop('W')
@@ -509,7 +509,7 @@ def build(model_wrl, room_wrl, out_dir, title='', code='', draco=True, door_angl
         elif mkey == 'steel':
             spec = {'color': (0.75, 0.76, 0.78), 'metal': 0.85, 'rough': 0.35, 'label': 'Металл'}
         elif mkey == 'glass':
-            spec = {'color': (0.86, 0.9, 0.92), 'rough': 0.05, 'opacity': 0.22, 'label': 'Стекло'}
+            spec = {'color': (0.9, 0.95, 0.95), 'rough': 0.02, 'opacity': 0.12, 'label': 'Стекло'}
         elif mkey == 'blackmetal':
             spec = {'color': (0.012, 0.012, 0.013), 'rough': 0.5, 'label': 'Алюминий чёрный'}
         elif mkey == 'black':

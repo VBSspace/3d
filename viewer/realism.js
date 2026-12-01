@@ -108,7 +108,11 @@ export function enhanceMaterials(meshes, renderer) {
       mat.map.anisotropy = aniso;
       mat.map.needsUpdate = true;
     }
-    if (name.startsWith('tex:')) {
+    if (name.startsWith('tex:') && /стекл|glass/i.test(name)) {
+      // стекло (в т. ч. «Стекло белое» = обычное прозрачное): чистое, без мутности, с бликами
+      Object.assign(mat, { metalness: 0, roughness: 0.02, envMapIntensity: 1.8, transparent: true, opacity: 0.12, depthWrite: false });
+      mat.color.setRGB(0.9, 0.95, 0.95);
+    } else if (name.startsWith('tex:')) {
       const code = name.slice(4);
       if (isMetal(code) && /чёрн|черн|9005|black/i.test(code)) {
         // чёрный металл (RAL 9005, оникс, терра): матовый чёрный, не серебро
@@ -227,7 +231,8 @@ function tileTexture(renderer) {
 export function buildRoom({ scene, renderer, roomMeshes, parts, MM, wallColor, floor: floorOpt }) {
   const walls = [];
   // цвет стен — из model.json проекта (wallColor), по умолчанию светлый
-  const wallMat = new THREE.MeshStandardMaterial({ color: wallColor || 0xeee9e2, roughness: 0.93, metalness: 0, side: THREE.DoubleSide });
+  const wallMat = new THREE.MeshStandardMaterial({ color: wallColor || 0xeee9e2, roughness: 0.93, metalness: 0, side: THREE.DoubleSide,
+    polygonOffset: true, polygonOffsetFactor: 4, polygonOffsetUnits: 8 });   // фартук/молдинг на стене не мерцают
   for (const m of roomMeshes) {
     const info = parts.get(m.userData.pid);
     if (!info || info.kind !== 'wall') continue;
