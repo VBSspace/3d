@@ -887,14 +887,34 @@ def build(model_wrl, room_wrl, out_dir, title='', code='', draco=True, door_angl
             # Элемент помещения с кодом декора мебели в имени («Фартук — плитка в декоре F206 …»)
             # показываем в этом декоре: текстура та же, что у детали мебели (столешница и т. п.).
             tex_key = None
-            if full and not (shp['transp'] > 0.3):
+            photo = os.path.splitext(room_wrl)[0] + ' — ' + nm + '.jpg' if room_wrl else ''
+            if photo and os.path.isfile(photo):
+                # фото отделки (фартук по фото с объекта): «<стены по замеру> — <Имя элемента>.jpg» рядом со стенами —
+                # картинка растягивается на элемент целиком, глянец
+                is_wall = False
+                jb, px = jpeg_bytes(photo)
+                mi = glb.material('photo:' + nm, {'color': (1, 1, 1), 'rough': 0.12, 'jpeg': jb, 'px': px,
+                                                  'label': nm})
+                prim = build_primitive(T, np.eye(4), None, crease_deg=20)
+                if prim is not None:
+                    pos = prim[0] * 1000.0
+                    ext = bmax - bmin
+                    hz = 0 if ext[0] >= ext[2] else 2
+                    u = (pos[:, hz] - bmin[hz]) / max(ext[hz], 1e-6)
+                    v = (bmax[1] - pos[:, 1]) / max(ext[1], 1e-6)
+                    prim = (prim[0], prim[1], np.c_[u, v].astype(np.float32), prim[3])
+                log('  помещение: «%s» — по фото %s' % (nm, os.path.basename(photo)))
+                tex_key = 'photo'
+            if not tex_key and full and not (shp['transp'] > 0.3):
                 for k, sp in mat_specs.items():
                     if k.startswith('tex:') and sp.get('jpeg'):
                         code = k[4:].split()[0]
                         if len(code) >= 3 and re.search(r'(?<![\w])' + re.escape(code) + r'(?![\w])', full, re.I):
                             tex_key = k
                             break
-            if tex_key:
+            if tex_key == 'photo':
+                pass
+            elif tex_key:
                 is_wall = False                    # отделка на стене — элемент помещения, не сама стена
                 sp = mat_specs[tex_key]
                 mi = glb.material(tex_key, sp)
