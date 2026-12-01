@@ -342,7 +342,7 @@ function modeChip(text, btn, fn) {
 async function load() {
   const base = new URL('.', location.href);
   const bar = $('#loader .bar i');
-  const res = await fetch(new URL('model.json', base));
+  const res = await fetch(new URL('model.json', base), { cache: 'no-cache' });   // всегда свежая версия проекта
   if (!res.ok) throw new Error('model.json не найден');
   S.data = await res.json();
   // фон страницы и яркость сцены — настройки проекта (model.json), по умолчанию как раньше
@@ -354,7 +354,7 @@ async function load() {
   if (S.data.exposure) renderer.toneMappingExposure = S.data.exposure;
   const draco = new DRACOLoader().setDecoderPath(DRACO_PATH);
   const loader = new GLTFLoader().setDRACOLoader(draco);
-  const gltf = await new Promise((ok, fail) => loader.load(new URL('model.glb', base).href, ok,
+  const gltf = await new Promise((ok, fail) => loader.load(new URL('model.glb' + (S.data.glbVersion ? '?v=' + S.data.glbVersion : ''), base).href, ok,
     (e) => { if (e.total) bar.style.width = Math.max(5, (e.loaded / e.total) * 100) + '%'; }, fail));
   bar.style.width = '100%';
   setup(gltf.scene);

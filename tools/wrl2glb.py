@@ -457,7 +457,7 @@ def build(model_wrl, room_wrl, out_dir, title='', code='', draco=True, door_angl
                 spec = {'color': (0.93, 0.95, 0.96) if 'бел' in low else (0.86, 0.9, 0.92), 'rough': 0.05,
                         'opacity': 0.4 if 'бел' in low else 0.22, 'label': 'Стекло'}
             elif ('сталь' in low or 'steel' in low) and ('чёрн' in low or 'черн' in low or '9005' in low):
-                spec.update(color=(0.05, 0.05, 0.055), metal=0.6, rough=0.45)   # чёрный металл: рамки, петли оникс, ручки
+                spec.update(color=(0.015, 0.015, 0.016), metal=0.2, rough=0.5)   # чёрный металл: рамки, петли оникс, ручки
                 spec.pop('W')
             elif ('сталь' in low or 'steel' in low) and ('бел' in low or '9016' in low):
                 spec.update(color=(0.9, 0.9, 0.88), metal=0.3, rough=0.4)
@@ -475,12 +475,14 @@ def build(model_wrl, room_wrl, out_dir, title='', code='', draco=True, door_angl
         elif mkey == 'glass':
             spec = {'color': (0.86, 0.9, 0.92), 'rough': 0.05, 'opacity': 0.22, 'label': 'Стекло'}
         elif mkey == 'blackmetal':
-            spec = {'color': (0.035, 0.035, 0.038), 'rough': 0.5, 'label': 'Алюминий чёрный'}
+            spec = {'color': (0.012, 0.012, 0.013), 'rough': 0.5, 'label': 'Алюминий чёрный'}
         elif mkey == 'black':
-            spec = {'color': (0.06, 0.06, 0.06), 'rough': 0.6, 'label': 'Пластик чёрный'}
+            spec = {'color': (0.015, 0.015, 0.015), 'rough': 0.6, 'label': 'Пластик чёрный'}
         else:
             c = shp['color']
-            spec = {'color': c, 'rough': 0.55, 'label': ''}
+            # цвет из Базиса — sRGB; в glTF baseColorFactor — линейный (иначе тёмное выходит серым)
+            lin = tuple((v / 12.92) if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in c)
+            spec = {'color': lin, 'rough': 0.55, 'label': ''}
             if shp['transp'] > 0:
                 spec['opacity'] = round(1 - shp['transp'], 3)
         mat_specs[mkey] = spec

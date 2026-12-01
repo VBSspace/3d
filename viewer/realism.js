@@ -113,7 +113,7 @@ export function enhanceMaterials(meshes, renderer) {
       if (isMetal(code) && /чёрн|черн|9005|black/i.test(code)) {
         // чёрный металл (RAL 9005, оникс, терра): матовый чёрный, не серебро
         Object.assign(mat, { metalness: 0.2, roughness: 0.5, envMapIntensity: 0.35 });
-        mat.color.setRGB(0.035, 0.035, 0.038);
+        mat.color.setRGB(0.015, 0.015, 0.016);
       } else if (isMetal(code) && /бел|9016|white/i.test(code)) {
         Object.assign(mat, { metalness: 0, roughness: 0.4, envMapIntensity: 0.6 });
         mat.color.setRGB(0.86, 0.86, 0.84);

@@ -196,6 +196,9 @@ def main():
         data['floor'] = {'type': ft, 'color': fc or '#c4a27c'}
     if a.alias:
         data['materialAlias'] = dict(x.split('=', 1) for x in a.alias.split(';') if '=' in x)
+    import hashlib
+    with open(os.path.join(out, 'model.glb'), 'rb') as f:
+        data['glbVersion'] = hashlib.sha1(f.read()).hexdigest()[:8]   # браузер не держит старую модель
     with open(os.path.join(out, 'model.json'), 'w', encoding='utf-8') as f:
         json.dump(data, f, ensure_ascii=False, indent=1)
     url = write_index(out, a.title, folder)
