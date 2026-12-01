@@ -108,7 +108,7 @@ export function enhanceMaterials(meshes, renderer) {
       mat.map.anisotropy = aniso;
       mat.map.needsUpdate = true;
     }
-    if (name.startsWith('tex:') && /стекл|glass/i.test(name)) {
+    if ((name.startsWith('tex:') && /стекл|glass/i.test(name)) || name === 'glass') {
       // стекло (в т. ч. «Стекло белое» = обычное прозрачное): чистое, без мутности, с бликами
       Object.assign(mat, { metalness: 0, roughness: 0.02, envMapIntensity: 0.08, transparent: true, opacity: 0.06, depthWrite: false });   // сильное отражение окружения делало стекло молочным
       mat.color.setRGB(0.9, 0.95, 0.95);
