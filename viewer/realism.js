@@ -238,6 +238,11 @@ export function buildRoom({ scene, renderer, roomMeshes, parts, MM, wallColor, f
     m.receiveShadow = true;
     walls.push({ mesh: m, min: new THREE.Vector3(...info.min).multiplyScalar(MM), max: new THREE.Vector3(...info.max).multiplyScalar(MM) });
   }
+  // молдинги на стенах — того же цвета и материала, что стена (как в жизни: окрашены вместе со стеной)
+  for (const m of roomMeshes) {
+    const info = parts.get(m.userData.pid);
+    if (info && info.kind !== 'wall' && /^Молдинг/.test(info.name || '')) { m.material = wallMat; m.userData.orig = wallMat; m.castShadow = true; m.receiveShadow = true; }
+  }
   if (!walls.length) return null;
   const rmin = walls.reduce((a, w) => a.min(w.min), new THREE.Vector3(Infinity, Infinity, Infinity));
   const rmax = walls.reduce((a, w) => a.max(w.max), new THREE.Vector3(-Infinity, -Infinity, -Infinity));

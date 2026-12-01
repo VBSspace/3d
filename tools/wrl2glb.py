@@ -130,6 +130,42 @@ def shape_tris(shp):
     return shp['pts'][idx]
 
 
+def molding_tris(shp, wall_z=0.0, depth=15.0):
+    """Молдинг на стене (плоские полосы из замера) -> объёмный ступенчатый профиль:
+    основание 60 % глубины + валик по центру. Треугольники, мм."""
+    ci = list(shp['ci']); P = np.asarray(shp['pts'], float)
+    polys, cur = [], []
+    for i in ci:
+        if i < 0:
+            if len(cur) >= 3: polys.append(cur)
+            cur = []
+        else:
+            cur.append(int(i))
+    if len(cur) >= 3: polys.append(cur)
+    out, seen = [], set()
+    for q in polys:
+        a, b = P[q].min(0), P[q].max(0)
+        wx, wy = b[0] - a[0], b[1] - a[1]
+        if wx < 1 or wy < 1:
+            continue
+        for inset, d in ((0.0, depth * 0.6), (0.3, depth)):
+            if wx < wy:
+                xa, xb, ya, yb = a[0] + wx * inset, b[0] - wx * inset, a[1], b[1]
+            else:
+                xa, xb, ya, yb = a[0], b[0], a[1] + wy * inset, b[1] - wy * inset
+            k = tuple(int(round(v)) for v in (xa, xb, ya, yb, d))
+            if k in seen:
+                continue
+            seen.add(k)
+            z0, z1 = wall_z, wall_z + d
+            v = np.array([[xa, ya, z0], [xb, ya, z0], [xb, yb, z0], [xa, yb, z0],
+                          [xa, ya, z1], [xb, ya, z1], [xb, yb, z1], [xa, yb, z1]])
+            for f in ((4, 5, 6), (4, 6, 7), (0, 1, 5), (0, 5, 4), (1, 2, 6), (1, 6, 5),
+                      (2, 3, 7), (2, 7, 6), (3, 0, 4), (3, 4, 7)):
+                out.append(v[list(f)])
+    return np.array(out) if out else np.zeros((0, 3, 3))
+
+
 def decimate(T, cell):
     """Кластеризация вершин: сетка cell мм, вырожденные треугольники отбрасываются."""
     if cell <= 0 or not len(T):
@@ -912,7 +948,17 @@ def build(model_wrl, room_wrl, out_dir, title='', code='', draco=True, door_angl
                         if len(code) >= 3 and re.search(r'(?<![\w])' + re.escape(code) + r'(?![\w])', full, re.I):
                             tex_key = k
                             break
-            if tex_key == 'photo':
+            if not tex_key and nm.startswith('Молдинг'):
+                is_wall = False
+                Tm = molding_tris(shp)
+                if len(Tm):
+                    T = Tm
+                    P = T.reshape(-1, 3); bmin, bmax = P.min(0), P.max(0)
+                mi = glb.material('room_molding', {'color': (0.85, 0.82, 0.77), 'rough': 0.9, 'label': 'Молдинг'})
+                prim = build_primitive(T, np.eye(4), None, crease_deg=20)
+                log('  помещение: «%s» — объёмный, в цвет стены' % nm)
+                tex_key = 'molding'
+            if tex_key in ('photo', 'molding'):
                 pass
             elif tex_key:
                 is_wall = False                    # отделка на стене — элемент помещения, не сама стена
