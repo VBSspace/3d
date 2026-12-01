@@ -872,25 +872,46 @@ def build(model_wrl, room_wrl, out_dir, title='', code='', draco=True, door_angl
             ext = T.reshape(-1, 3).max(0) - T.reshape(-1, 3).min(0)
             big = sorted(ext)
             is_wall = shp['transp'] > 0.3 or (big[0] < 30 and big[1] > 900 and big[2] > 900)
-            mk = 'room_wall' if is_wall else 'room:' + hexcolor(shp['color'])
-            spec = {'color': shp['color'], 'rough': 0.9, 'label': ''}
-            if is_wall:
-                spec['opacity'] = 0.25          # 75 % прозрачности
-            mi = glb.material(mk, spec)
-            prim = build_primitive(T, np.eye(4), None, crease_deg=20)
-            if prim is None:
-                continue
-            rid = 'r%d' % (j + 1)
-            glb.mesh(rid, [prim + (mi,)])
             P = T.reshape(-1, 3)
             bmin, bmax = P.min(0), P.max(0)
             c = (bmin + bmax) / 2
             nm = 'Стена' if is_wall else 'Элемент помещения'
+            full = ''
             if shp.get('path'):
-                nm = short_room_name(rus(shp['path'][-1][0])) or nm
+                full = rus(shp['path'][-1][0])
+                nm = short_room_name(full) or nm
             if names:
                 best = min(names, key=lambda q: float(np.sum((np.array(q[1]) - c) ** 2)))
+                full = best[0]
                 nm = short_room_name(best[0]) or nm
+            # Элемент помещения с кодом декора мебели в имени («Фартук — плитка в декоре F206 …»)
+            # показываем в этом декоре: текстура та же, что у детали мебели (столешница и т. п.).
+            tex_key = None
+            if full and not (shp['transp'] > 0.3):
+                for k, sp in mat_specs.items():
+                    if k.startswith('tex:') and sp.get('jpeg'):
+                        code = k[4:].split()[0]
+                        if len(code) >= 3 and re.search(r'(?<![\w])' + re.escape(code) + r'(?![\w])', full, re.I):
+                            tex_key = k
+                            break
+            if tex_key:
+                is_wall = False                    # отделка на стене — элемент помещения, не сама стена
+                sp = mat_specs[tex_key]
+                mi = glb.material(tex_key, sp)
+                long_ax = int(np.argmax(bmax - bmin))
+                prim = build_primitive(T, np.eye(4), (sp['W'], sp['W'] * sp['px'][1] / sp['px'][0], long_ax), crease_deg=20)
+                log('  помещение: «%s» — декор %s' % (nm, tex_key[4:]))
+            else:
+                mk = 'room_wall' if is_wall else 'room:' + hexcolor(shp['color'])
+                spec = {'color': shp['color'], 'rough': 0.9, 'label': ''}
+                if is_wall:
+                    spec['opacity'] = 0.25          # 75 % прозрачности
+                mi = glb.material(mk, spec)
+                prim = build_primitive(T, np.eye(4), None, crease_deg=20)
+            if prim is None:
+                continue
+            rid = 'r%d' % (j + 1)
+            glb.mesh(rid, [prim + (mi,)])
             world_min = np.minimum(world_min, bmin)
             world_max = np.maximum(world_max, bmax)
             room_parts.append({'id': rid, 'name': nm, 'kind': 'wall' if is_wall else 'room',
