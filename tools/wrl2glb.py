@@ -31,7 +31,7 @@ SKIP_NODE = re.compile(r'^(Otverstie|Liniya_styka|Gabaritnaya_ramka|Otv\.)', re.
 HARDWARE = re.compile(r'^(Petlya|Podpyatnik|Opora|Ruchka|Napravlyayushch|Zashch|Zamok|Shtanga|'
                       r'Kreplenie|Konfirmat|Evrovint|Ekstsentrik|Polkoderzhatel|Ogranichitel|Dovodchik|'
                       r'Kronshteyn|Nozhka|Profil|Truba|Shtangoderzhatel|Tolkatel|Push|Tip)', re.I)
-DOOR = re.compile(r'^Dver', re.I)
+DOOR = re.compile(r'^(Dver|\d+(?:\.\d+)+_Fasad(?!.*posudomo))', re.I)   # «Дверь…» или блок фасада с номером «N.k Фасад …» (порядок bvsspace: фасад, петли и ручка — в блоке; ПММ — не дверь)
 SLIDE = re.compile(r'(Yashchik|Yashik|Vydvizhn|otkatn|Vykatn)', re.I)
 PLATE = re.compile(r'^(Krestoobr|.*otvetnaya_planka)', re.I)
 PANELISH = re.compile(r'^(Bok|Dno|Fasad|Frontal|Polk|Stoyk|Krysh|Stenk|St\._|Zadn|Peregorod|Tsokol|'
@@ -640,8 +640,20 @@ def build(model_wrl, room_wrl, out_dir, title='', code='', draco=True, door_angl
         return front_default.copy()
 
     # выдвижные (сначала — чтобы двери внутри знали родителя)
+    def _is_slide(nm):
+        # модуль «N …» (целый номер) — не ящик, даже если в названии «2 ящика»
+        return bool(SLIDE.search(nm)) and not re.match(r'^\d+_', nm)
+
+    def _slide_above(u):
+        par = nodes[u]['parent']
+        while par is not None:
+            if _is_slide(nodes[par]['name']):
+                return True
+            par = nodes[par]['parent']
+        return False
+
     for u, n in sorted(nodes.items()):
-        if SLIDE.search(n['name']) and u not in part_uids:
+        if _is_slide(n['name']) and u not in part_uids and not _slide_above(u):   # вложенный выдвижной едет с внешним
             plist = parts_under(u)
             if not plist:
                 continue
