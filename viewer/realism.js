@@ -4,6 +4,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
 import { Pass, FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 
 // Тонкое затенение кромок (cavity): тёмная линия во внутренних углах, светлая — на рёбрах.
@@ -85,8 +86,12 @@ export function createPost(renderer, scene, camera, { mobile }) {
   const cavity = new CavityPass(ao, camera, { radius: Math.min(2, Math.max(1, renderer.getPixelRatio())) });
   composer.addPass(cavity);
   composer.addPass(new OutputPass());
+  // финальное сглаживание всей картинки: тени в углах и линии кромок считаются без MSAA и давали «лесенку»
+  const pr = renderer.getPixelRatio();
+  const smaa = new SMAAPass(size.x * pr, size.y * pr);
+  composer.addPass(smaa);
   return {
-    composer, ao, cavity,
+    composer, ao, cavity, smaa,
     render() { composer.render(); },
     setSize(w, h) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h); },
   };

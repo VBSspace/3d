@@ -1430,6 +1430,7 @@ function setDpr(v) {
 function adaptQuality(raw) {
   if (!S.root || raw > 0.25 || document.hidden) return;       // вкладка была скрыта — не считаем
   if (!S.loadedAt || performance.now() - S.loadedAt < 5000) return;   // первые секунды — подготовка графики, не мерить
+  if (!busy()) return;      // скорость важна только когда модель крутят или что-то движется; в покое — полная чёткость
   if (failedAt < 9 && performance.now() - lastDown > 30000) failedAt = 9;  // через 30 с можно попробовать снова
   winT += raw; winN++;
   if (winT < 1.5) return;
