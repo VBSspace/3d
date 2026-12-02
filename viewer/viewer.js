@@ -16,6 +16,8 @@ const $ = (s, r = document) => r.querySelector(s);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const isTouch = matchMedia('(hover: none)').matches || 'ontouchstart' in window;
+// телефон = сенсор и маленький экран; планшеты (iPad) получают полное качество, как компьютер
+const isPhone = isTouch && Math.min(screen.width, screen.height) < 700;
 const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* приватный режим */ } } };
 
@@ -68,7 +70,7 @@ const stage = $('#stage');
 // фон прозрачный — его цвет задаёт страница, поэтому он не искажается тон-маппингом
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: false });
 renderer.setClearColor(0x000000, 0);
-renderer.setPixelRatio(Math.min(devicePixelRatio, isTouch ? 1.5 : 2));   // на телефоне ×1,5 — заметно легче, глазом почти не видно
+renderer.setPixelRatio(Math.min(devicePixelRatio, isPhone ? 1.5 : 2));   // на телефоне ×1,5 — заметно легче, глазом почти не видно
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -98,7 +100,7 @@ controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
 
 // постобработка: мягкие тени в углах и стыках (если видеокарта не тянет — отключится сама)
 let post = null;
-try { post = createPost(renderer, scene, camera, { mobile: isTouch }); } catch (e) { console.warn('без постобработки', e); }
+try { post = createPost(renderer, scene, camera, { mobile: isPhone }); } catch (e) { console.warn('без постобработки', e); }
 if (post && new URLSearchParams(location.search).has('nocavity')) post.cavity.enabled = false;   // для сравнения
 function draw() { if (post) post.render(); else renderer.render(scene, camera); }
 
@@ -108,11 +110,11 @@ const hemi = new THREE.HemisphereLight(0xffffff, 0xd8cfc4, 0.4);
 scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff6ec, 2.2);
 sun.castShadow = true;
-sun.shadow.mapSize.set(isTouch ? 1024 : 2048, isTouch ? 1024 : 2048);
+sun.shadow.mapSize.set(isPhone ? 1024 : 2048, isPhone ? 1024 : 2048);
 sun.shadow.bias = -0.0006;
 sun.shadow.normalBias = 0.02;
-sun.shadow.radius = isTouch ? 9 : 14;
-sun.shadow.blurSamples = isTouch ? 10 : 20;
+sun.shadow.radius = isPhone ? 9 : 14;
+sun.shadow.blurSamples = isPhone ? 10 : 20;
 const fill = new THREE.DirectionalLight(0xf3f0ff, 0.6);
 fill.target = sun.target;
 scene.add(sun, sun.target, fill);
@@ -424,7 +426,7 @@ function setup(root) {
   if (S.room) floor.position.y -= 0.002;
   buildMovers();
   scene.updateMatrixWorld(true);
-  S.leds = buildLeds({ parts: S.parts, meshOf: partObject, MM, mobile: isTouch,
+  S.leds = buildLeds({ parts: S.parts, meshOf: partObject, MM, mobile: isPhone,
     solids: [...S.partMeshes, ...S.roomMeshes].filter((m) => S.parts.get(m.userData.pid)?.kind !== 'light') });
   S.ledsOn = !!S.leds;
   collectShadowLights();
@@ -444,6 +446,7 @@ function setup(root) {
   buildUI();
   setView('3d', false);
   $('#loader').classList.add('hide');
+  S.loadedAt = performance.now();
   setTimeout(() => $('#loader').remove(), 600);
   if (!store.get('bvs_hint_seen', false) || isTouch) showHint();
   initNotes();
@@ -1416,7 +1419,7 @@ controls.addEventListener('change', () => { if (!S.idle) lastMotion = performanc
 function busy() {
   return dragging || moving || !!S.anim || !!S.tour || performance.now() - lastMotion < 250;
 }
-const MAX_DPR = Math.min(devicePixelRatio, isTouch ? 1.5 : 2);
+const MAX_DPR = Math.min(devicePixelRatio, isPhone ? 1.5 : 2);
 let dpr = renderer.getPixelRatio(), winT = 0, winN = 0, goodWins = 0, failedAt = 9, lastDown = 0;
 function setDpr(v) {
   dpr = v;
@@ -1426,6 +1429,8 @@ function setDpr(v) {
 }
 function adaptQuality(raw) {
   if (!S.root || raw > 0.25 || document.hidden) return;       // вкладка была скрыта — не считаем
+  if (!S.loadedAt || performance.now() - S.loadedAt < 5000) return;   // первые секунды — подготовка графики, не мерить
+  if (failedAt < 9 && performance.now() - lastDown > 30000) failedAt = 9;  // через 30 с можно попробовать снова
   winT += raw; winN++;
   if (winT < 1.5) return;
   const avg = winT / winN;
@@ -1438,7 +1443,7 @@ function adaptQuality(raw) {
   } else if (avg > 1 / 26 && dpr <= 1 && !S.lowPower) {         // совсем слабо — без мягких теней
     S.lowPower = true;
   } else if (avg < 1 / 55 && dpr < MAX_DPR && dpr + 0.25 < failedAt && performance.now() - lastDown > 10000) {
-    if (++goodWins >= 3) { goodWins = 0; setDpr(Math.min(MAX_DPR, dpr + 0.25)); }
+    if (++goodWins >= 2) { goodWins = 0; setDpr(Math.min(MAX_DPR, dpr + 0.25)); }
   } else goodWins = 0;
 }
 
