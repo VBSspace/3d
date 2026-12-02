@@ -92,8 +92,9 @@ export function createPost(renderer, scene, camera, { mobile, touch }) {
   composer.addPass(smaa);
   // облегчённый кадр на время движения: та же сцена, 60 % чёткости, без AO/кромок/SMAA.
   // Размер холста не меняется — нет белых вспышек; после остановки рисуется полный кадр.
-  const FAST = touch ? 0.5 : 0.6;                    // iPad/телефон — ещё легче, в движении незаметно
-  const fast = new EffectComposer(renderer, new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: touch ? 0 : 2 }));
+  // 75 % чёткости + сглаживание ×4: на iPad (видеокарты Apple) сглаживание почти бесплатно, а «лесенки» нет
+  const FAST = 0.75;
+  const fast = new EffectComposer(renderer, new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: 4 }));
   fast.setPixelRatio(pr * FAST);
   fast.setSize(size.x, size.y);
   fast.addPass(new RenderPass(scene, camera));
