@@ -1419,33 +1419,49 @@ controls.addEventListener('change', () => { if (!S.idle) lastMotion = performanc
 function busy() {
   return dragging || moving || !!S.anim || !!S.tour || performance.now() - lastMotion < 250;
 }
-const MAX_DPR = Math.min(devicePixelRatio, isPhone ? 1.5 : 2);
-let dpr = renderer.getPixelRatio(), winT = 0, winN = 0, goodWins = 0, failedAt = 9, lastDown = 0;
+let dpr = renderer.getPixelRatio(), winT = 0, winN = 0, lastDown = 0;
 function setDpr(v) {
   dpr = v;
   renderer.setPixelRatio(v);
   renderer.setSize(innerWidth, innerHeight);
   post?.setSize(innerWidth, innerHeight);
 }
+// Подстройка чёткости — только телефоны и компьютеры (планшеты всегда в полном качестве).
+// Скорость меряется только пока модель крутят; чёткость может лишь снижаться и меняется
+// только когда модель отпустили (иначе во время жеста мелькает белый фон).
+let pendingDpr = null;
+const ADAPT = !(isTouch && !isPhone);
 function adaptQuality(raw) {
-  if (!S.root || raw > 0.25 || document.hidden) return;       // вкладка была скрыта — не считаем
-  if (!S.loadedAt || performance.now() - S.loadedAt < 5000) return;   // первые секунды — подготовка графики, не мерить
-  if (!busy()) return;      // скорость важна только когда модель крутят или что-то движется; в покое — полная чёткость
-  if (failedAt < 9 && performance.now() - lastDown > 30000) failedAt = 9;  // через 30 с можно попробовать снова
+  if (pendingDpr && !busy()) { const v = pendingDpr; pendingDpr = null; setDpr(v); return; }
+  if (!ADAPT || !S.root || raw > 0.25 || document.hidden) return;
+  if (!S.loadedAt || performance.now() - S.loadedAt < 5000) return;   // первые секунды — подготовка графики
+  if (!busy()) return;
   winT += raw; winN++;
-  if (winT < 1.5) return;
+  if (winT < 2) return;
   const avg = winT / winN;
   winT = 0; winN = 0;
-  if (avg > 1 / 40 && dpr > 1) {                                // меньше ~40 кадров/с — чуть ниже чёткость
-    failedAt = Math.min(failedAt, dpr);
+  if (avg > 1 / 30 && dpr > 1 && !pendingDpr && performance.now() - lastDown > 8000) {   // меньше ~30 кадров/с
     lastDown = performance.now();
-    goodWins = 0;
-    setDpr(Math.max(1, Math.round((dpr - 0.25) * 4) / 4));
-  } else if (avg > 1 / 26 && dpr <= 1 && !S.lowPower) {         // совсем слабо — без мягких теней
+    pendingDpr = Math.max(1, Math.round((dpr - 0.25) * 4) / 4);
+  } else if (avg > 1 / 22 && dpr <= 1 && !S.lowPower) {          // совсем слабо — без мягких теней
     S.lowPower = true;
-  } else if (avg < 1 / 55 && dpr < MAX_DPR && dpr + 0.25 < failedAt && performance.now() - lastDown > 10000) {
-    if (++goodWins >= 2) { goodWins = 0; setDpr(Math.min(MAX_DPR, dpr + 0.25)); }
-  } else goodWins = 0;
+  }
+}
+
+// мягкие тени в углах после остановки проявляются плавно, без рывка
+let aoFade = 1;
+function updateAo(dt) {
+  if (!post) return;
+  const want = S.aoMode && !S.lowPower && !busy();
+  if (!want) { post.ao.enabled = false; aoFade = 0; return; }
+  post.ao.enabled = true;
+  aoFade = Math.min(1, aoFade + dt / 0.35);
+  post.ao.blendIntensity = 0.85 * aoFade;
+  const u = post.cavity?.material.uniforms;          // линии кромок проявляются вместе с тенями
+  if (u) {
+    u.valley.userData ??= u.valley.value; u.ridge.userData ??= u.ridge.value;
+    u.valley.value = u.valley.userData * aoFade; u.ridge.value = u.ridge.userData * aoFade;
+  }
 }
 
 function loop() {
@@ -1464,9 +1480,9 @@ function loop() {
   }
   if (!S.tour) controls.update();
   S.room?.update(camera, S.roomGroup.visible, !!S.life);
-  if (post) post.ao.enabled = S.aoMode && !S.lowPower && !busy();
+  adaptQuality(raw);         // до отрисовки: если сменилась чёткость, кадр рисуется сразу — без белой вспышки
+  updateAo(dt);
   draw();
-  adaptQuality(raw);
   labels.render(scene, camera);
 }
 
