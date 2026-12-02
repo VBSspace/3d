@@ -340,15 +340,14 @@ function haloTexture() {
   return haloTex;
 }
 
-export function buildLeds({ parts, meshOf, MM, mobile, solids, maxSpots = 6 }) {
+export function buildLeds({ parts, meshOf, MM, solids, maxSpots = 8 }) {
   const leds = [];
   const list = [...parts.values()].filter((p) => p.kind === 'light' && p.light);
   if (!list.length) return null;
   const ray = new THREE.Raycaster();
-  let shadowed = 0;
-  // каждый источник света считается в каждом пикселе всех деталей — поэтому прожекторы получают
-  // только самые длинные профили (не больше maxSpots), остальные просто светятся полоской и ореолом
-  const lit = new Set([...list].sort((a, b) => b.light.len - a.light.len).slice(0, maxSpots).map((p) => p.id));
+  // каждый источник света считается в каждом пикселе — поэтому прожекторов не больше maxSpots.
+  // Светит КАЖДЫЙ профиль: если профилей больше, соседние (с одним направлением) делят общий прожектор.
+  const spots = [];
   for (const p of list) {
     const L = p.light;
     const mesh = meshOf(p.id);
@@ -377,34 +376,55 @@ export function buildLeds({ parts, meshOf, MM, mobile, solids, maxSpots = 6 }) {
     halo.raycast = () => {};
     halo.renderOrder = 3;
     mesh.add(halo);
-    // свет: прожекторы вдоль профиля (через каждые ~45 см) с тенями и затуханием до ближайшей детали —
-    // свет останавливается на полке/ящике и не «пробивает» до пола
+    // до ближайшей детали по направлению света (полка, дно, столешница)
     ray.set(pos.clone().addScaledVector(dir, 0.002), dir);
     const hit = ray.intersectObjects(solids.filter((m) => m !== mesh), false)[0];
     const reach = hit ? hit.distance : 1.0;
-    const distance = Math.min(Math.max(reach * 1.7, 0.25), 1.6);
-    const n = lit.has(p.id) ? (len > 1.2 ? 2 : 1) : 0;     // один прожектор на профиль (два — если длиннее 1,2 м)
-    const lights = [];
+    const led = { strip, halo, lights: [], stripMat, base: c };
+    leds.push(led);
+    const n = len > 1.2 ? 2 : 1;        // один прожектор на профиль (два — если длиннее 1,2 м)
     for (let i = 0; i < n; i++) {
-      const at = pos.clone().addScaledVector(along, ((i + 0.5) / n - 0.5) * len);
-      const spot = new THREE.SpotLight(c, (mobile ? 1.6 : 1.8) / n * Math.max(1, len / 0.45), distance, 1.35, 1.0, 1.6);
-      spot.position.copy(at);
-      spot.target.position.copy(at).add(dir);
-      if (shadowed < 4) {                 // больше теней от подсветки — заметно тяжелее кадр
-        shadowed++;
-        spot.castShadow = true;
-        spot.shadow.mapSize.set(mobile ? 256 : 512, mobile ? 256 : 512);
-        spot.shadow.camera.near = 0.01;
-        spot.shadow.camera.far = distance;
-        spot.shadow.bias = -0.0005;
-        spot.shadow.radius = 4;
-        spot.shadow.blurSamples = 8;
-      }
-      mesh.add(spot, spot.target);
-      spot.userData.base = spot.intensity;
-      lights.push(spot);
+      spots.push({ led, mesh, c, dir, reach, power: 1.8 / n * Math.max(1, len / 0.45),
+        at: pos.clone().addScaledVector(along, ((i + 0.5) / n - 0.5) * len) });
     }
-    leds.push({ strip, halo, lights, stripMat, base: c });
+  }
+  // профилей много — объединяем ближайшие пары с одним направлением света
+  while (spots.length > maxSpots) {
+    let best = null;
+    for (let i = 0; i < spots.length; i++) for (let j = i + 1; j < spots.length; j++) {
+      const a = spots[i], b = spots[j];
+      const d = a.at.distanceTo(b.at) + (a.dir.dot(b.dir) > 0.9 ? 0 : 100);
+      if (!best || d < best.d) best = { d, i, j };
+    }
+    const a = spots[best.i], b = spots[best.j];
+    const k = a.power / (a.power + b.power);
+    a.at.lerp(b.at, 1 - k);
+    a.reach = Math.max(a.reach, b.reach);
+    a.power += b.power;
+    spots.splice(best.j, 1);
+  }
+  // свет останавливается на ближайшей детали и не «пробивает» до пола: первые 4 прожектора — с тенями,
+  // остальные — без теней, но гаснут сразу за деталью, на которую светят
+  // тени — у тех, чей свет летит дальше всего (там без тени он заметнее всего прошёл бы насквозь)
+  const shadowSet = new Set([...spots].sort((x, y) => y.reach - x.reach).slice(0, 4));
+  for (const s of spots) {
+    const withShadow = shadowSet.has(s);
+    const distance = Math.min(Math.max(s.reach * (withShadow ? 1.7 : 1.15), 0.25), 1.6);
+    const spot = new THREE.SpotLight(s.c, s.power, distance, 1.35, 1.0, 1.6);
+    spot.position.copy(s.at);
+    spot.target.position.copy(s.at).add(s.dir);
+    if (withShadow) {
+      spot.castShadow = true;
+      spot.shadow.mapSize.set(512, 512);
+      spot.shadow.camera.near = 0.01;
+      spot.shadow.camera.far = distance;
+      spot.shadow.bias = -0.0005;
+      spot.shadow.radius = 4;
+      spot.shadow.blurSamples = 8;
+    }
+    s.mesh.add(spot, spot.target);     // прожектор едет вместе со своей деталью (ящик, дверь)
+    spot.userData.base = spot.intensity;
+    s.led.lights.push(spot);
   }
   return {
     leds,

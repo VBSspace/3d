@@ -16,8 +16,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const isTouch = matchMedia('(hover: none)').matches || 'ontouchstart' in window;
-// телефон = сенсор и маленький экран; планшеты (iPad) получают полное качество, как компьютер
-const isPhone = isTouch && Math.min(screen.width, screen.height) < 700;
+// телефон, планшет и компьютер получают одинаковое качество в покое; в движении — облегчённый кадр (realism.js)
 const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* приватный режим */ } } };
 
@@ -70,7 +69,7 @@ const stage = $('#stage');
 // фон прозрачный — его цвет задаёт страница, поэтому он не искажается тон-маппингом
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: false });
 renderer.setClearColor(0x000000, 0);
-renderer.setPixelRatio(Math.min(devicePixelRatio, isPhone ? 1.5 : 2));   // на телефоне ×1,5 — заметно легче, глазом почти не видно
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));   // ×2 везде, и на телефоне: при ×1,5 картинка мыльная; плавность в движении даёт облегчённый кадр
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -100,7 +99,7 @@ controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
 
 // постобработка: мягкие тени в углах и стыках (если видеокарта не тянет — отключится сама)
 let post = null;
-try { post = createPost(renderer, scene, camera, { mobile: isPhone, touch: isTouch }); } catch (e) { console.warn('без постобработки', e); }
+try { post = createPost(renderer, scene, camera, { mobile: false, touch: isTouch }); } catch (e) { console.warn('без постобработки', e); }
 if (post && new URLSearchParams(location.search).has('nocavity')) post.cavity.enabled = false;   // для сравнения
 function draw(fast = false) {
   if (!post) { renderer.render(scene, camera); return; }
@@ -113,11 +112,11 @@ const hemi = new THREE.HemisphereLight(0xffffff, 0xd8cfc4, 0.4);
 scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff6ec, 2.2);
 sun.castShadow = true;
-sun.shadow.mapSize.set(isPhone ? 1024 : 2048, isPhone ? 1024 : 2048);
+sun.shadow.mapSize.set(2048, 2048);   // тень считается редко (после остановки) — на телефоне тоже полная
 sun.shadow.bias = -0.0006;
 sun.shadow.normalBias = 0.02;
-sun.shadow.radius = isPhone ? 9 : 14;
-sun.shadow.blurSamples = isPhone ? 10 : 20;
+sun.shadow.radius = 14;
+sun.shadow.blurSamples = 20;
 const fill = new THREE.DirectionalLight(0xf3f0ff, 0.6);
 fill.target = sun.target;
 scene.add(sun, sun.target, fill);
@@ -429,7 +428,7 @@ function setup(root) {
   if (S.room) floor.position.y -= 0.002;
   buildMovers();
   scene.updateMatrixWorld(true);
-  S.leds = buildLeds({ parts: S.parts, meshOf: partObject, MM, mobile: isPhone, maxSpots: isTouch ? 4 : 6,
+  S.leds = buildLeds({ parts: S.parts, meshOf: partObject, MM, maxSpots: isTouch ? 8 : 10,
     solids: [...S.partMeshes, ...S.roomMeshes].filter((m) => S.parts.get(m.userData.pid)?.kind !== 'light') });
   S.ledsOn = !!S.leds;
   collectShadowLights();
