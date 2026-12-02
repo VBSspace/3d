@@ -423,13 +423,14 @@ function setup(root) {
   controls.minDistance = 0.15;
 
   enhanceMaterials(S.partMeshes, renderer);
+  for (const m of S.partMeshes) if (m.userData.orig?.transparent) m.castShadow = false;   // стекло пропускает свет
   applyMaterialAlias();
   S.room = buildRoom({ scene, renderer, roomMeshes: S.roomMeshes, parts: S.parts, MM, wallColor: S.data.wallColor, floor: S.data.floor });
   if (S.room) floor.position.y -= 0.002;
   buildMovers();
   scene.updateMatrixWorld(true);
   S.leds = buildLeds({ parts: S.parts, meshOf: partObject, MM, maxSpots: isTouch ? 8 : 10,
-    solids: [...S.partMeshes, ...S.roomMeshes].filter((m) => S.parts.get(m.userData.pid)?.kind !== 'light') });
+    solids: [...S.partMeshes, ...S.roomMeshes].filter((m) => S.parts.get(m.userData.pid)?.kind !== 'light' && !m.userData.orig?.transparent) });
   S.ledsOn = !!S.leds;
   collectShadowLights();
   shadowsDirty();
@@ -735,7 +736,7 @@ function applyMaterials() {
     else if (S.mode === 'xray') m = xrayOf(m);
     if (S.selected && mesh.userData.pid === S.selected) m = hiOf(m);
     mesh.material = m;
-    mesh.castShadow = S.mode !== 'xray';
+    mesh.castShadow = S.mode !== 'xray' && !mesh.userData.orig?.transparent;   // стекло тень не отбрасывает
   }
 }
 function toggleDark() {

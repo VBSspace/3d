@@ -6,6 +6,7 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
 import { Pass, FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
+import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
 
 // Тонкое затенение кромок (cavity): тёмная линия во внутренних углах, светлая — на рёбрах.
 // Нужно для мелкого рельефа (фрезеровка 3–5 мм), который большой GTAO не видит.
@@ -340,6 +341,9 @@ function haloTexture() {
   return haloTex;
 }
 
+let areaInit = false;
+const AREA_K = 2.2;   // яркость полосы — подобрана по виду, как у прожекторов той же ленты
+
 export function buildLeds({ parts, meshOf, MM, solids, maxSpots = 8 }) {
   const leds = [];
   const list = [...parts.values()].filter((p) => p.kind === 'light' && p.light);
@@ -382,14 +386,43 @@ export function buildLeds({ parts, meshOf, MM, solids, maxSpots = 8 }) {
     const reach = hit ? hit.distance : 1.0;
     const led = { strip, halo, lights: [], stripMat, base: c };
     leds.push(led);
-    const n = len > 1.2 ? 2 : 1;        // один прожектор на профиль (два — если длиннее 1,2 м)
+    if (L.long === 1) {
+      // вертикальный профиль (витрина, боковина): светящаяся полоса по всей высоте — ровный свет без пятен.
+      // Свет идёт поперёк ячейки на противоположную стенку; стеклянные полки его не задерживают
+      if (!areaInit) { RectAreaLightUniformsLib.init(); areaInit = true; }
+      const aw = Math.max(w, 0.012);
+      const area = new THREE.RectAreaLight(c, AREA_K * Math.max(1, len / 0.45) / (len * aw), len, aw);
+      area.position.copy(pos).addScaledVector(dir, 0.001);
+      area.quaternion.setFromRotationMatrix(basis);       // −Z прямоугольника = направление света
+      mesh.add(area);
+      area.userData.base = area.intensity;
+      led.lights.push(area);
+      led.want = 0;
+      continue;
+    }
+    led.want = Math.max(1, Math.round(len / 0.45));   // прожектор на каждые ~45 см — свет ровно по всей длине, а не пятном
+    led.src = { mesh, c, dir, reach, len, pos, along, power: 1.8 * Math.max(1, len / 0.45) };
+  }
+  // не больше maxSpots: сначала меньше прожекторов у самых длинных профилей (но у каждого хотя бы один)
+  const total = () => leds.reduce((a, l) => a + Math.max(1, l.want), 0);   // полоса считается как один источник
+  while (total() > maxSpots) {
+    const l = leds.reduce((a, b) => (b.want > a.want ? b : a));
+    if (l.want === 1) break;
+    l.want--;
+  }
+  for (const led of leds) {
+    if (!led.src) { delete led.want; continue; }
+    const { mesh, c, dir, reach, len, pos, along, power } = led.src;
+    const n = led.want;
     for (let i = 0; i < n; i++) {
-      spots.push({ led, mesh, c, dir, reach, power: 1.8 / n * Math.max(1, len / 0.45),
+      spots.push({ led, mesh, c, dir, reach, power: power / n,
         at: pos.clone().addScaledVector(along, ((i + 0.5) / n - 0.5) * len) });
     }
+    delete led.src; delete led.want;
   }
   // профилей много — объединяем ближайшие пары с одним направлением света
-  while (spots.length > maxSpots) {
+  const room = Math.max(1, maxSpots - leds.reduce((a, l) => a + l.lights.length, 0));   // полосы уже стоят — остаток для прожекторов
+  while (spots.length > room) {
     let best = null;
     for (let i = 0; i < spots.length; i++) for (let j = i + 1; j < spots.length; j++) {
       const a = spots[i], b = spots[j];
