@@ -102,7 +102,10 @@ controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
 let post = null;
 try { post = createPost(renderer, scene, camera, { mobile: isPhone }); } catch (e) { console.warn('без постобработки', e); }
 if (post && new URLSearchParams(location.search).has('nocavity')) post.cavity.enabled = false;   // для сравнения
-function draw() { if (post) post.render(); else renderer.render(scene, camera); }
+function draw(fast = false) {
+  if (!post) { renderer.render(scene, camera); return; }
+  if (fast && post.fast) post.fast.render(); else post.render();
+}
 
 // свет: основной — сверху-спереди со стороны камеры (тени от полок ложатся внутрь ячеек),
 // слабая заливка слева, мягкий рассеянный свет от неба/пола
@@ -527,6 +530,7 @@ function stepMovers(dt) {
   } else if (moving) {
     moving = false;
     shadowsDirty();                    // остановились — все тени начисто
+    S.wake?.(800);
   }
   for (const m of S.movers) {
     if (m.t === m.target) continue;
@@ -817,7 +821,7 @@ function applyVariant(i) {
       t.flipY = false;
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
       t.anisotropy = 4;
-      mat.map = t; mat.color.set(0xffffff); mat.needsUpdate = true; applyMaterials();
+      mat.map = t; mat.color.set(0xffffff); mat.needsUpdate = true; applyMaterials(); wake();
     });
   } else {
     mat.map = null; mat.color.set(o.color); mat.needsUpdate = true; applyMaterials();
@@ -839,6 +843,7 @@ function pick(ev, withRoom = false) {
   return null;
 }
 function select(hit) {
+  wake();
   clearTag();
   if (!hit) { S.selected = null; applyMaterials(); return; }
   const pid = hit.object.userData.pid;
@@ -1187,6 +1192,7 @@ function partObject(pid) {
   return r;
 }
 function renderPins() {
+  S.wake?.();
   for (const [, o] of S.pins) { o.element.remove(); o.parent?.remove(o); }
   S.pins.clear();
   for (const n of S.notes) {
@@ -1419,34 +1425,15 @@ controls.addEventListener('change', () => { if (!S.idle) lastMotion = performanc
 function busy() {
   return dragging || moving || !!S.anim || !!S.tour || performance.now() - lastMotion < 250;
 }
-let dpr = renderer.getPixelRatio(), winT = 0, winN = 0, lastDown = 0;
-function setDpr(v) {
-  dpr = v;
-  renderer.setPixelRatio(v);
-  renderer.setSize(innerWidth, innerHeight);
-  post?.setSize(innerWidth, innerHeight);
+// ---- перерисовка только когда нужно: в покое просмотрщик не грузит устройство
+let wakeUntil = 0;
+function wake(ms = 1200) { wakeUntil = Math.max(wakeUntil, performance.now() + ms); }
+S.wake = wake;
+for (const ev of ['pointerdown', 'pointerup', 'wheel', 'keydown', 'click', 'input', 'touchstart', 'touchend', 'resize']) {
+  addEventListener(ev, () => wake(), { passive: true, capture: true });
 }
-// Подстройка чёткости — только телефоны и компьютеры (планшеты всегда в полном качестве).
-// Скорость меряется только пока модель крутят; чёткость может лишь снижаться и меняется
-// только когда модель отпустили (иначе во время жеста мелькает белый фон).
-let pendingDpr = null;
-const ADAPT = !(isTouch && !isPhone);
-function adaptQuality(raw) {
-  if (pendingDpr && !busy()) { const v = pendingDpr; pendingDpr = null; setDpr(v); return; }
-  if (!ADAPT || !S.root || raw > 0.25 || document.hidden) return;
-  if (!S.loadedAt || performance.now() - S.loadedAt < 5000) return;   // первые секунды — подготовка графики
-  if (!busy()) return;
-  winT += raw; winN++;
-  if (winT < 2) return;
-  const avg = winT / winN;
-  winT = 0; winN = 0;
-  if (avg > 1 / 30 && dpr > 1 && !pendingDpr && performance.now() - lastDown > 8000) {   // меньше ~30 кадров/с
-    lastDown = performance.now();
-    pendingDpr = Math.max(1, Math.round((dpr - 0.25) * 4) / 4);
-  } else if (avg > 1 / 22 && dpr <= 1 && !S.lowPower) {          // совсем слабо — без мягких теней
-    S.lowPower = true;
-  }
-}
+addEventListener('pointermove', (e) => { if (e.buttons) wake(); }, { passive: true, capture: true });
+controls.addEventListener('change', () => wake());
 
 // мягкие тени в углах после остановки проявляются плавно, без рывка
 let aoFade = 1;
@@ -1480,9 +1467,11 @@ function loop() {
   }
   if (!S.tour) controls.update();
   S.room?.update(camera, S.roomGroup.visible, !!S.life);
-  adaptQuality(raw);         // до отрисовки: если сменилась чёткость, кадр рисуется сразу — без белой вспышки
+  const fast = busy();
+  // в покое и без изменений — не перерисовываем (картинка остаётся на экране)
+  if (!fast && !S.idle && aoFade >= 1 && performance.now() > wakeUntil) return;
   updateAo(dt);
-  draw();
+  draw(fast);                // в движении — облегчённая сцена на 60 % чёткости, без вспышек (размер холста тот же)
   labels.render(scene, camera);
 }
 

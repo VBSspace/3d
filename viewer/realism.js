@@ -90,10 +90,21 @@ export function createPost(renderer, scene, camera, { mobile }) {
   const pr = renderer.getPixelRatio();
   const smaa = new SMAAPass(size.x * pr, size.y * pr);
   composer.addPass(smaa);
+  // облегчённый кадр на время движения: та же сцена, 60 % чёткости, без AO/кромок/SMAA.
+  // Размер холста не меняется — нет белых вспышек; после остановки рисуется полный кадр.
+  const FAST = 0.6;
+  const fast = new EffectComposer(renderer, new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: 2 }));
+  fast.setPixelRatio(pr * FAST);
+  fast.setSize(size.x, size.y);
+  fast.addPass(new RenderPass(scene, camera));
+  fast.addPass(new OutputPass());
   return {
-    composer, ao, cavity, smaa,
+    composer, ao, cavity, smaa, fast,
     render() { composer.render(); },
-    setSize(w, h) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h); },
+    setSize(w, h) {
+      composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h);
+      fast.setPixelRatio(renderer.getPixelRatio() * FAST); fast.setSize(w, h);
+    },
   };
 }
 
