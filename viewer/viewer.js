@@ -1025,7 +1025,7 @@ async function share() {
     try { await navigator.share({ title, text: 'Посмотрите проект мебели в 3D', url }); return; } catch { /* отмена */ }
   }
   try { await navigator.clipboard.writeText(url); toast('Ссылка скопирована — отправьте её близким'); }
-  catch { prompt('Скопируйте ссылку:', url); }
+  catch { try { prompt('Скопируйте ссылку:', url); } catch { toast(url, 8000); } }
 }
 
 // ------------------------------------------------------------------ подсказка
