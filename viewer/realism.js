@@ -68,7 +68,7 @@ class CavityPass extends Pass {
 }
 
 // ------------------------------------------------------------------ постобработка
-export function createPost(renderer, scene, camera, { mobile }) {
+export function createPost(renderer, scene, camera, { mobile, touch }) {
   const size = renderer.getSize(new THREE.Vector2());
   const rt = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: mobile ? 2 : 4 });
   const composer = new EffectComposer(renderer, rt);
@@ -92,8 +92,8 @@ export function createPost(renderer, scene, camera, { mobile }) {
   composer.addPass(smaa);
   // облегчённый кадр на время движения: та же сцена, 60 % чёткости, без AO/кромок/SMAA.
   // Размер холста не меняется — нет белых вспышек; после остановки рисуется полный кадр.
-  const FAST = 0.6;
-  const fast = new EffectComposer(renderer, new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: 2 }));
+  const FAST = touch ? 0.5 : 0.6;                    // iPad/телефон — ещё легче, в движении незаметно
+  const fast = new EffectComposer(renderer, new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: touch ? 0 : 2 }));
   fast.setPixelRatio(pr * FAST);
   fast.setSize(size.x, size.y);
   fast.addPass(new RenderPass(scene, camera));
@@ -339,12 +339,15 @@ function haloTexture() {
   return haloTex;
 }
 
-export function buildLeds({ parts, meshOf, MM, mobile, solids }) {
+export function buildLeds({ parts, meshOf, MM, mobile, solids, maxSpots = 6 }) {
   const leds = [];
   const list = [...parts.values()].filter((p) => p.kind === 'light' && p.light);
   if (!list.length) return null;
   const ray = new THREE.Raycaster();
   let shadowed = 0;
+  // каждый источник света считается в каждом пикселе всех деталей — поэтому прожекторы получают
+  // только самые длинные профили (не больше maxSpots), остальные просто светятся полоской и ореолом
+  const lit = new Set([...list].sort((a, b) => b.light.len - a.light.len).slice(0, maxSpots).map((p) => p.id));
   for (const p of list) {
     const L = p.light;
     const mesh = meshOf(p.id);
@@ -379,11 +382,11 @@ export function buildLeds({ parts, meshOf, MM, mobile, solids }) {
     const hit = ray.intersectObjects(solids.filter((m) => m !== mesh), false)[0];
     const reach = hit ? hit.distance : 1.0;
     const distance = Math.min(Math.max(reach * 1.7, 0.25), 1.6);
-    const n = Math.max(1, Math.round(len / 0.45));
+    const n = lit.has(p.id) ? (len > 1.2 ? 2 : 1) : 0;     // один прожектор на профиль (два — если длиннее 1,2 м)
     const lights = [];
     for (let i = 0; i < n; i++) {
       const at = pos.clone().addScaledVector(along, ((i + 0.5) / n - 0.5) * len);
-      const spot = new THREE.SpotLight(c, (mobile ? 1.6 : 1.8) / n * Math.max(1, len / 0.45), distance, 1.25, 1.0, 1.6);
+      const spot = new THREE.SpotLight(c, (mobile ? 1.6 : 1.8) / n * Math.max(1, len / 0.45), distance, 1.35, 1.0, 1.6);
       spot.position.copy(at);
       spot.target.position.copy(at).add(dir);
       if (shadowed < 4) {                 // больше теней от подсветки — заметно тяжелее кадр

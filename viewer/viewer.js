@@ -100,7 +100,7 @@ controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
 
 // постобработка: мягкие тени в углах и стыках (если видеокарта не тянет — отключится сама)
 let post = null;
-try { post = createPost(renderer, scene, camera, { mobile: isPhone }); } catch (e) { console.warn('без постобработки', e); }
+try { post = createPost(renderer, scene, camera, { mobile: isPhone, touch: isTouch }); } catch (e) { console.warn('без постобработки', e); }
 if (post && new URLSearchParams(location.search).has('nocavity')) post.cavity.enabled = false;   // для сравнения
 function draw(fast = false) {
   if (!post) { renderer.render(scene, camera); return; }
@@ -429,7 +429,7 @@ function setup(root) {
   if (S.room) floor.position.y -= 0.002;
   buildMovers();
   scene.updateMatrixWorld(true);
-  S.leds = buildLeds({ parts: S.parts, meshOf: partObject, MM, mobile: isPhone,
+  S.leds = buildLeds({ parts: S.parts, meshOf: partObject, MM, mobile: isPhone, maxSpots: isTouch ? 4 : 6,
     solids: [...S.partMeshes, ...S.roomMeshes].filter((m) => S.parts.get(m.userData.pid)?.kind !== 'light') });
   S.ledsOn = !!S.leds;
   collectShadowLights();
