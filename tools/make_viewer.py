@@ -137,7 +137,11 @@ def write_index(out_dir, title, folder):
         og = ('<meta property="og:image" content="%spreview.jpg">\n'
               '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n'
               '<meta name="twitter:card" content="summary_large_image">') % url
-    html = html.replace('{{TITLE}}', title).replace('{{URL}}', url).replace('{{OG_IMAGE}}', og).replace('{{V}}', viewer_version())
+    v = viewer_version()
+    html = html.replace('{{TITLE}}', title).replace('{{URL}}', url).replace('{{OG_IMAGE}}', og).replace('{{V}}', v)
+    # текущая версия просмотрщика: страница сверяет её при открытии и сама подтягивает свежую (без «старой версии» в кэше)
+    with open(os.path.join(REPO, 'viewer', 'version.txt'), 'w', encoding='utf-8') as f:
+        f.write(v)
     with open(os.path.join(out_dir, 'index.html'), 'w', encoding='utf-8', newline='\n') as f:
         f.write(html)
     return url

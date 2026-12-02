@@ -17,6 +17,25 @@
 <link rel="stylesheet" href="../viewer/viewer.css?v={{V}}">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
 <link rel="preload" href="model.glb" as="fetch" crossorigin>
+<script>
+// Браузер (особенно Safari на iPhone) держит страницу в кэше до 10 мин и показывает старую версию.
+// Сверяем версию просмотрщика с сайтом; если вышла новая — один раз открываем страницу заново.
+(function () {
+  var V = '{{V}}';
+  try {
+    var u = new URL(location.href);
+    if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
+  } catch (e) {}
+  fetch('../viewer/version.txt?t=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.text() : ''; })
+    .then(function (t) {
+      t = (t || '').trim();
+      if (!/^[0-9a-f]{8}$/.test(t) || t === V) return;
+      try { if (sessionStorage.getItem('bvs_upd') === t) return; sessionStorage.setItem('bvs_upd', t); } catch (e) { return; }
+      var n = new URL(location.href); n.searchParams.set('v', t); location.replace(n.toString());
+    }).catch(function () {});
+})();
+</script>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
 "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
