@@ -370,7 +370,7 @@ export function buildLeds({ parts, meshOf, MM, mobile, solids }) {
       const spot = new THREE.SpotLight(c, (mobile ? 1.6 : 1.8) / n * Math.max(1, len / 0.45), distance, 1.25, 1.0, 1.6);
       spot.position.copy(at);
       spot.target.position.copy(at).add(dir);
-      if (shadowed < (mobile ? 4 : 8)) {
+      if (shadowed < 4) {                 // больше теней от подсветки — заметно тяжелее кадр
         shadowed++;
         spot.castShadow = true;
         spot.shadow.mapSize.set(mobile ? 256 : 512, mobile ? 256 : 512);

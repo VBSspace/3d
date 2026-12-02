@@ -695,7 +695,7 @@ function setMode(m) {
   }
   EDGE_MAT.opacity = m === 'xray' ? 0.55 : 0.85;
   shadowsDirty();
-  if (post) post.ao.enabled = m === 'tex' && !S.lowPower;
+  S.aoMode = m === 'tex';
   applyMaterials();
   syncOpts();
   if (m === 'xray') toast('Детали стали прозрачными — видно полки и внутреннее устройство');
@@ -1328,9 +1328,46 @@ document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.pop,.t
 
 // ------------------------------------------------------------------ цикл
 const clock = new THREE.Clock();
+// ---- плавность: пока модель крутят или что-то движется — без мягких теней в углах (AO),
+// через 0,25 с после остановки — снова полное качество; чёткость подстраивается под компьютер
+S.aoMode = true;
+let lastMotion = 0, dragging = false;
+controls.addEventListener('start', () => { dragging = true; });
+controls.addEventListener('end', () => { dragging = false; lastMotion = performance.now(); });
+controls.addEventListener('change', () => { if (!S.idle) lastMotion = performance.now(); });
+function busy() {
+  return dragging || moving || !!S.anim || !!S.tour || performance.now() - lastMotion < 250;
+}
+const MAX_DPR = Math.min(devicePixelRatio, isTouch ? 1.5 : 2);
+let dpr = renderer.getPixelRatio(), winT = 0, winN = 0, goodWins = 0, failedAt = 9, lastDown = 0;
+function setDpr(v) {
+  dpr = v;
+  renderer.setPixelRatio(v);
+  renderer.setSize(innerWidth, innerHeight);
+  post?.setSize(innerWidth, innerHeight);
+}
+function adaptQuality(raw) {
+  if (!S.root || raw > 0.25 || document.hidden) return;       // вкладка была скрыта — не считаем
+  winT += raw; winN++;
+  if (winT < 1.5) return;
+  const avg = winT / winN;
+  winT = 0; winN = 0;
+  if (avg > 1 / 40 && dpr > 1) {                                // меньше ~40 кадров/с — чуть ниже чёткость
+    failedAt = Math.min(failedAt, dpr);
+    lastDown = performance.now();
+    goodWins = 0;
+    setDpr(Math.max(1, Math.round((dpr - 0.25) * 4) / 4));
+  } else if (avg > 1 / 26 && dpr <= 1 && !S.lowPower) {         // совсем слабо — без мягких теней
+    S.lowPower = true;
+  } else if (avg < 1 / 55 && dpr < MAX_DPR && dpr + 0.25 < failedAt && performance.now() - lastDown > 10000) {
+    if (++goodWins >= 3) { goodWins = 0; setDpr(Math.min(MAX_DPR, dpr + 0.25)); }
+  } else goodWins = 0;
+}
+
 function loop() {
   requestAnimationFrame(loop);
-  const dt = Math.min(clock.getDelta(), 0.05);
+  const raw = clock.getDelta();
+  const dt = Math.min(raw, 0.05);
   stepMovers(dt);
   stepCamera(dt);
   stepTour(dt);
@@ -1343,26 +1380,10 @@ function loop() {
   }
   if (!S.tour) controls.update();
   S.room?.update(camera, S.roomGroup.visible, !!S.life);
+  if (post) post.ao.enabled = S.aoMode && !S.lowPower && !busy();
   draw();
-  watchFps(dt);
+  adaptQuality(raw);
   labels.render(scene, camera);
-}
-
-// если кадров мало (слабый телефон) — выключаем мягкие тени и снижаем чёткость
-let fpsAcc = 0, fpsN = 0;
-function watchFps(dt) {
-  if (S.lowPower || !S.root || fpsN < 0) return;
-  fpsAcc += dt; fpsN++;
-  if (fpsN === 90) {
-    if (fpsAcc / fpsN > 1 / 26) {
-      S.lowPower = true;
-      if (post) post.ao.enabled = false;
-      renderer.setPixelRatio(Math.min(devicePixelRatio, 1.25));
-      renderer.setSize(innerWidth, innerHeight);
-      post?.setSize(innerWidth, innerHeight);
-    }
-    fpsN = -1;
-  }
 }
 
 window.bvs = { S, camera, controls, scene, setView, setMode, post, renderer }; // для отладки в консоли
