@@ -180,7 +180,7 @@ export function initStructure(ctx) {
     for (const x of S.partMeshes) x.visible = m.pids.has(x.userData.pid);
     S.roomGroup.visible = false;
     S.isolated = m.key;
-    renderer.shadowMap.needsUpdate = true;
+    S.shadowsDirty?.();
     flyToBox(boxOf(S.partMeshes.filter((x) => x.visible)));
     refreshNums();
     toast(`Показан только модуль ${m.num || ''} ${m.name}`, 1800);
@@ -192,7 +192,7 @@ export function initStructure(ctx) {
       saved = null;
     }
     S.isolated = null;
-    renderer.shadowMap.needsUpdate = true;
+    S.shadowsDirty?.();
     refreshNums();
   }
 

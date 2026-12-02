@@ -68,14 +68,14 @@ const stage = $('#stage');
 // фон прозрачный — его цвет задаёт страница, поэтому он не искажается тон-маппингом
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: false });
 renderer.setClearColor(0x000000, 0);
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, isTouch ? 1.5 : 2));   // на телефоне ×1,5 — заметно легче, глазом почти не видно
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.VSMShadowMap;     // мягкие размытые тени, как от комнатного света
-renderer.shadowMap.autoUpdate = false;           // пересчёт только когда что-то движется
+renderer.shadowMap.autoUpdate = true;            // какие тени пересчитать — решает каждый источник (shadowsDirty)
 stage.appendChild(renderer.domElement);
 
 const labels = new CSS2DRenderer({ element: $('#labels') });
@@ -108,7 +108,7 @@ const hemi = new THREE.HemisphereLight(0xffffff, 0xd8cfc4, 0.4);
 scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff6ec, 2.2);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.set(isTouch ? 1024 : 2048, isTouch ? 1024 : 2048);
 sun.shadow.bias = -0.0006;
 sun.shadow.normalBias = 0.02;
 sun.shadow.radius = isTouch ? 9 : 14;
@@ -423,11 +423,12 @@ function setup(root) {
   S.room = buildRoom({ scene, renderer, roomMeshes: S.roomMeshes, parts: S.parts, MM, wallColor: S.data.wallColor, floor: S.data.floor });
   if (S.room) floor.position.y -= 0.002;
   buildMovers();
-  renderer.shadowMap.needsUpdate = true;
   scene.updateMatrixWorld(true);
   S.leds = buildLeds({ parts: S.parts, meshOf: partObject, MM, mobile: isTouch,
     solids: [...S.partMeshes, ...S.roomMeshes].filter((m) => S.parts.get(m.userData.pid)?.kind !== 'light') });
   S.ledsOn = !!S.leds;
+  collectShadowLights();
+  shadowsDirty();
   // текстура фасада (для образца «как в проекте»)
   const fm = findMaterial(d.facade?.material);
   if (fm?.map?.image) {
@@ -504,10 +505,28 @@ function toggleAll() {
   S.movers.forEach((m, i) => setTimeout(() => setMover(m, !anyOpen), (anyOpen ? 0 : i * 90)));
   setTimeout(syncOpts, 20);
 }
+// тени: пересчитываем только когда нужно. Во время движения дверей — лишь тень общего света (через кадр),
+// тени подсветки — один раз после остановки: так анимация не тормозит
+let shadowLights = [];
+function collectShadowLights() {
+  shadowLights = [];
+  scene.traverse((o) => { if (o.isLight && o.castShadow) { o.shadow.autoUpdate = false; shadowLights.push(o); } });
+}
+function shadowsDirty() { for (const l of shadowLights) l.shadow.needsUpdate = true; }
+S.shadowsDirty = () => shadowsDirty();
+let moving = false, moveFrame = 0;
 function stepMovers(dt) {
+  let any = false;
+  for (const m of S.movers) if (m.t !== m.target) { any = true; break; }
+  if (any) {
+    if (++moveFrame % 3 === 0) sun.shadow.needsUpdate = true;
+    moving = true;
+  } else if (moving) {
+    moving = false;
+    shadowsDirty();                    // остановились — все тени начисто
+  }
   for (const m of S.movers) {
     if (m.t === m.target) continue;
-    renderer.shadowMap.needsUpdate = true;
     const speed = m.type === 'door' ? 1.6 : 1.3;
     m.t = m.target > m.t ? Math.min(m.target, m.t + dt * speed) : Math.max(m.target, m.t - dt * speed);
     const e = m.t < 0.5 ? 2 * m.t * m.t : 1 - Math.pow(-2 * m.t + 2, 2) / 2;
@@ -675,7 +694,7 @@ function setMode(m) {
     if (mesh.userData.edges) mesh.userData.edges.visible = m !== 'tex';
   }
   EDGE_MAT.opacity = m === 'xray' ? 0.55 : 0.85;
-  renderer.shadowMap.needsUpdate = true;
+  shadowsDirty();
   if (post) post.ao.enabled = m === 'tex' && !S.lowPower;
   applyMaterials();
   syncOpts();
@@ -751,7 +770,7 @@ function ledSummaryText(w) {
 function toggleLeds() {
   S.ledsOn = !S.ledsOn;
   S.leds.set(S.ledsOn);
-  renderer.shadowMap.needsUpdate = true;
+  shadowsDirty();
   toast(S.ledsOn ? 'Подсветка включена' : 'Подсветка выключена', 1500);
   syncOpts();
 }
