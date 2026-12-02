@@ -180,3 +180,28 @@ button{font-family:inherit;color:inherit}
   #hint .it{width:84px}
 }
 @media (hover:none){.tool:hover{background:transparent}.tool.on:hover{background:var(--or)}}
+
+/* ---------- структура (мастер) ---------- */
+#struct{z-index:41}
+.st-tools{display:flex;gap:8px;margin:2px 0 12px}
+.st-tools button{flex:1;border:1px solid var(--line);background:transparent;border-radius:10px;padding:9px;font:600 12px Montserrat,sans-serif;cursor:pointer;color:var(--ink)}
+.st-tools button.on{background:var(--or);border-color:var(--or);color:#fff}
+.st-mod{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden}
+.st-head{display:flex;align-items:center;gap:8px;padding:10px;cursor:pointer;font-size:13px;font-weight:600}
+.st-head .st-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-only{border:1px solid var(--line);background:transparent;border-radius:8px;padding:5px 8px;font:600 11px Montserrat,sans-serif;cursor:pointer;color:var(--ink);white-space:nowrap}
+.st-parts{display:none;border-top:1px solid var(--line);padding:4px 0}
+.st-mod.open .st-parts{display:block}
+.st-row{display:flex;gap:8px;padding:7px 10px;cursor:pointer;font-size:12.5px;align-items:flex-start}
+.st-row:hover,.st-hwi:hover{background:var(--or-soft)}
+.st-row .st-name{flex:1;min-width:0}
+.st-row small{display:block;color:var(--mut);font-size:11px;margin-top:1px}
+.st-num{flex:none;min-width:34px;text-align:center;background:var(--or);color:#fff;border-radius:6px;padding:2px 5px;font-size:11px;font-weight:700}
+.st-num.auto{background:#a39a91}
+.st-hw{padding:8px 10px;font-size:12px;color:var(--mut);border-top:1px dashed var(--line)}
+.st-hw b{display:block;color:var(--ink);font-size:11px;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+.st-hwi{padding:4px 2px;cursor:pointer;border-radius:6px}
+.st-hwi span{color:var(--or);font-weight:700}
+.numchip{pointer-events:auto;background:var(--or);color:#fff;font:700 10.5px Montserrat,sans-serif;padding:2px 5px;border-radius:5px;border:1.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);cursor:pointer;white-space:nowrap}
+.numchip.auto{background:#8f867d}
+.tagnum{background:var(--or);color:#fff;border-radius:5px;padding:0 5px;font-size:11px}

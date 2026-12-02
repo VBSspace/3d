@@ -1,0 +1,232 @@
+// «Структура» — только для мастера: модули → детали с номерами, номера на модели, поиск, «только этот модуль».
+// Номера берутся из названий Базиса («2.1 Боковина левая», «2 Нижний …», «Поз. 1 — …»);
+// где номера нет — ставятся по порядку внутри модуля и помечаются как автоматические.
+import * as THREE from 'three';
+import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+const NUM = /^(\d+(?:\.\d+)*)\.?\s+(.+)$/;
+const POZ = /^Поз\.\s*(\d+)\s*[—–-]?\s*(.*)$/i;
+const SERVICE = /^(Анимация|Ящик|Дверь|Направляющие|Помещение)$/i;
+const NUMBERED_KINDS = new Set(['panel', 'facade']);
+
+function parseNum(name) {
+  const s = String(name || '').trim();
+  let m = s.match(NUM);
+  if (m) return { num: m[1], rest: m[2] };
+  m = s.match(POZ);
+  if (m) return { num: m[1], rest: m[2] || s };
+  return null;
+}
+const numKey = (n) => String(n).split('.').map((x) => x.padStart(4, '0')).join('.');
+
+/** Строит модули и детали из model.json. */
+export function buildStructure(data) {
+  const blocks = new Map((data.blocks || []).map((b) => [b.id, b]));
+  const pathOf = (bid) => {
+    const out = [];
+    let b = blocks.get(bid);
+    while (b) { out.unshift(b); b = blocks.get(b.parent); }
+    return out;
+  };
+  const modules = new Map();
+  const order = [];
+  const getModule = (key, block, num, name) => {
+    if (!modules.has(key)) {
+      modules.set(key, { key, block, num, auto: false, name, parts: [], hw: new Map(), pids: new Set() });
+      order.push(key);
+    }
+    return modules.get(key);
+  };
+  for (const p of data.parts) {
+    const path = pathOf(p.block);
+    // модуль — первый (сверху) блок с номером; если номеров нет — блок под корнем
+    let mod = path.find((b) => parseNum(b.name));
+    if (!mod) mod = path.length > 1 ? path[1] : path[0];
+    if (mod && SERVICE.test(mod.name)) mod = path[0];
+    const pn = mod ? parseNum(mod.name) : null;
+    const m = getModule(mod ? mod.id : '_', mod, pn ? pn.num : null, mod ? (pn ? pn.rest : mod.name) : 'Прочее');
+    m.pids.add(p.id);
+    if (NUMBERED_KINDS.has(p.kind)) {
+      const n = parseNum(p.name);
+      m.parts.push({ pid: p.id, num: n ? n.num : null, auto: !n, name: n ? n.rest : p.name, size: p.size, material: p.material, kind: p.kind });
+    } else {
+      const label = p.name.replace(NUM, '$2');
+      const h = m.hw.get(label) || { name: label, count: 0, pids: [] };
+      h.count++;
+      h.pids.push(p.id);
+      m.hw.set(label, h);
+    }
+  }
+  // автономера модулей: после самого большого номера
+  const list = order.map((k) => modules.get(k));
+  let maxMod = Math.max(0, ...list.filter((m) => m.num && /^\d+$/.test(m.num)).map((m) => +m.num));
+  for (const m of list) {
+    if (!m.num && m.parts.length) { m.num = String(++maxMod); m.auto = true; }
+    // автономера деталей внутри модуля
+    let maxK = Math.max(0, ...m.parts.filter((p) => p.num && p.num.startsWith(m.num + '.')).map((p) => +p.num.split('.')[1] || 0));
+    for (const p of m.parts) if (!p.num) p.num = `${m.num}.${++maxK}`;
+    m.parts.sort((a, b) => numKey(a.num).localeCompare(numKey(b.num)));
+  }
+  list.sort((a, b) => (a.num ? numKey(a.num) : 'zzzz').localeCompare(b.num ? numKey(b.num) : 'zzzz'));
+  return list;
+}
+
+export function initStructure(ctx) {
+  const { S, camera, controls, renderer, el, esc, toast, flyTo, select, partObject, applyMaterials, closePops } = ctx;
+  const modules = buildStructure(S.data);
+  const byPid = new Map();
+  for (const m of modules) {
+    for (const p of m.parts) byPid.set(p.pid, { ...p, module: m });
+    for (const h of m.hw.values()) for (const pid of h.pids) byPid.set(pid, { pid, num: null, name: h.name, module: m });
+  }
+  S.partNum = (pid) => byPid.get(pid)?.num || null;
+
+  // ---------- панель
+  const sheet = el('aside', 'sheet', '<header><b>Структура</b><button class="x" aria-label="Закрыть">×</button></header><div class="body"></div>');
+  sheet.id = 'struct';
+  document.body.append(sheet);
+  sheet.querySelector('.x').onclick = () => sheet.classList.remove('show');
+  sheet.addEventListener('pointerdown', (e) => e.stopPropagation());
+  const body = sheet.querySelector('.body');
+  const anyAuto = modules.some((m) => m.auto || m.parts.some((p) => p.auto));
+  body.innerHTML = `
+    <div class="form"><input id="st-q" placeholder="Номер или название, например 2.7" autocomplete="off"></div>
+    <div class="st-tools"><button id="st-nums">Номера на модели</button><button id="st-all">Показать всё</button></div>
+    <div id="st-list"></div>
+    ${anyAuto ? '<p class="where">Серым — номера, поставленные автоматически (в Базисе у детали номера нет).</p>' : ''}`;
+  const listEl = body.querySelector('#st-list');
+  const fmtSize = (s) => (s ? s.join(' × ') : '');
+  const short = (m) => (m ? m.replace(/^EGGER\s+/, '').replace(/[«»]/g, '') : '');
+  function render(q = '') {
+    const ql = q.trim().toLowerCase();
+    listEl.innerHTML = '';
+    for (const m of modules) {
+      const parts = m.parts.filter((p) => !ql || p.num.startsWith(ql) || p.name.toLowerCase().includes(ql));
+      const hw = [...m.hw.values()].filter((h) => !ql || h.name.toLowerCase().includes(ql));
+      const modHit = !ql || (m.num || '') === ql || (m.name || '').toLowerCase().includes(ql);
+      if (!parts.length && !hw.length && !modHit) continue;
+      const box = el('div', 'st-mod' + (ql ? ' open' : ''));
+      const head = el('div', 'st-head', `<span class="st-num${m.auto ? ' auto' : ''}">${esc(m.num || '·')}</span><span class="st-name">${esc(m.name)}</span>`);
+      const only = el('button', 'st-only', S.isolated === m.key ? 'Все' : 'Только этот');
+      only.onclick = (e) => { e.stopPropagation(); S.isolated === m.key ? showAll() : isolate(m); render(qEl.value); };
+      head.append(only);
+      head.onclick = () => box.classList.toggle('open');
+      box.append(head);
+      const ul = el('div', 'st-parts');
+      for (const p of (modHit && !parts.length ? m.parts : parts)) {
+        const row = el('div', 'st-row', `<span class="st-num${p.auto ? ' auto' : ''}">${esc(p.num)}</span>` +
+          `<span class="st-name">${esc(p.name)}<small>${esc(fmtSize(p.size))}${p.material ? ' · ' + esc(short(p.material)) : ''}</small></span>`);
+        row.onclick = () => focusPart(p.pid);
+        ul.append(row);
+      }
+      if (hw.length) {
+        const hrow = el('div', 'st-hw', '<b>Фурнитура и техника</b>');
+        for (const h of hw) {
+          const r = el('div', 'st-hwi', `${esc(h.name)}${h.count > 1 ? ` <span>× ${h.count}</span>` : ''}`);
+          r.onclick = () => focusPart(h.pids[0]);
+          hrow.append(r);
+        }
+        ul.append(hrow);
+      }
+      box.append(ul);
+      listEl.append(box);
+    }
+    if (!listEl.children.length) listEl.innerHTML = '<div class="empty">Ничего не найдено</div>';
+  }
+  const qEl = body.querySelector('#st-q');
+  qEl.oninput = () => render(qEl.value);
+  qEl.onkeydown = (e) => {
+    if (e.key !== 'Enter') return;
+    const q = qEl.value.trim().toLowerCase();
+    const hit = [...byPid.values()].find((p) => p.num === q) ||
+      [...byPid.values()].find((p) => p.num && p.num.startsWith(q)) ||
+      [...byPid.values()].find((p) => p.name.toLowerCase().includes(q));
+    if (hit) focusPart(hit.pid); else toast('Не нашёл «' + qEl.value + '»');
+  };
+  body.querySelector('#st-all').onclick = () => { showAll(); render(qEl.value); };
+  body.querySelector('#st-nums').onclick = () => { toggleNums(); };
+  render();
+
+  // ---------- камера к детали / модулю
+  function boxOf(objs) {
+    const b = new THREE.Box3();
+    for (const o of objs) if (o) b.expandByObject(o);
+    return b;
+  }
+  function flyToBox(b, k = 1.6) {
+    if (b.isEmpty()) return;
+    const c = b.getCenter(new THREE.Vector3());
+    const r = Math.max(b.getSize(new THREE.Vector3()).length() / 2, 0.12);
+    const dir = camera.position.clone().sub(controls.target).normalize();
+    const d = (r / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2))) * k;
+    flyTo({ pos: c.clone().addScaledVector(dir, d), target: c, fov: camera.fov }, 0.8);
+  }
+  function focusPart(pid) {
+    const info = byPid.get(pid);
+    if (info && S.isolated && S.isolated !== info.module.key) showAll();
+    const mesh = partObject(pid);
+    if (!mesh) return;
+    mesh.updateMatrixWorld(true);
+    const b = boxOf([mesh]);
+    flyToBox(b, 2.2);
+    select({ object: mesh, point: b.getCenter(new THREE.Vector3()) });
+    if (innerWidth < 640) sheet.classList.remove('show');   // на телефоне — освободить экран
+  }
+
+  // ---------- только этот модуль
+  let saved = null;
+  function isolate(m) {
+    if (!saved) saved = { room: S.roomGroup.visible, vis: new Map(S.partMeshes.map((x) => [x, x.visible])) };
+    for (const x of S.partMeshes) x.visible = m.pids.has(x.userData.pid);
+    S.roomGroup.visible = false;
+    S.isolated = m.key;
+    renderer.shadowMap.needsUpdate = true;
+    flyToBox(boxOf(S.partMeshes.filter((x) => x.visible)));
+    refreshNums();
+    toast(`Показан только модуль ${m.num || ''} ${m.name}`, 1800);
+  }
+  function showAll() {
+    if (saved) {
+      for (const [x, v] of saved.vis) x.visible = v;
+      S.roomGroup.visible = saved.room;
+      saved = null;
+    }
+    S.isolated = null;
+    renderer.shadowMap.needsUpdate = true;
+    refreshNums();
+  }
+
+  // ---------- номера на модели
+  let nums = [];
+  function refreshNums() {
+    for (const o of nums) { o.element.remove(); o.parent?.remove(o); }
+    nums = [];
+    if (!S.showNums) return;
+    for (const m of modules) {
+      if (S.isolated && S.isolated !== m.key) continue;
+      for (const p of m.parts) {
+        const mesh = partObject(p.pid);
+        if (!mesh) continue;
+        if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+        const chip = el('div', 'numchip' + (p.auto ? ' auto' : ''), esc(p.num));
+        chip.title = p.name;
+        chip.addEventListener('pointerdown', (e) => e.stopPropagation());
+        chip.onclick = (e) => { e.stopPropagation(); focusPart(p.pid); };
+        const o = new CSS2DObject(chip);
+        mesh.geometry.boundingBox.getCenter(o.position);
+        mesh.add(o);
+        nums.push(o);
+      }
+    }
+  }
+  function toggleNums() {
+    S.showNums = !S.showNums;
+    refreshNums();
+    body.querySelector('#st-nums').classList.toggle('on', S.showNums);
+  }
+
+  return {
+    open() { closePops(); document.querySelector('#notes')?.classList.remove('show'); render(qEl.value); sheet.classList.add('show'); },
+    showAll, toggleNums,
+  };
+}

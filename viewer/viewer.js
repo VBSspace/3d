@@ -8,6 +8,7 @@ import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import CONFIG from './config.js';
 import { createPost, enhanceMaterials, buildRoom, buildLeds } from './realism.js';
+import { initStructure } from './structure.js';
 
 const DRACO_PATH = 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/gltf/';
 const MM = 0.001;
@@ -824,7 +825,8 @@ function select(hit) {
   applyMaterials();
   // компактная подпись: название, размер, материал; закрывается сама
   const div = el('div', 'tag');
-  div.innerHTML = `<b>${esc(p.name)}</b>` +
+  const pnum = S.admin && S.partNum ? S.partNum(pid) : null;
+  div.innerHTML = `<b>${pnum ? `<span class="tagnum">${esc(pnum)}</span> ` : ''}${esc(p.name.replace(/^\d+(?:\.\d+)*\.?\s+/, pnum ? '' : '$&'))}</b>` +
     (p.size ? `<span class="sz">${p.size.join(' × ')} мм</span>` : '') +
     (p.material ? `<div class="mt">${esc(p.material)}</div>` : '');
   const acts = el('div', 'acts');
@@ -1054,7 +1056,7 @@ async function initNotes() {
     if (S.admin) {
       const w = await api.post({ action: 'whoami' });
       if (!w.admin) { S.admin = null; store.set('bvs_admin', null); }
-      else toast('Режим мастера: можно отвечать и отмечать «Решено»');
+      else { toast('Режим мастера: замечания, «Решено», структура и номера деталей'); enableMaster(); }
     }
     const r = await api.list();
     S.notes = r.notes || [];
@@ -1070,6 +1072,14 @@ async function initNotes() {
     const h = location.hash.match(/note=(\d+)/);
     if (h) focusNote(+h[1]);
   });
+}
+// инструменты мастера: «Структура» (модули, номера деталей, поиск, «только этот модуль»)
+function enableMaster() {
+  if (S.struct) return;
+  S.struct = initStructure({ S, camera, controls, renderer, el, esc, toast, flyTo, select, partObject, applyMaterials, closePops });
+  const b = tool('struct', 'list', 'Структура', () => S.struct.open());
+  const sep = $('.dock .sep');
+  sep ? sep.before(b) : $('.dock').append(b);
 }
 function partObject(pid) {
   let r = null;
@@ -1233,6 +1243,7 @@ function focusNote(num, openList = true) {
 
 let sheetClose = null;
 function openSheet(title, fill, onClose) {
+  document.querySelector('#struct')?.classList.remove('show');
   const s = $('#notes');
   $('#notes header b').textContent = title;
   fill($('#notes .body'));
