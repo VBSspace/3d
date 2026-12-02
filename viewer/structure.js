@@ -226,6 +226,7 @@ export function initStructure(ctx) {
   }
 
   return {
+    clientView() { if (S.isolated) showAll(); if (S.showNums) toggleNums(); },
     open() { closePops(); document.querySelector('#notes')?.classList.remove('show'); render(qEl.value); sheet.classList.add('show'); },
     showAll, toggleNums,
   };

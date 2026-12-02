@@ -844,7 +844,7 @@ function select(hit) {
   applyMaterials();
   // компактная подпись: название, размер, материал; закрывается сама
   const div = el('div', 'tag');
-  const pnum = S.admin && S.partNum ? S.partNum(pid) : null;
+  const pnum = isMaster() && S.partNum ? S.partNum(pid) : null;
   div.innerHTML = `<b>${pnum ? `<span class="tagnum">${esc(pnum)}</span> ` : ''}${esc(p.name.replace(/^\d+(?:\.\d+)*\.?\s+/, pnum ? '' : '$&'))}</b>` +
     (p.size ? `<span class="sz">${p.size.join(' × ')} мм</span>` : '') +
     (p.material ? `<div class="mt">${esc(p.material)}</div>` : '');
@@ -1065,6 +1065,7 @@ function projectId() {
 }
 async function initNotes() {
   if (!CONFIG.api) return;
+  setupViewSwitch();
   const m = location.hash.match(/admin=([^&]+)/);
   if (m) {
     store.set('bvs_admin', decodeURIComponent(m[1]));
@@ -1075,7 +1076,11 @@ async function initNotes() {
     if (S.admin) {
       const w = await api.post({ action: 'whoami' });
       if (!w.admin) { S.admin = null; store.set('bvs_admin', null); }
-      else { toast('Режим мастера: замечания, «Решено», структура и номера деталей'); enableMaster(); }
+      else {
+        enableMaster();
+        toast(isMaster() ? 'Режим мастера: замечания, «Решено», структура и номера деталей'
+          : 'Сейчас «как видит клиент». Удерживайте эмблему, чтобы включить режим мастера', 3000);
+      }
     }
     const r = await api.list();
     S.notes = r.notes || [];
@@ -1099,6 +1104,79 @@ function enableMaster() {
   const b = tool('struct', 'list', 'Структура', () => S.struct.open());
   const sep = $('.dock .sep');
   sep ? sep.before(b) : $('.dock').append(b);
+  S.masterView = store.get('bvs_view', 'master') !== 'client';
+  applyView();
+}
+// мастер ↔ «как видит клиент»: удерживать эмблему 1 с. Работает только там, где открыта ссылка мастера,
+// у клиента удержание ничего не делает, обычное нажатие по эмблеме — как раньше
+const isMaster = () => !!S.admin && S.masterView !== false;
+function applyView() {
+  const m = isMaster();
+  document.body.classList.toggle('master', m);
+  const b = $('#t-struct');
+  if (b) b.style.display = m ? '' : 'none';
+  if (!m) {
+    $('#struct')?.classList.remove('show');
+    S.struct?.clientView();
+  }
+  clearTag();
+  if ($('#notes').classList.contains('show')) renderNotesList();
+}
+// вход мастера на обычной ссылке: удержали эмблему → код из сообщения 🔑 (можно вставить всю ссылку)
+function askMasterCode() {
+  openSheet('Вход мастера', (body) => {
+    body.innerHTML = `<div class="where">Вставьте код или всю ссылку из сообщения 🔑 бота в Telegram. Нужно один раз на этом устройстве.</div>
+      <div class="form"><input id="mc" autocomplete="off" placeholder="Код мастера">
+      <div class="row"><button id="mcx">Отмена</button><button class="pri" id="mcok">Войти</button></div></div>`;
+    $('#mcx').onclick = closeSheet;
+    const go = async () => {
+      const raw = $('#mc').value.trim();
+      const code = decodeURIComponent((raw.match(/admin=([^&\s#]+)/) || [null, raw])[1]).trim();
+      if (!code) return;
+      const prev = S.admin;
+      S.admin = code;
+      try {
+        const w = await api.post({ action: 'whoami' });
+        if (!w.admin) throw new Error('no');
+        store.set('bvs_admin', code);
+        store.set('bvs_view', 'master');
+        closeSheet();
+        enableMaster();
+        toast('Режим мастера включён. Удерживайте эмблему, чтобы посмотреть как клиент', 3000);
+      } catch {
+        S.admin = prev;
+        toast('Код не подошёл');
+      }
+    };
+    $('#mcok').onclick = go;
+    $('#mc').onkeydown = (e) => { if (e.key === 'Enter') go(); };
+    setTimeout(() => $('#mc').focus(), 250);
+  });
+}
+function setupViewSwitch() {
+  const mark = $('a.mark');
+  if (!mark || mark.dataset.sw) return;
+  mark.dataset.sw = '1';
+  let timer = null, fired = false;
+  const start = () => {
+    fired = false;
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      fired = true;
+      if (!S.struct) { askMasterCode(); return; }        // это устройство ещё не знает код мастера
+      S.masterView = !isMaster();
+      store.set('bvs_view', S.masterView ? 'master' : 'client');
+      applyView();
+      toast(S.masterView ? 'Режим мастера' : 'Как видит клиент. Удерживайте эмблему, чтобы вернуться', 2600);
+    }, 1000);
+  };
+  const stop = () => clearTimeout(timer);
+  mark.addEventListener('pointerdown', start);
+  mark.addEventListener('pointerup', stop);
+  mark.addEventListener('pointerleave', stop);
+  mark.addEventListener('pointercancel', stop);
+  mark.addEventListener('contextmenu', (e) => e.preventDefault());     // долгое нажатие на телефоне — без меню ссылки
+  mark.addEventListener('click', (e) => { if (fired) { e.preventDefault(); fired = false; } });
 }
 function partObject(pid) {
   let r = null;
@@ -1209,7 +1287,7 @@ function renderNotesList(body = $('#notes .body'), sel) {
       ${(n.replies || []).map((r) => `<div class="reply"><b>${esc(r.author || 'BVSspace')}:</b> ${esc(r.text)}</div>`).join('')}
       ${n.status === 'resolved' ? '<div class="st">Решено</div>' : ''}`;
     c.onclick = () => focusNote(n.n, false);
-    if (S.admin) {
+    if (isMaster()) {
       const a = el('div', 'adm');
       const rb = el('button', null, 'Ответить');
       rb.onclick = (e) => { e.stopPropagation(); replyForm(c, n); };

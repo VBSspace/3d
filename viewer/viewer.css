@@ -205,3 +205,8 @@ button{font-family:inherit;color:inherit}
 .numchip{pointer-events:auto;background:var(--or);color:#fff;font:700 10.5px Montserrat,sans-serif;padding:2px 5px;border-radius:5px;border:1.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);cursor:pointer;white-space:nowrap}
 .numchip.auto{background:#8f867d}
 .tagnum{background:var(--or);color:#fff;border-radius:5px;padding:0 5px;font-size:11px}
+
+/* режим мастера: точка на эмблеме; эмблему можно удерживать */
+body.master a.mark b{position:relative}
+body.master a.mark b::after{content:"";position:absolute;right:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--or);border:2px solid var(--bg)}
+a.mark{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
