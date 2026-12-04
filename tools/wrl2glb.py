@@ -701,9 +701,29 @@ def build(model_wrl, room_wrl, out_dir, title='', code='', draco=True, door_angl
             mx = np.maximum(mx, b)
         return mn, mx
 
+    def drawer_back(plist, mn, mx):
+        """Направление «вперёд» по задней стенке ящика: от неё к центру ящика (или None)."""
+        for p in plist:
+            if p['kind'] in ('panel', 'facade') and re.match(r'^Зад.*ящ', p['name'], re.I):
+                a, b = part_bbox[p['id']]
+                e = b - a
+                for ax in (0, 2):
+                    if e[ax] < 30 and e[2 - ax] > 3 * e[ax]:
+                        c = (mn[ax] + mx[ax]) / 2
+                        pc = (a[ax] + b[ax]) / 2
+                        if abs(pc - c) > 1:
+                            v = np.zeros(3); v[ax] = 1.0 if pc < c else -1.0
+                            return v
+        return None
+
     def slide_dir(u, n, plist, mn, mx):
         """Куда выдвигается ящик. Если ящик стоит на направляющих — по их длинной стороне, в сторону
         лица ящика; иначе — от центра изделия к ящику; по умолчанию — вперёд (+Z)."""
+        # есть задняя стенка ящика («Зад. ст. ящ.») — ящик едет от неё (04.12.2026: стенка 528×58 была
+        # больше фальш-ручки, и ящик уезжал назад)
+        back = drawer_back(plist, mn, mx)
+        if back is not None:
+            return back
         # лицо ящика — самая большая вертикальная тонкая панель; ящик едет поперёк неё, в её сторону
         best, best_area, best_ax = None, 0.0, None
         faces = [p for p in plist if 'Фасад' in p['name']]
@@ -747,20 +767,35 @@ def build(model_wrl, room_wrl, out_dir, title='', code='', draco=True, door_angl
             if not any('Фасад' in p['name'] for p in plist):
                 # фасад ящика лежит рядом в изделии, а не в блоке «Ящик» — берём фасад прямо перед ящиком
                 top, g = n['parent'], 0
-                while top is not None and nodes[top]['parent'] is not None and g < 6 and not re.match(r'^\d', rus(nodes[top]['name'])):
+                # вверх до модуля, но не до корня файла (в корне деталей нет — фасад не находился, 04.12.2026)
+                while (top is not None and nodes[top]['parent'] is not None
+                       and nodes[nodes[top]['parent']]['parent'] is not None
+                       and g < 6 and not re.match(r'^\d', rus(nodes[top]['name']))):
                     top = nodes[top]['parent']; g += 1
                 cand = []
+                # лицо ящика может называться и «Фронтальная» — тогда только со стороны, противоположной
+                # задней стенке ящика (04.12.2026, тумба стола: лицо «Фронтальная», ручка — в блоке ящика)
+                bk = drawer_back(plist, mn, mx)
                 for p in (parts_under(top) if top is not None else []):
-                    if p in plist or 'Фасад' not in p['name']:
+                    if p in plist or p['kind'] not in ('panel', 'facade'):
+                        continue
+                    named = 'Фасад' in p['name']
+                    if not named and not (bk is not None and p['name'].startswith('Фронтальн')):
                         continue
                     a, b = part_bbox[p['id']]
                     e = b - a
                     for ax in (0, 2):
                         o = 2 - ax
-                        if e[ax] < 30 and a[1] >= mn[1] - 60 and b[1] <= mx[1] + 60 \
-                                and min(b[o], mx[o]) - max(a[o], mn[o]) > 0.6 * (mx[o] - mn[o]) \
-                                and (abs(a[ax] - mx[ax]) < 40 or abs(b[ax] - mn[ax]) < 40):
+                        if not (e[ax] < 30 and a[1] >= mn[1] - 60 and b[1] <= mx[1] + 60
+                                and min(b[o], mx[o]) - max(a[o], mn[o]) > 0.6 * (mx[o] - mn[o])):
+                            continue
+                        if named and (abs(a[ax] - mx[ax]) < 40 or abs(b[ax] - mn[ax]) < 40):
                             cand.append(p)
+                        elif not named and bk[ax] != 0:
+                            # у переднего края ящика (ручка может торчать дальше лица — допуск внутрь 60 мм)
+                            if (bk[ax] > 0 and mx[ax] - 60 <= a[ax] <= mx[ax] + 40) or \
+                                    (bk[ax] < 0 and mn[ax] - 40 <= b[ax] <= mn[ax] + 60):
+                                cand.append(p)
                 if cand:
                     plist = plist + [max(cand, key=lambda p: float(np.prod(part_bbox[p['id']][1] - part_bbox[p['id']][0] + 1)))]
                     mn, mx = bbox_of(plist)
@@ -772,13 +807,17 @@ def build(model_wrl, room_wrl, out_dir, title='', code='', draco=True, door_angl
             front = [p for p in plist if p['kind'] == 'panel'
                      and (part_bbox[p['id']][1] - part_bbox[p['id']][0]) @ np.abs(fwd) < 30]
             if front:
-                max(front, key=lambda p: part_bbox[p['id']][1] @ fwd)['kind'] = 'facade'
+                # самая передняя; накладная ручка-панель тоньше лица — из близких к переду берём самую большую
+                far = max(float(part_bbox[p['id']][1] @ fwd) for p in front)
+                near = [p for p in front if float(part_bbox[p['id']][1] @ fwd) >= far - 60]
+                max(near, key=lambda p: float(np.prod(part_bbox[p['id']][1] - part_bbox[p['id']][0] + 1)))['kind'] = 'facade'
             movers.append({'id': mid, 'type': 'slide', 'name': rus(n['name']), 'uid': u,
                            'dir': fwd.tolist(), 'dist': round(depth * SLIDE_PART),
                            'parts': [p['id'] for p in plist]})
 
-    def door_axis(u, n):
-        plist = parts_under(u)
+    def door_axis(u, n, plist=None):
+        if plist is None:
+            plist = parts_under(u)
         fac = [p for p in plist if p['kind'] in ('facade', 'panel')]
         if not fac:
             return None
@@ -872,6 +911,64 @@ def build(model_wrl, room_wrl, out_dir, title='', code='', draco=True, door_angl
                            'parts': [p['id'] for p in plist if not (p['kind'] == 'hardware' and
                                                                     p['name'].startswith('Ответная'))],
                            'parent': parent_mover})
+    # дверь без блока «Дверь…»: большая вертикальная панель, за которой у боковой кромки стоит петля
+    # (04.12.2026, тумба стола: «Фронтальная» + «Петля» прямо в блоке тумбы — дверь не открывалась)
+    taken = {pid for m in movers for pid in m['parts']}
+    free_hinges = [p for p in out_parts if p['name'].startswith('Петля') and p['id'] not in taken
+                   and p['id'] in part_bbox]
+    for p in out_parts:
+        if not free_hinges or p['id'] in taken or p['kind'] not in ('panel', 'facade') or p['id'] not in part_bbox:
+            continue
+        fmn, fmx = part_bbox[p['id']]
+        e = fmx - fmn
+        nrm = int(np.argmin(e))
+        if nrm == 1 or e[nrm] > 30 or e[1] < 250 or e[2 - nrm] < 250:
+            continue
+        # только лицевые панели: «Фронтальная» (параллельна фасаду) или «…Фасад…»; боковины с петлями — не двери
+        if not ('Фасад' in p['name'] or (p['name'].startswith('Фронтальн') and nrm == 2)):
+            continue
+        side = 2 - nrm
+        hs = []
+        for h in free_hinges:
+            if h['id'] in taken:
+                continue
+            hmn, hmx = part_bbox[h['id']]
+            hc = (hmn + hmx) / 2
+            if fmn[1] - 5 <= hc[1] <= fmx[1] + 5 and fmn[side] - 5 <= hc[side] <= fmx[side] + 5 \
+                    and min(abs(hc[side] - fmn[side]), abs(hc[side] - fmx[side])) < 80 \
+                    and max(hmn[nrm] - fmx[nrm], fmn[nrm] - hmx[nrm], 0.0) < 60:
+                hs.append(h)
+        if not hs:
+            continue
+        par = p['_path'][-2][1] if len(p['_path']) > 1 else None
+        # накладные ручки-панели на лице двери едут с дверью
+        extra = []
+        for q in out_parts:
+            if q is p or q['id'] in taken or q in hs or q['id'] not in part_bbox or q['kind'] not in ('panel', 'facade', 'hardware'):
+                continue
+            qmn, qmx = part_bbox[q['id']]
+            if qmn[1] >= fmn[1] - 1 and qmx[1] <= fmx[1] + 1 and qmn[side] >= fmn[side] - 1 and qmx[side] <= fmx[side] + 1 \
+                    and q['name'] != 'Ответная планка петли' and \
+                    ((qmn[nrm] >= fmx[nrm] - 1 and qmx[nrm] <= fmx[nrm] + 60) or (qmx[nrm] <= fmn[nrm] + 1 and qmn[nrm] >= fmn[nrm] - 60)) \
+                    and np.prod(np.delete(qmx - qmn, nrm)) < 0.25 * np.prod(np.delete(e, nrm)):
+                extra.append(q)
+        res = door_axis(p['_path'][-1][1], {'parent': par, 'name': p['name']}, plist=[p] + hs + extra)
+        if not res:
+            continue
+        plist, a, b, how = res
+        # ручки стоят на лице — с противоположной от петель стороны; с тыльной стороны (за дверью) — не берём
+        front_sign = 1.0 if (a[nrm] <= fmn[nrm] + 1) else -1.0
+        plist = [q for q in plist if q is p or q in hs or
+                 ((part_bbox[q['id']][0][nrm] >= fmx[nrm] - 1) if front_sign > 0 else (part_bbox[q['id']][1][nrm] <= fmn[nrm] + 1))]
+        mid = 'm%d' % (len(movers) + 1)
+        movers.append({'id': mid, 'type': 'door', 'name': p['name'], 'uid': p['_path'][-1][1],
+                       'a': [round(float(x), 1) for x in a], 'b': [round(float(x), 1) for x in b],
+                       'angle': door_angle, 'by': how,
+                       'parts': [q['id'] for q in plist if not (q['kind'] == 'hardware' and q['name'].startswith('Ответная'))],
+                       'parent': None})
+        p['kind'] = 'facade'
+        taken |= set(movers[-1]['parts'])
+
     # у выдвижного: детали, принадлежащие дверям внутри, двигаются вместе с дверью
     for m in movers:
         if m['type'] == 'slide':
