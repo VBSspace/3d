@@ -158,7 +158,7 @@
     16
    ],
    "kind": "panel",
-   "material": "EGGER U104 «Алебастр белый», Металл",
+   "material": "EGGER U104 «Алебастр белый»",
    "block": "b4"
   },
   {
@@ -458,7 +458,7 @@
     16
    ],
    "kind": "panel",
-   "material": "EGGER U104 «Алебастр белый», Металл",
+   "material": "EGGER U104 «Алебастр белый»",
    "block": "b8"
   },
   {
@@ -482,7 +482,7 @@
     16
    ],
    "kind": "panel",
-   "material": "EGGER U104 «Алебастр белый», Металл",
+   "material": "EGGER U104 «Алебастр белый»",
    "block": "b9"
   },
   {
@@ -518,7 +518,7 @@
     16
    ],
    "kind": "panel",
-   "material": "EGGER U104 «Алебастр белый», Металл",
+   "material": "EGGER U104 «Алебастр белый»",
    "block": "b11"
   },
   {
@@ -998,7 +998,7 @@
     16
    ],
    "kind": "panel",
-   "material": "EGGER U104 «Алебастр белый», Металл",
+   "material": "EGGER U104 «Алебастр белый»",
    "block": "b27"
   },
   {
@@ -1094,7 +1094,7 @@
     16
    ],
    "kind": "panel",
-   "material": "EGGER U104 «Алебастр белый», Металл",
+   "material": "EGGER U104 «Алебастр белый»",
    "block": "b31"
   },
   {
@@ -1442,7 +1442,7 @@
     16
    ],
    "kind": "panel",
-   "material": "EGGER U104 «Алебастр белый», Металл",
+   "material": "EGGER U104 «Алебастр белый»",
    "block": "b35"
   },
   {
@@ -1466,7 +1466,7 @@
     16
    ],
    "kind": "panel",
-   "material": "EGGER U104 «Алебастр белый», Металл",
+   "material": "EGGER U104 «Алебастр белый»",
    "block": "b36"
   },
   {
@@ -1514,7 +1514,7 @@
     16
    ],
    "kind": "panel",
-   "material": "EGGER U104 «Алебастр белый», Металл",
+   "material": "EGGER U104 «Алебастр белый»",
    "block": "b37"
   },
   {
@@ -2509,10 +2509,6 @@
    "name": "EGGER U104 «Алебастр белый»",
    "texture": "U104.jpg"
   },
-  "steel": {
-   "name": "Металл",
-   "texture": null
-  },
   "tex:Сталь чёрная матовая RAL 9005 (порошковая)": {
    "name": "Сталь чёрная матовая RAL 9005 (порошковая)",
    "texture": null
@@ -2543,5 +2539,6 @@
    }
   ]
  },
- "glbVersion": "0e3c0596"
+ "wallColor": "#d6ccbb",
+ "glbVersion": "ef97b385"
 }

@@ -567,11 +567,14 @@ def build(model_wrl, room_wrl, out_dir, title='', code='', draco=True, door_angl
         M = nodes[pp['uid']]['M']
         Minv = np.linalg.inv(M)
         groups = {}
+        # склейка: торец накладки в Базисе служебного зелёного цвета — показываем декором самой детали
+        donor = next((s for s in pp['shapes'] if s['tex']), None) if 'skleyka' in pp['raw'].lower() else None
         for shp in pp['shapes']:
-            mk = mat_of(shp, pp)
+            src = donor if (donor is not None and not shp['tex'] and tuple(shp['color']) == (0.0, 1.0, 0.0)) else shp
+            mk = mat_of(src, pp)
             T = shape_tris(shp)
             if len(T):
-                groups.setdefault(mk, [shp, []])[1].append(T)
+                groups.setdefault(mk, [src, []])[1].append(T)
         allT = np.concatenate([np.concatenate(v[1]) for v in groups.values()]) if groups else None
         if allT is None or not len(allT):
             continue
