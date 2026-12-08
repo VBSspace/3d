@@ -431,7 +431,8 @@ function setup(root) {
   scene.updateMatrixWorld(true);
   S.leds = buildLeds({ parts: S.parts, meshOf: partObject, MM, maxSpots: isTouch ? 8 : 10,
     solids: [...S.partMeshes, ...S.roomMeshes].filter((m) => S.parts.get(m.userData.pid)?.kind !== 'light' && !m.userData.orig?.transparent) });
-  S.ledsOn = !!S.leds;
+  S.ledsOn = false;                    // при открытии подсветка выключена — клиент включает её сам кнопкой «Подсветка»
+  if (S.leds) S.leds.set(false);
   collectShadowLights();
   shadowsDirty();
   // текстура фасада (для образца «как в проекте»)
