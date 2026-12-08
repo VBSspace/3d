@@ -343,6 +343,30 @@ function haloTexture() {
 
 let areaInit = false;
 const AREA_K = 2.2;   // яркость полосы — подобрана по виду, как у прожекторов той же ленты
+// Свет полосой (RectAreaLight) в three.js не знает преград и светит сквозь боковины на всё вокруг
+// (стены, соседние ниши, инсталляцию за дверями). Ограничиваем его своей ячейкой: вдоль профиля — его длина,
+// поперёк — до ближайшей детали напротив (reach), в глубину — до 0,3 м. reach передаём шириной полосы:
+// ширина = LED_AW0 + reach·LED_AWK (на вид не влияет — полоса узкая, мощность та же).
+const LED_AW0 = 0.008, LED_AWK = 0.02;
+if (!THREE.ShaderChunk.lights_pars_begin.includes('ledCellMask')) {
+  const decl = 'uniform RectAreaLight rectAreaLights[ NUM_RECT_AREA_LIGHTS ];';
+  THREE.ShaderChunk.lights_pars_begin = THREE.ShaderChunk.lights_pars_begin.replace(decl, decl + `
+	float ledCellMask( RectAreaLight l, vec3 p ) {
+		float hw = length( l.halfWidth ), hh = length( l.halfHeight );
+		vec3 ax = l.halfWidth / hw, ay = l.halfHeight / hh;
+		vec3 dl = - normalize( cross( ax, ay ) );
+		vec3 d = p - l.position;
+		float u = abs( dot( d, ax ) ), w = abs( dot( d, ay ) ), n = dot( d, dl );
+		float reach = max( ( 2.0 * hh - ${LED_AW0.toFixed(4)} ) / ${LED_AWK.toFixed(4)}, 0.05 );
+		return ( 1.0 - smoothstep( hw + 0.01, hw + 0.04, u ) )
+			* ( 1.0 - smoothstep( reach + 0.004, reach + 0.014, n ) )
+			* smoothstep( - 0.01, 0.0, n )
+			* ( 1.0 - smoothstep( 0.30, 0.40, w ) );
+	}`);
+  THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin.replace(
+    'rectAreaLight = rectAreaLights[ i ];',
+    'rectAreaLight = rectAreaLights[ i ];\n\t\trectAreaLight.color *= ledCellMask( rectAreaLight, geometryPosition );');
+}
 
 export function buildLeds({ parts, meshOf, MM, solids, maxSpots = 8 }) {
   const leds = [];
@@ -390,7 +414,7 @@ export function buildLeds({ parts, meshOf, MM, solids, maxSpots = 8 }) {
       // вертикальный профиль (витрина, боковина): светящаяся полоса по всей высоте — ровный свет без пятен.
       // Свет идёт поперёк ячейки на противоположную стенку; стеклянные полки его не задерживают
       if (!areaInit) { RectAreaLightUniformsLib.init(); areaInit = true; }
-      const aw = Math.max(w, 0.012);
+      const aw = LED_AW0 + Math.min(reach, 2.0) * LED_AWK;   // ширина полосы несёт reach для ledCellMask
       const area = new THREE.RectAreaLight(c, AREA_K * Math.max(1, len / 0.45) / (len * aw), len, aw);
       area.position.copy(pos).addScaledVector(dir, 0.001);
       area.quaternion.setFromRotationMatrix(basis);       // −Z прямоугольника = направление света

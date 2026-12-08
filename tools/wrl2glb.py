@@ -37,7 +37,7 @@ PLATE = re.compile(r'^(Krestoobr|.*otvetnaya_planka)', re.I)
 PANELISH = re.compile(r'^(Bok|Dno|Fasad|Frontal|Polk|Stoyk|Krysh|Stenk|St\._|Zadn|Peregorod|Tsokol|'
                       r'Kryshk|Gorizontal|Vertikal|Planka_fasad|Lits)', re.I)
 LIGHT = re.compile(r'(FM1|svetodiod|podsvet|s_podsvetk|_LED|LED_|GOLIGHT|svetil.nik|svet_lent)', re.I)
-ROOM_NODE = re.compile(r'^Pomeshchenie', re.I)
+ROOM_NODE = re.compile(r'^(Pomeshchenie|.*pomeshchenie_po_zameru)', re.I)   # блок помещения в модели: «Помещение…» или «<Объект> — помещение по замеру»
 APPLIANCES = re.compile(r'^(Tekhnika|Bytovaya_tekhnika)$', re.I)
 
 DOOR_ANGLE = 75          # градусов

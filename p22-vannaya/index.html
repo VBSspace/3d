@@ -16,14 +16,14 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' fill='%23fff' stroke='%23e07020' stroke-width='3'/%3E%3Ctext x='16' y='21' font-family='Arial' font-weight='800' font-size='12' text-anchor='middle' fill='%232b2724'%3EBVS%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../viewer/viewer.css?v=8e53974a">
+<link rel="stylesheet" href="../viewer/viewer.css?v=3d9c5b9a">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
 <link rel="preload" href="model.glb" as="fetch" crossorigin>
 <script>
 // Браузер (особенно Safari на iPhone) держит страницу в кэше до 10 мин и показывает старую версию.
 // Сверяем версию просмотрщика с сайтом; если вышла новая — один раз открываем страницу заново.
 (function () {
-  var V = '8e53974a';
+  var V = '3d9c5b9a';
   try {
     var u = new URL(location.href);
     if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
@@ -41,9 +41,9 @@
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
 "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-"../viewer/realism.js":"../viewer/realism.js?v=8e53974a",
-"../viewer/config.js":"../viewer/config.js?v=8e53974a",
-"../viewer/structure.js":"../viewer/structure.js?v=8e53974a"}}
+"../viewer/realism.js":"../viewer/realism.js?v=3d9c5b9a",
+"../viewer/config.js":"../viewer/config.js?v=3d9c5b9a",
+"../viewer/structure.js":"../viewer/structure.js?v=3d9c5b9a"}}
 </script>
 </head>
 <body>
@@ -61,6 +61,6 @@
 <div id="hint"></div>
 <div class="toast"></div>
 <div id="loader"><div class="mark"><b>BVS<span>space</span></b><small>мебель<br>на заказ</small></div><div class="bar"><i></i></div><p>Загружаем 3D-модель…</p></div>
-<script type="module" src="../viewer/viewer.js?v=8e53974a"></script>
+<script type="module" src="../viewer/viewer.js?v=3d9c5b9a"></script>
 </body>
 </html>
