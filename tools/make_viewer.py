@@ -40,6 +40,8 @@ def find_walls(model):
     d = os.path.dirname(os.path.abspath(model))
     stem = os.path.splitext(os.path.basename(model))[0].lower()
     hits = glob.glob(os.path.join(d, '*стены по замеру*.wrl')) + glob.glob(os.path.join(d, '*', '*стены по замеру*.wrl'))
+    # папка проекта: «<Изделие>\Модель Базис\…wrl» и «<Изделие>\Замер и помещение\… — стены по замеру.wrl» (09.12.2026)
+    hits += [h for h in glob.glob(os.path.join(os.path.dirname(d), '*', '*стены по замеру*.wrl')) if h not in hits]
     for h in hits:
         if os.path.basename(os.path.dirname(h)).lower().startswith(stem[:6]) or os.path.basename(h).lower().startswith(stem[:6]):
             return h
