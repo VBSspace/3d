@@ -26,6 +26,27 @@ import wrl_reader  # noqa: E402
 from translit import rus  # noqa: E402
 
 BAZIS_TEX = os.path.expanduser(r'~\Documents\Bazis\Текстуры')
+FRAG_DIR = os.path.expanduser(r'~\Documents\Bazis\Фрагменты')   # «… — части.json» техники: как открывается дверца (09.12.2026)
+APPL_DOOR_NODE = re.compile(r'^(Lyuk|Dver[a-z]*)_(.+)$', re.I)    # «Люк <артикул>» / «Дверца <артикул>» фрагмента техники
+
+_appl_cache = None
+
+
+def appliance_doors():
+    """Артикул (только буквы-цифры, нижний регистр) -> как открывается дверца прибора (из «… — части.json» фрагментов)."""
+    global _appl_cache
+    if _appl_cache is None:
+        _appl_cache = {}
+        for f in glob.glob(os.path.join(FRAG_DIR, '**', '*части.json'), recursive=True):
+            try:
+                j = json.load(io.open(f, encoding='utf-8-sig'))
+            except Exception:
+                continue
+            if j.get('art') and j.get('door_axis') in ('X', 'Y'):
+                _appl_cache[re.sub(r'[^0-9a-z]', '', j['art'].lower())] = {
+                    'axis': j['door_axis'], 'side': j.get('door_side') or 'right',
+                    'angle': float(j.get('door_angle') or 90), 'fronts': bool(j.get('fronts'))}
+    return _appl_cache
 
 SKIP_NODE = re.compile(r'^(Otverstie|Liniya_styka|Gabaritnaya_ramka|Otv\.|Zona_ustanovki)', re.I)   # «Зона установки» техники (полупрозрачные ниши/вырезы) — для мастера, не клиенту (09.12.2026)
 HARDWARE = re.compile(r'^(Petlya|Podpyatnik|Opora|Ruchka|Napravlyayushch|Zashch|Zamok|Shtanga|'
@@ -971,6 +992,124 @@ def build(model_wrl, room_wrl, out_dir, title='', code='', draco=True, door_angl
                        'parent': None})
         p['kind'] = 'facade'
         taken |= set(movers[-1]['parts'])
+
+    # ---- 5б. дверцы встроенной техники (09.12.2026): петли и угол — из фрагмента («… — части.json»);
+    # мебельный фасад, навешенный на дверцу (холодильник, ПММ), открывается вместе с ней — как в жизни
+    lib = appliance_doors()
+    next_id = max([int(m['id'][1:]) for m in movers] + [0]) + 1
+    used_nodes = set()
+    for u, n in sorted(nodes.items()):
+        mm = APPL_DOOR_NODE.match(n['name'])
+        if not mm or u in part_uids:
+            continue
+        info = lib.get(re.sub(r'[^0-9a-z]', '', mm.group(2).lower()))
+        if not info or any(a in used_nodes for a in [u]):
+            continue
+        dparts = [p for p in parts_under(u) if p['id'] in part_bbox]
+        if not dparts:
+            continue
+        used_nodes.add(u)
+        # корпус прибора — всё в изделии техники, кроме дверцы (на 2 уровня выше узла «Люк_<арт>»)
+        top = u
+        for _ in range(2):
+            if nodes[top]['parent'] is not None:
+                top = nodes[top]['parent']
+        body = [p for p in parts_under(top) if p not in dparts and p['id'] in part_bbox]
+        bc = (lambda m: (m[0] + m[1]) / 2)(bbox_of(body)) if body else None
+        # створки: детали «Двер…» (у холодильника их две — морозильная и холодильная)
+        leaves = [p for p in dparts if p['name'].startswith('Двер')] or dparts[:1]
+        leaves.sort(key=lambda p: float(part_bbox[p['id']][0][1]))
+        groups = {p['id']: [p] for p in leaves}
+        for p in dparts:
+            if p in leaves:
+                continue
+            c = (part_bbox[p['id']][0] + part_bbox[p['id']][1]) / 2
+            best = min(leaves, key=lambda L: 0 if part_bbox[L['id']][0][1] - 1 <= c[1] <= part_bbox[L['id']][1][1] + 1
+                       else min(abs(c[1] - part_bbox[L['id']][0][1]), abs(c[1] - part_bbox[L['id']][1][1])))
+            groups[best['id']].append(p)
+        for L in leaves:
+            plist = groups[L['id']]
+            lmn, lmx = part_bbox[L['id']]
+            le = lmx - lmn
+            nrm = 0 if le[0] < le[2] else 2
+            lc = (lmn + lmx) / 2
+            front = np.zeros(3)
+            front[nrm] = 1.0 if (bc is None or lc[nrm] >= bc[nrm]) else -1.0
+            # мебельный фасад перед створкой (перекрывает её > 50 %, зазор < 80 мм) — едет со створкой
+            merged = []
+            if info['fronts']:
+                o = 2 - nrm
+                for m in movers:
+                    if m['type'] != 'door' or m.get('_appl'):
+                        continue
+                    fac = [P for P in out_parts if P['id'] in m['parts'] and P['kind'] in ('facade', 'panel') and P['id'] in part_bbox]
+                    if not fac:
+                        continue
+                    F = max(fac, key=lambda P: float(np.prod(part_bbox[P['id']][1] - part_bbox[P['id']][0] + 1)))
+                    fmn, fmx = part_bbox[F['id']]
+                    ov = max(0.0, min(fmx[1], lmx[1]) - max(fmn[1], lmn[1])) * max(0.0, min(fmx[o], lmx[o]) - max(fmn[o], lmn[o]))
+                    gap = (fmn[nrm] - lmx[nrm]) if front[nrm] > 0 else (lmn[nrm] - fmx[nrm])
+                    if ov > 0.5 * le[1] * le[o] and -5 <= gap < 80:
+                        merged.append(m)
+            fparts = [P for P in out_parts if any(P['id'] in m['parts'] for m in merged)]
+            # с фасадом — поворот у кромки фасада (снаружи не задевает соседей; дверца прибора за ним — внутри ниши)
+            ff = [P for P in fparts if P['kind'] in ('facade', 'panel') and P['id'] in part_bbox]
+            if ff:
+                F = max(ff, key=lambda P: float(np.prod(part_bbox[P['id']][1] - part_bbox[P['id']][0] + 1)))
+                lmn, lmx = part_bbox[F['id']]
+                le = lmx - lmn
+                lc = (lmn + lmx) / 2
+            if info['axis'] == 'Y':
+                side = 2 - nrm
+                up = np.array([0.0, 1.0, 0.0])
+                right = np.cross(up, front)
+                hinge_right = info['side'] != 'left'
+                how = 'техника: петли ' + ('справа' if hinge_right else 'слева')
+                # ручка на фасаде показывает, где открывается: петли — с другой стороны (дверцы перевешиваются)
+                hs = [P for P in fparts if P['name'].startswith('Ручк') and P['id'] in part_bbox]
+                if hs:
+                    hc = float(np.mean([(part_bbox[P['id']][0][side] + part_bbox[P['id']][1][side]) / 2 for P in hs]))
+                    if abs(hc - lc[side]) > 0.15 * le[side]:
+                        hinge_right = (hc - lc[side]) * right[side] < 0
+                        how = 'техника: петли ' + ('справа' if hinge_right else 'слева') + ' (по ручке фасада)'
+                sgn = right[side] if hinge_right else -right[side]
+                edge = lmx[side] if sgn > 0 else lmn[side]
+                a = np.zeros(3); b = np.zeros(3)
+                a[side] = b[side] = edge
+                a[1], b[1] = lmn[1], lmx[1]
+            else:
+                # откидная вниз: ось у низа створки, поперёк фасада
+                side = 1
+                edge = lmn[1]
+                how = 'техника: откидная вниз'
+                a = np.zeros(3); b = np.zeros(3)
+                a[1] = b[1] = edge
+                o = 2 - nrm
+                a[o], b[o] = lmn[o], lmx[o]
+            back = lmn[nrm] if front[nrm] > 0 else lmx[nrm]
+            a[nrm] = b[nrm] = back
+            axis = (b - a) / np.linalg.norm(b - a)
+            r = lc - a
+            r = r - axis * (r @ axis)
+            if np.cross(axis, r) @ front < 0:
+                a, b = b, a
+            ids = [P['id'] for P in plist] + [pid for m in merged for pid in m['parts']]
+            nm = L['name'] if len(leaves) > 1 else rus(n['name'])
+            if merged:
+                nm = ' + '.join(m['name'] for m in merged)
+            movers.append({'id': 'm%d' % next_id, 'type': 'door', 'name': nm, 'uid': u,
+                           'a': [round(float(x), 1) for x in a], 'b': [round(float(x), 1) for x in b],
+                           'angle': int(round(info['angle'])), 'by': how, 'parts': ids, 'parent': None, '_appl': True})
+            next_id += 1
+            log('  техника: «%s» — %s, %d°%s' % (nm, how, info['angle'],
+                                                  (', фасад едет с дверцей: ' + ', '.join(m['name'] for m in merged)) if merged else ''))
+            gone = {m['id'] for m in merged}
+            movers[:] = [m for m in movers if m['id'] not in gone]
+    # двери, целиком попавшие в дверцу техники («Дверца» + «Дверца_<арт>» духовки), — убираем: дверцу ведёт правило выше
+    appl_parts = [set(m['parts']) for m in movers if m.get('_appl')]
+    movers[:] = [m for m in movers if m.get('_appl') or not (m['type'] == 'door' and any(set(m['parts']) <= s for s in appl_parts))]
+    for m in movers:
+        m.pop('_appl', None)
 
     # у выдвижного: детали, принадлежащие дверям внутри, двигаются вместе с дверью
     for m in movers:
