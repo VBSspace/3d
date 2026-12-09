@@ -1079,6 +1079,25 @@ def build(model_wrl, room_wrl, out_dir, title='', code='', draco=True, door_angl
             best = min(leaves, key=lambda L: 0 if part_bbox[L['id']][0][1] - 1 <= c[1] <= part_bbox[L['id']][1][1] + 1
                        else min(abs(c[1] - part_bbox[L['id']][0][1]), abs(c[1] - part_bbox[L['id']][1][1])))
             groups[best['id']].append(p)
+        # крепёж фасада из фрагмента (блок «Фасад …» в изделии техники: кронштейны Vario, салазки) — едет со створкой
+        # изделие техники — самый верхний узел с артикулом в имени (не весь слой)
+        art_n = re.sub(r'[^0-9a-z]', '', mm.group(2).lower())
+        aroot, q = u, nodes[u]['parent']
+        while q is not None:
+            if art_n in re.sub(r'[^0-9a-z]', '', nodes[q]['name'].lower()):
+                aroot = q
+            q = nodes[q]['parent']
+        busy = {pid for m in movers for pid in m['parts']}
+        for p in parts_under(aroot):
+            if p in dparts or p['id'] in busy or p['id'] not in part_bbox:
+                continue
+            ups = [nn for nn, uu in p['_path']]
+            if not any(re.match(r'Fasad', nn, re.I) for nn in ups[:-1]):
+                continue
+            c = (part_bbox[p['id']][0] + part_bbox[p['id']][1]) / 2
+            best = min(leaves, key=lambda L: 0 if part_bbox[L['id']][0][1] - 60 <= c[1] <= part_bbox[L['id']][1][1] + 60
+                       else min(abs(c[1] - part_bbox[L['id']][0][1]), abs(c[1] - part_bbox[L['id']][1][1])))
+            groups[best['id']].append(p)
         for L in leaves:
             plist = groups[L['id']]
             lmn, lmx = part_bbox[L['id']]
