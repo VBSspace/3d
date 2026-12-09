@@ -130,6 +130,10 @@ export function enhanceMaterials(meshes, renderer) {
       // стекло (в т. ч. «Стекло белое» = обычное прозрачное): чистое, без мутности, с бликами
       Object.assign(mat, { metalness: 0, roughness: 0.02, envMapIntensity: 0.08, transparent: true, opacity: 0.06, depthWrite: false });   // сильное отражение окружения делало стекло молочным
       mat.color.setRGB(0.9, 0.95, 0.95);
+    } else if (name === 'glassthin') {
+      // бокалы и посуда: двойные стенки — ещё тоньше обычного стекла, иначе слои складываются в молочный (09.12.2026)
+      Object.assign(mat, { metalness: 0, roughness: 0.03, envMapIntensity: 0.06, transparent: true, opacity: 0.035, depthWrite: false });
+      mat.color.setRGB(0.85, 0.9, 0.92);
     } else if (name.startsWith('tex:')) {
       const code = name.slice(4);
       if (isMetal(code) && /чёрн|черн|9005|black/i.test(code)) {
