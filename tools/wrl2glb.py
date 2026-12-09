@@ -947,6 +947,46 @@ def build(model_wrl, room_wrl, out_dir, title='', code='', draco=True, door_angl
                            'parts': [p['id'] for p in plist if not (p['kind'] == 'hardware' and
                                                                     p['name'].startswith('Ответная'))],
                            'parent': parent_mover})
+    # фасад посудомойки («N.k Фасад посудомойки …»): откидной вниз, ось у низа фасада (09.12.2026 — раньше не открывался).
+    # Если в модели есть сама ПММ с данными фрагмента — правило «техника» ниже сцепит фасад с её дверцей
+    for u, n in sorted(nodes.items()):
+        if not re.match(r'^\d+(?:\.\d+)+_Fasad.*posudomo', n['name'], re.I) or u in part_uids:
+            continue
+        if any(m.get('uid') == u for m in movers):
+            continue
+        plist = [p for p in parts_under(u) if p['id'] in part_bbox]
+        fac = [p for p in plist if p['kind'] in ('panel', 'facade')]
+        if not fac:
+            continue
+        F = max(fac, key=lambda p: float(np.prod(part_bbox[p['id']][1] - part_bbox[p['id']][0] + 1)))
+        fmn, fmx = part_bbox[F['id']]
+        e = fmx - fmn
+        nrm = 0 if e[0] < e[2] else 2
+        fc = (fmn + fmx) / 2
+        front = np.zeros(3); front[nrm] = 1.0
+        par = n['parent']
+        if par is not None:
+            sib = [p for p in parts_under(par) if p not in plist and p['id'] in part_bbox]
+            if sib:
+                bmn, bmx = bbox_of(sib)
+                if fc[nrm] < (bmn[nrm] + bmx[nrm]) / 2:
+                    front[nrm] = -1.0
+        o = 2 - nrm
+        a = np.zeros(3); b = np.zeros(3)
+        a[1] = b[1] = fmn[1]
+        a[nrm] = b[nrm] = fmn[nrm] if front[nrm] > 0 else fmx[nrm]
+        a[o], b[o] = fmn[o], fmx[o]
+        axis = (b - a) / np.linalg.norm(b - a)
+        r = fc - a
+        r = r - axis * (r @ axis)
+        if np.cross(axis, r) @ front < 0:
+            a, b = b, a
+        F['kind'] = 'facade'
+        mid = 'm%d' % (max([int(m['id'][1:]) for m in movers] + [0]) + 1)
+        movers.append({'id': mid, 'type': 'door', 'name': rus(n['name']), 'uid': u,
+                       'a': [round(float(x), 1) for x in a], 'b': [round(float(x), 1) for x in b],
+                       'angle': 90, 'by': 'ПММ: откидной вниз', 'parts': [p['id'] for p in plist], 'parent': None})
+        log('  посудомойка: «%s» — откидной вниз, 90°' % rus(n['name']))
     # дверь без блока «Дверь…»: большая вертикальная панель, за которой у боковой кромки стоит петля
     # (04.12.2026, тумба стола: «Фронтальная» + «Петля» прямо в блоке тумбы — дверь не открывалась)
     taken = {pid for m in movers for pid in m['parts']}
