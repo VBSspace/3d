@@ -486,7 +486,11 @@ def build(model_wrl, room_wrl, out_dir, title='', code='', draco=True, door_angl
             stem = os.path.splitext(os.path.basename(shp['tex']))[0]
             return 'tex:' + stem
         c = shp['color']
-        if any(re.search(r'IN09\d|alyuminiev', nn, re.I) for nn, _ in part['path']) and not (
+        # поддон под мойку (алюминий/нержавейка) — светлый металл, как в жизни (09.12.2026)
+        if any(re.match(r'Poddon.*(alyumin|nerzh)', nn, re.I) for nn, _ in part['path']):
+            return 'steel'
+        # только алюминиевый ФАСАД (рамка INTEGRO); алюминиевый поддон под мойку и пр. — свой цвет (09.12.2026)
+        if any(re.search(r'IN09\d|Fasad.*alyuminiev|alyuminiev.*fasad', nn, re.I) for nn, _ in part['path']) and not (
                 'stekl' in part['raw'].lower() or shp['transp'] > 0.3):
             return 'blackmetal'       # рамка алюминиевого фасада (INTEGRO чёрный) — матовый чёрный
         if c == (0.0, 1.0, 0.0):      # «зелёная» фурнитура Базиса
@@ -495,7 +499,7 @@ def build(model_wrl, room_wrl, out_dir, title='', code='', draco=True, door_angl
                 return 'glass'                                            # стекло во вставке фасада
             return 'black' if ('chern' in raw or 'black' in raw or 'onyx' in raw or 'oniks' in raw or '_ons' in raw or 'terra' in raw or 'integro' in raw) else 'steel'   # оникс/терра/INTEGRO — чёрные
         # прозрачное «…стекло…» цветом (бокалы, декор) — чистое стекло, а не мутный пластик (09.12.2026)
-        if shp['transp'] > 0.3 and any('stekl' in nn.lower() for nn, _ in part['path']):
+        if shp['transp'] > 0.3 and sum(c) / 3 > 0.6 and any('stekl' in nn.lower() for nn, _ in part['path']):   # тонированное (тёмное) — своим цветом
             return 'glass'
         return 'col:' + hexcolor(c) + (':t%.2f' % shp['transp'] if shp['transp'] > 0 else '')
 
