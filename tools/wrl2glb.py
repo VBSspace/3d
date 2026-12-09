@@ -1044,8 +1044,8 @@ def build(model_wrl, room_wrl, out_dir, title='', code='', draco=True, door_angl
             if not tex_key and full and not (shp['transp'] > 0.3):
                 for k, sp in mat_specs.items():
                     if k.startswith('tex:') and sp.get('jpeg'):
-                        code = k[4:].split()[0]
-                        if len(code) >= 3 and re.search(r'(?<![\w])' + re.escape(code) + r'(?![\w])', full, re.I):
+                        dcode = k[4:].split()[0]     # код декора (не путать с code проекта — затирал «P18» в заголовке, 09.12.2026)
+                        if len(dcode) >= 3 and re.search(r'(?<![\w])' + re.escape(dcode) + r'(?![\w])', full, re.I):
                             tex_key = k
                             break
             if not tex_key and nm.startswith('Молдинг'):
