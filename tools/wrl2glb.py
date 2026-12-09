@@ -27,7 +27,7 @@ from translit import rus  # noqa: E402
 
 BAZIS_TEX = os.path.expanduser(r'~\Documents\Bazis\Текстуры')
 
-SKIP_NODE = re.compile(r'^(Otverstie|Liniya_styka|Gabaritnaya_ramka|Otv\.)', re.I)
+SKIP_NODE = re.compile(r'^(Otverstie|Liniya_styka|Gabaritnaya_ramka|Otv\.|Zona_ustanovki)', re.I)   # «Зона установки» техники (полупрозрачные ниши/вырезы) — для мастера, не клиенту (09.12.2026)
 HARDWARE = re.compile(r'^(Petlya|Podpyatnik|Opora|Ruchka|Napravlyayushch|Zashch|Zamok|Shtanga|'
                       r'Kreplenie|Konfirmat|Evrovint|Ekstsentrik|Polkoderzhatel|Ogranichitel|Dovodchik|'
                       r'Kronshteyn|Nozhka|Profil|Truba|Shtangoderzhatel|Tolkatel|Push|Tip)', re.I)
