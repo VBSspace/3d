@@ -2309,7 +2309,7 @@
     210
    ],
    "kind": "panel",
-   "material": null,
+   "material": "Стекло",
    "block": "b52"
   },
   {
@@ -2321,7 +2321,7 @@
     198
    ],
    "kind": "panel",
-   "material": null,
+   "material": "Стекло",
    "block": "b54"
   },
   {
@@ -2333,7 +2333,7 @@
     184
    ],
    "kind": "panel",
-   "material": null,
+   "material": "Стекло",
    "block": "b56"
   },
   {
@@ -4947,7 +4947,7 @@
     48
    ],
    "kind": "panel",
-   "material": null,
+   "material": "Стекло",
    "block": "b108"
   },
   {
@@ -5703,7 +5703,7 @@
     31
    ],
    "kind": "panel",
-   "material": null,
+   "material": "Стекло",
    "block": "b118"
   },
   {
@@ -5715,7 +5715,7 @@
     0
    ],
    "kind": "panel",
-   "material": null,
+   "material": "Стекло",
    "block": "b118"
   },
   {
@@ -5919,7 +5919,7 @@
     6
    ],
    "kind": "panel",
-   "material": null,
+   "material": "Стекло",
    "block": "b121"
   },
   {
@@ -5931,7 +5931,7 @@
     5
    ],
    "kind": "panel",
-   "material": null,
+   "material": "Стекло",
    "block": "b121"
   },
   {
@@ -5955,7 +5955,7 @@
     5
    ],
    "kind": "panel",
-   "material": null,
+   "material": "Стекло",
    "block": "b121"
   },
   {
@@ -5979,7 +5979,7 @@
     5
    ],
    "kind": "panel",
-   "material": null,
+   "material": "Стекло",
    "block": "b121"
   },
   {
@@ -6003,7 +6003,7 @@
     5
    ],
    "kind": "panel",
-   "material": null,
+   "material": "Стекло",
    "block": "b121"
   },
   {
@@ -6572,7 +6572,7 @@
     2
    ],
    "kind": "facade",
-   "material": null,
+   "material": "Стекло",
    "block": "b130"
   },
   {
@@ -8792,10 +8792,6 @@
    "name": "Стекло",
    "texture": null
   },
-  "col:#e2ecee:t0.85": {
-   "name": "col:#e2ecee:t0.85",
-   "texture": null
-  },
   "tex:Стекло Белое": {
    "name": "Стекло",
    "texture": null
@@ -8996,10 +8992,6 @@
    "name": "col:#46484c",
    "texture": null
   },
-  "col:#2a2e32:t0.55": {
-   "name": "col:#2a2e32:t0.55",
-   "texture": null
-  },
   "col:#46484b": {
    "name": "col:#46484b",
    "texture": null
@@ -9064,10 +9056,6 @@
    "name": "col:#bec1c5",
    "texture": null
   },
-  "col:#3c4046:t0.60": {
-   "name": "col:#3c4046:t0.60",
-   "texture": null
-  },
   "col:#f0f1f3": {
    "name": "col:#f0f1f3",
    "texture": null
@@ -9086,10 +9074,6 @@
   },
   "col:#969ea4:t0.15": {
    "name": "col:#969ea4:t0.15",
-   "texture": null
-  },
-  "col:#c8d6de:t0.50": {
-   "name": "col:#c8d6de:t0.50",
    "texture": null
   },
   "col:#fafaec": {
@@ -9180,10 +9164,6 @@
    "name": "col:#101012",
    "texture": null
   },
-  "col:#16161a:t0.30": {
-   "name": "col:#16161a:t0.30",
-   "texture": null
-  },
   "col:#b2afaa": {
    "name": "col:#b2afaa",
    "texture": null
@@ -9255,5 +9235,5 @@
   ]
  },
  "wallColor": "#9a8d78",
- "glbVersion": "892b444b"
+ "glbVersion": "b882a035"
 }

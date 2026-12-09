@@ -494,6 +494,9 @@ def build(model_wrl, room_wrl, out_dir, title='', code='', draco=True, door_angl
             if 'stekl' in raw or 'glass' in raw:
                 return 'glass'                                            # стекло во вставке фасада
             return 'black' if ('chern' in raw or 'black' in raw or 'onyx' in raw or 'oniks' in raw or '_ons' in raw or 'terra' in raw or 'integro' in raw) else 'steel'   # оникс/терра/INTEGRO — чёрные
+        # прозрачное «…стекло…» цветом (бокалы, декор) — чистое стекло, а не мутный пластик (09.12.2026)
+        if shp['transp'] > 0.3 and any('stekl' in nn.lower() for nn, _ in part['path']):
+            return 'glass'
         return 'col:' + hexcolor(c) + (':t%.2f' % shp['transp'] if shp['transp'] > 0 else '')
 
     mat_specs = {}
