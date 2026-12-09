@@ -360,7 +360,7 @@ class GLB:
             m['pbrMetallicRoughness']['baseColorTexture'] = {'index': len(self.g['textures']) - 1}
         if spec.get('opacity', 1.0) < 1:
             m['alphaMode'] = 'BLEND'
-            m['doubleSided'] = True
+            m['doubleSided'] = not spec.get('single')
         self.g['materials'].append(m)
         self.matidx[key] = len(self.g['materials']) - 1
         return self.matidx[key]
@@ -499,6 +499,9 @@ def build(model_wrl, room_wrl, out_dir, title='', code='', draco=True, door_angl
                 return 'glass'                                            # стекло во вставке фасада
             return 'black' if ('chern' in raw or 'black' in raw or 'onyx' in raw or 'oniks' in raw or '_ons' in raw or 'terra' in raw or 'integro' in raw) else 'steel'   # оникс/терра/INTEGRO — чёрные
         # прозрачное «…стекло…» цветом (бокалы, декор) — чистое стекло, а не мутный пластик (09.12.2026)
+        # бокалы/посуда: стенки двойные, много слоёв — тоньше и только лицевая сторона, иначе мутно-белые (09.12.2026)
+        if shp['transp'] > 0.3 and any(re.match(r'Bokal|Stakan|Grafin|Posuda_dlya_pokaza', nn, re.I) for nn, _ in part['path']):
+            return 'glassthin'
         if shp['transp'] > 0.3 and sum(c) / 3 > 0.6 and any('stekl' in nn.lower() for nn, _ in part['path']):   # тонированное (тёмное) — своим цветом
             return 'glass'
         return 'col:' + hexcolor(c) + (':t%.2f' % shp['transp'] if shp['transp'] > 0 else '')
@@ -536,6 +539,8 @@ def build(model_wrl, room_wrl, out_dir, title='', code='', draco=True, door_angl
                 log('  нет текстуры', stem)
         elif mkey == 'steel':
             spec = {'color': (0.75, 0.76, 0.78), 'metal': 0.85, 'rough': 0.35, 'label': 'Металл'}
+        elif mkey == 'glassthin':
+            spec = {'color': (0.78, 0.84, 0.86), 'rough': 0.05, 'opacity': 0.03, 'single': True, 'label': 'Стекло'}
         elif mkey == 'glass':
             spec = {'color': (0.9, 0.95, 0.95), 'rough': 0.02, 'opacity': 0.06, 'label': 'Стекло'}
         elif mkey == 'blackmetal':

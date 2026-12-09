@@ -8780,6 +8780,10 @@
    "name": "Стекло",
    "texture": null
   },
+  "glassthin": {
+   "name": "Стекло",
+   "texture": null
+  },
   "tex:Стекло Белое": {
    "name": "Стекло",
    "texture": null
@@ -9235,5 +9239,5 @@
   ]
  },
  "wallColor": "#9a8d78",
- "glbVersion": "09149461"
+ "glbVersion": "12e1a47d"
 }
