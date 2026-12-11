@@ -1426,6 +1426,18 @@ controls.addEventListener('change', () => { if (!S.idle) lastMotion = performanc
 function busy() {
   return dragging || moving || !!S.anim || !!S.tour || performance.now() - lastMotion < 250;
 }
+// ---- качество в движении по силе устройства (11.12.2026): сначала полный кадр и при вращении (без мути);
+// если в движении меньше ~45 кадров/с — до конца открытия страницы облегчённый кадр (post.fast). ?fastmove — сразу облегчённый
+S.fullMove = !new URLSearchParams(location.search).has('fastmove');
+let moveTimes = [];
+function measureMove(raw) {
+  if (!S.fullMove || raw > 0.25) return;           // длинные паузы (первый кадр после покоя) не считаем
+  moveTimes.push(raw);
+  if (moveTimes.length < 40) return;
+  const m = moveTimes.sort((x, y) => x - y)[20];   // медиана — единичные тяжёлые кадры (тени) не решают
+  moveTimes = [];
+  if (m > 0.022) { S.fullMove = false; console.info('просмотрщик: облегчённый кадр в движении, ' + Math.round(1 / m) + ' к/с'); }
+}
 // ---- перерисовка только когда нужно: в покое просмотрщик не грузит устройство
 let wakeUntil = 0;
 function wake(ms = 1200) { wakeUntil = Math.max(wakeUntil, performance.now() + ms); }
@@ -1440,7 +1452,7 @@ controls.addEventListener('change', () => wake());
 let aoFade = 1;
 function updateAo(dt) {
   if (!post) return;
-  const want = S.aoMode && !S.lowPower && !busy();
+  const want = S.aoMode && !S.lowPower && (S.fullMove || !busy());
   if (!want) { post.ao.enabled = false; aoFade = 0; return; }
   post.ao.enabled = true;
   aoFade = Math.min(1, aoFade + dt / 0.35);
@@ -1471,8 +1483,9 @@ function loop() {
   const fast = busy();
   // в покое и без изменений — не перерисовываем (картинка остаётся на экране)
   if (!fast && !S.idle && aoFade >= 1 && performance.now() > wakeUntil) return;
+  if (fast) measureMove(raw);
   updateAo(dt);
-  draw(fast);                // в движении — облегчённая сцена на 60 % чёткости, без вспышек (размер холста тот же)
+  draw(fast && !S.fullMove); // в движении на слабом устройстве — облегчённая сцена (75 % чёткости), без вспышек (размер холста тот же)
   labels.render(scene, camera);
 }
 
