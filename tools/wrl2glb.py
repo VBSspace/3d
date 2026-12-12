@@ -52,7 +52,7 @@ SKIP_NODE = re.compile(r'^(Otverstie|Liniya_styka|Gabaritnaya_ramka|Otv\.|Zona_u
 HARDWARE = re.compile(r'^(Petlya|Podpyatnik|Opora|Ruchka|Napravlyayushch|Zashch|Zamok|Shtanga|'
                       r'Kreplenie|Konfirmat|Evrovint|Ekstsentrik|Polkoderzhatel|Ogranichitel|Dovodchik|'
                       r'Kronshteyn|Nozhka|Profil|Truba|Shtangoderzhatel|Tolkatel|Push|Tip)', re.I)
-DOOR = re.compile(r'^(Dver|\d+(?:\.\d+)+_Fasad(?!.*(?:posudomo|PMM)))', re.I)   # «Дверь…» или блок фасада с номером «N.k Фасад …» (порядок bvsspace: фасад, петли и ручка — в блоке; ПММ — не дверь)
+DOOR = re.compile(r'^(Dver|fasad_[LR]_|\d+(?:\.\d+)+_Fasad(?!.*(?:posudomo|PMM)))', re.I)   # fasad_L/R_… — дверь в алюм. рамке из фрагмента (12.12.2026)   # «Дверь…» или блок фасада с номером «N.k Фасад …» (порядок bvsspace: фасад, петли и ручка — в блоке; ПММ — не дверь)
 SLIDE = re.compile(r'(Yashchik|Yashik|Vydvizhn|otkatn|Vykatn)', re.I)
 PLATE = re.compile(r'^(Krestoobr|.*otvetnaya_planka)', re.I)
 PANELISH = re.compile(r'^(Bok|Dno|Fasad|Frontal|Polk|Stoyk|Krysh|Stenk|St\._|Zadn|Peregorod|Tsokol|'
@@ -851,6 +851,16 @@ def build(model_wrl, room_wrl, out_dir, title='', code='', draco=True, door_angl
                            'dir': fwd.tolist(), 'dist': round(depth * SLIDE_PART),
                            'parts': [p['id'] for p in plist]})
 
+    def is_hinge(p):
+        # «Петля …» — сама деталь или блок над ней («Петля CLIP top 95° … узкая алюм. рамка», ONYX …),
+        # но не ответная планка (12.12.2026)
+        if p['name'].startswith('Петля'):
+            return True
+        names = [nn.lower() for nn, _ in p.get('_path', [])]
+        if any('otvetnaya' in nn for nn in names):
+            return False
+        return any(nn.startswith('petlya') or 'clip_top_petlya' in nn for nn in names)
+
     def door_axis(u, n, plist=None):
         if plist is None:
             plist = parts_under(u)
@@ -878,10 +888,10 @@ def build(model_wrl, room_wrl, out_dir, title='', code='', draco=True, door_angl
         if front[nrm] == 0:
             front = np.zeros(3)
             front[nrm] = 1.0
-        hinges = [p for p in plist if p['name'].startswith('Петля')]
+        hinges = [p for p in plist if is_hinge(p)]
         if not hinges and par is not None:
             # петли иногда лежат не в блоке двери, а рядом в изделии — берём те, что у самого фасада
-            def _near(p, tol=40.0):
+            def _near(p, tol=60.0):   # 60: петля узкой алюм. рамки сидит глубже (12.12.2026)
                 # центр петли — в пределах фасада по его плоскости (±5 мм) и не дальше tol по толщине:
                 # так петли соседней двери того же изделия не путаются
                 mn, mx = part_bbox[p['id']]
@@ -891,10 +901,15 @@ def build(model_wrl, room_wrl, out_dir, title='', code='', draco=True, door_angl
                     if c[k] < fmin[k] - lim or c[k] > fmax[k] + lim:
                         return False
                 return True
-            hinges = [p for p in parts_under(par) if p not in plist and p['name'].startswith('Петля') and _near(p)]
+            hinges = [p for p in parts_under(par) if p not in plist and is_hinge(p) and _near(p)]
         in_plane = [k for k in range(3) if k != nrm]
         if len(hinges) >= 1:
             hmn, hmx = bbox_of(hinges)
+            # петля всегда за фасадом: «перед» — от петель к фасаду (12.12.2026, антресоль Дарьи открывалась внутрь)
+            dh = fc[nrm] - (hmn[nrm] + hmx[nrm]) / 2
+            if abs(dh) > 1:
+                front = np.zeros(3)
+                front[nrm] = 1.0 if dh > 0 else -1.0
             hext = hmx - hmn
             line = in_plane[int(np.argmax([hext[k] for k in in_plane]))]
             side = [k for k in in_plane if k != line][0]
