@@ -52,7 +52,7 @@ SKIP_NODE = re.compile(r'^(Otverstie|Liniya_styka|Gabaritnaya_ramka|Otv\.|Zona_u
 HARDWARE = re.compile(r'^(Petlya|Podpyatnik|Opora|Ruchka|Napravlyayushch|Zashch|Zamok|Shtanga|'
                       r'Kreplenie|Konfirmat|Evrovint|Ekstsentrik|Polkoderzhatel|Ogranichitel|Dovodchik|'
                       r'Kronshteyn|Nozhka|Profil|Truba|Shtangoderzhatel|Tolkatel|Push|Tip)', re.I)
-DOOR = re.compile(r'^(Dver|\d+(?:\.\d+)+_Fasad(?!.*posudomo))', re.I)   # «Дверь…» или блок фасада с номером «N.k Фасад …» (порядок bvsspace: фасад, петли и ручка — в блоке; ПММ — не дверь)
+DOOR = re.compile(r'^(Dver|\d+(?:\.\d+)+_Fasad(?!.*(?:posudomo|PMM)))', re.I)   # «Дверь…» или блок фасада с номером «N.k Фасад …» (порядок bvsspace: фасад, петли и ручка — в блоке; ПММ — не дверь)
 SLIDE = re.compile(r'(Yashchik|Yashik|Vydvizhn|otkatn|Vykatn)', re.I)
 PLATE = re.compile(r'^(Krestoobr|.*otvetnaya_planka)', re.I)
 PANELISH = re.compile(r'^(Bok|Dno|Fasad|Frontal|Polk|Stoyk|Krysh|Stenk|St\._|Zadn|Peregorod|Tsokol|'
@@ -950,7 +950,7 @@ def build(model_wrl, room_wrl, out_dir, title='', code='', draco=True, door_angl
     # фасад посудомойки («N.k Фасад посудомойки …»): откидной вниз, ось у низа фасада (09.12.2026 — раньше не открывался).
     # Если в модели есть сама ПММ с данными фрагмента — правило «техника» ниже сцепит фасад с её дверцей
     for u, n in sorted(nodes.items()):
-        if not re.match(r'^\d+(?:\.\d+)+_Fasad.*posudomo', n['name'], re.I) or u in part_uids:
+        if not re.match(r'^\d+(?:\.\d+)+_Fasad.*(?:posudomo|PMM)', n['name'], re.I) or u in part_uids:   # «Фасад ПММ …» тоже (12.12.2026)
             continue
         if any(m.get('uid') == u for m in movers):
             continue
