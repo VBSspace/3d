@@ -869,8 +869,9 @@ def build(model_wrl, room_wrl, out_dir, title='', code='', draco=True, door_angl
         mn, mx = bbox_of(allp)
         fwd = slide_dir(u, n, allp, mn, mx)
         depth = float((mx - mn) @ np.abs(fwd))
-        for p in fac:
-            p['kind'] = 'facade'
+        for p in allp:   # лицо карго — «фасад»: по нему щёлкают, чтобы выдвинуть (12.12.2026)
+            if p in fac or 'Фасад' in p['name']:
+                p['kind'] = 'facade'
         mid = 'm%d' % (max([int(m['id'][1:]) for m in movers] + [0]) + 1)
         mover_of_uid[u] = mid
         movers.append({'id': mid, 'type': 'slide', 'name': rus(n['name']), 'uid': u,

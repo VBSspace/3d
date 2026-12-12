@@ -432,8 +432,13 @@ export function buildLeds({ parts, meshOf, MM, solids, maxSpots = 8 }) {
     led.src = { mesh, c, dir, reach, len, pos, along, power: 1.8 * Math.max(1, len / 0.45) };
   }
   // не больше maxSpots: сначала меньше прожекторов у самых длинных профилей (но у каждого хотя бы один)
-  const total = () => leds.reduce((a, l) => a + Math.max(1, l.want), 0);   // полоса считается как один источник
-  while (total() > maxSpots) {
+  // полосы (вертикальные профили) не отнимают прожекторы у лент под шкафами: тем — не меньше 6 (или сколько нужно),
+  // иначе при витрине с 6–8 полосами вся подсветка столешницы склеивалась в одну точку (12.12.2026, кухня Дарьи)
+  const areas = leds.filter((l) => l.want === 0).length;
+  const wantSum = leds.reduce((a, l) => a + (l.want || 0), 0);
+  const budget = Math.max(Math.min(6, wantSum), maxSpots - areas);
+  const total = () => leds.reduce((a, l) => a + (l.want || 0), 0);
+  while (total() > budget) {
     const l = leds.reduce((a, b) => (b.want > a.want ? b : a));
     if (l.want === 1) break;
     l.want--;
@@ -449,7 +454,7 @@ export function buildLeds({ parts, meshOf, MM, solids, maxSpots = 8 }) {
     delete led.src; delete led.want;
   }
   // профилей много — объединяем ближайшие пары с одним направлением света
-  const room = Math.max(1, maxSpots - leds.reduce((a, l) => a + l.lights.length, 0));   // полосы уже стоят — остаток для прожекторов
+  const room = Math.max(1, budget);   // прожекторов — сколько осталось в бюджете (полосы считаются отдельно)
   while (spots.length > room) {
     let best = null;
     for (let i = 0; i < spots.length; i++) for (let j = i + 1; j < spots.length; j++) {
