@@ -851,6 +851,34 @@ def build(model_wrl, room_wrl, out_dir, title='', code='', draco=True, door_angl
                            'dir': fwd.tolist(), 'dist': round(depth * SLIDE_PART),
                            'parts': [p['id'] for p in plist]})
 
+    # карго / бутылочница (Starax и т.п.): блок корзины стоит рядом с выдвижным фасадом-деталью —
+    # выезжают вместе (12.12.2026: бутылочница Дарьи не выезжала)
+    taken_s = {pid for m in movers for pid in m['parts']}
+    for u, n in sorted(nodes.items()):
+        if u in part_uids or not re.match(r'^(Butylochnits|Karg|Cargo|Tandem)', n['name'], re.I):
+            continue
+        plist = [p for p in parts_under(u) if p['id'] in part_bbox and p['id'] not in taken_s]
+        if not plist:
+            continue
+        par = n['parent']
+        fac = []
+        if par is not None:
+            fac = [p for p in parts_under(par) if p['id'] in part_bbox and p['id'] not in taken_s and p not in plist
+                   and re.search(r'vydvizhn.*fasad|fasad.*(butyl|karg)', p['_path'][-1][0], re.I)]
+        allp = plist + fac
+        mn, mx = bbox_of(allp)
+        fwd = slide_dir(u, n, allp, mn, mx)
+        depth = float((mx - mn) @ np.abs(fwd))
+        for p in fac:
+            p['kind'] = 'facade'
+        mid = 'm%d' % (max([int(m['id'][1:]) for m in movers] + [0]) + 1)
+        mover_of_uid[u] = mid
+        movers.append({'id': mid, 'type': 'slide', 'name': rus(n['name']), 'uid': u,
+                       'dir': fwd.tolist(), 'dist': round(depth * SLIDE_PART),
+                       'parts': [p['id'] for p in allp]})
+        taken_s.update(p['id'] for p in allp)
+        log('  карго: «%s» + фасад %d — выдвижной, %d мм' % (rus(n['name'])[:60], len(fac), round(depth * SLIDE_PART)))
+
     def is_hinge(p):
         # «Петля …» — сама деталь или блок над ней («Петля CLIP top 95° … узкая алюм. рамка», ONYX …),
         # но не ответная планка (12.12.2026)
