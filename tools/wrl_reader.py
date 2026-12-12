@@ -96,6 +96,7 @@ class _Parser:
         if ty in ('Transform', 'Group'):
             trans = np.zeros(3)
             R = np.eye(3)
+            S = np.ones(3)
             while True:
                 t = self.next()
                 if t == '}' or t is None:
@@ -104,13 +105,15 @@ class _Parser:
                     trans = np.array([float(self.next()) for _ in range(3)])
                 elif t == 'rotation':
                     R = _rotmat(*[float(self.next()) for _ in range(4)])
-                elif t in ('scale', 'center'):
+                elif t == 'scale':   # в т.ч. зеркало «scale -1 1 1» (12.12.2026)
+                    S = np.array([float(self.next()) for _ in range(3)])
+                elif t == 'center':
                     [self.next() for _ in range(3)]
                 elif t == 'scaleOrientation':
                     [self.next() for _ in range(4)]
                 elif t == 'children':
                     L = np.eye(4)
-                    L[:3, :3] = R
+                    L[:3, :3] = R @ np.diag(S)
                     L[:3, 3] = trans
                     MM = M @ L
                     if uid is not None:
@@ -142,6 +145,16 @@ class _Parser:
             if 'pts' in shp and 'ci' in shp and len(shp['pts']):
                 hp = np.c_[shp['pts'], np.ones(len(shp['pts']))]
                 shp['pts'] = (hp @ M.T)[:, :3]
+                if np.linalg.det(M[:3, :3]) < 0:   # зеркало — обход граней обратный, иначе грани смотрят внутрь
+                    ci, out, cur = shp['ci'], [], []
+                    for i in ci:
+                        if i < 0:
+                            out += cur[::-1] + [-1]; cur = []
+                        else:
+                            cur.append(int(i))
+                    if cur:
+                        out += cur[::-1]
+                    shp['ci'] = np.array(out, dtype=np.int64)
                 self.sc.shapes.append(shp)
         else:
             self.skip_open()

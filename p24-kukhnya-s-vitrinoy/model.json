@@ -1203,7 +1203,7 @@
    ],
    "kind": "hardware",
    "material": "Пластик серый RAL 7037, Сталь нержавеющая полированная (хром)",
-   "block": "b26"
+   "block": "b28"
   },
   {
    "id": "p99",
@@ -1215,7 +1215,7 @@
    ],
    "kind": "hardware",
    "material": "Сталь нержавеющая полированная (хром)",
-   "block": "b26"
+   "block": "b29"
   },
   {
    "id": "p100",
@@ -1227,7 +1227,7 @@
    ],
    "kind": "hardware",
    "material": "Сталь нержавеющая полированная (хром)",
-   "block": "b26"
+   "block": "b29"
   },
   {
    "id": "p101",
@@ -1316,7 +1316,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b28"
+   "block": "b30"
   },
   {
    "id": "p107",
@@ -1328,7 +1328,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b28"
+   "block": "b30"
   },
   {
    "id": "p108",
@@ -1340,7 +1340,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b28"
+   "block": "b30"
   },
   {
    "id": "p109",
@@ -1352,7 +1352,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b28"
+   "block": "b30"
   },
   {
    "id": "p110",
@@ -1364,7 +1364,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b28"
+   "block": "b30"
   },
   {
    "id": "p111",
@@ -1376,7 +1376,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b28"
+   "block": "b30"
   },
   {
    "id": "p112",
@@ -1388,7 +1388,7 @@
    ],
    "kind": "facade",
    "material": "Эмаль шитаке",
-   "block": "b29"
+   "block": "b31"
   },
   {
    "id": "p113",
@@ -1400,7 +1400,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b31"
+   "block": "b33"
   },
   {
    "id": "p114",
@@ -1412,7 +1412,7 @@
    ],
    "kind": "panel",
    "material": "K164 PE Антрацит",
-   "block": "b28"
+   "block": "b30"
   },
   {
    "id": "p115",
@@ -1424,7 +1424,7 @@
    ],
    "kind": "panel",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b28"
+   "block": "b30"
   },
   {
    "id": "p116",
@@ -1436,7 +1436,7 @@
    ],
    "kind": "panel",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b28"
+   "block": "b30"
   },
   {
    "id": "p117",
@@ -1448,7 +1448,7 @@
    ],
    "kind": "panel",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b28"
+   "block": "b30"
   },
   {
    "id": "p118",
@@ -1460,7 +1460,7 @@
    ],
    "kind": "panel",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b28"
+   "block": "b30"
   },
   {
    "id": "p119",
@@ -1472,7 +1472,7 @@
    ],
    "kind": "hardware",
    "material": "Сталь нержавеющая полированная (хром)",
-   "block": "b28"
+   "block": "b30"
   },
   {
    "id": "p120",
@@ -1484,7 +1484,7 @@
    ],
    "kind": "hardware",
    "material": "Сталь нержавеющая полированная (хром)",
-   "block": "b28"
+   "block": "b30"
   },
   {
    "id": "p121",
@@ -1496,7 +1496,7 @@
    ],
    "kind": "hardware",
    "material": "Пластик серый RAL 7037, Сталь нержавеющая полированная (хром)",
-   "block": "b28"
+   "block": "b30"
   },
   {
    "id": "p122",
@@ -1508,7 +1508,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b32"
+   "block": "b34"
   },
   {
    "id": "p123",
@@ -1520,7 +1520,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b32"
+   "block": "b34"
   },
   {
    "id": "p124",
@@ -1532,7 +1532,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b32"
+   "block": "b34"
   },
   {
    "id": "p125",
@@ -1544,7 +1544,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b32"
+   "block": "b34"
   },
   {
    "id": "p126",
@@ -1556,7 +1556,7 @@
    ],
    "kind": "facade",
    "material": "Эмаль шитаке",
-   "block": "b33"
+   "block": "b35"
   },
   {
    "id": "p127",
@@ -1568,7 +1568,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b36"
+   "block": "b38"
   },
   {
    "id": "p128",
@@ -1580,7 +1580,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b36"
+   "block": "b38"
   },
   {
    "id": "p129",
@@ -1592,7 +1592,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b36"
+   "block": "b38"
   },
   {
    "id": "p130",
@@ -1604,7 +1604,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b36"
+   "block": "b38"
   },
   {
    "id": "p131",
@@ -1616,7 +1616,7 @@
    ],
    "kind": "light",
    "material": null,
-   "block": "b36",
+   "block": "b38",
    "light": {
     "center": [
      1530.0,
@@ -1645,7 +1645,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b36"
+   "block": "b38"
   },
   {
    "id": "p133",
@@ -1657,7 +1657,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b36"
+   "block": "b38"
   },
   {
    "id": "p134",
@@ -1669,7 +1669,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b36"
+   "block": "b38"
   },
   {
    "id": "p135",
@@ -1681,7 +1681,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b36"
+   "block": "b38"
   },
   {
    "id": "p136",
@@ -1693,7 +1693,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b36"
+   "block": "b38"
   },
   {
    "id": "p137",
@@ -1705,7 +1705,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b36"
+   "block": "b38"
   },
   {
    "id": "p138",
@@ -1717,7 +1717,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b36"
+   "block": "b38"
   },
   {
    "id": "p139",
@@ -1729,7 +1729,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b36"
+   "block": "b38"
   },
   {
    "id": "p140",
@@ -1741,7 +1741,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b36"
+   "block": "b38"
   },
   {
    "id": "p141",
@@ -1753,7 +1753,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b36"
+   "block": "b38"
   },
   {
    "id": "p142",
@@ -1765,7 +1765,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b32"
+   "block": "b34"
   },
   {
    "id": "p143",
@@ -1777,7 +1777,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b32"
+   "block": "b34"
   },
   {
    "id": "p144",
@@ -1789,7 +1789,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b32"
+   "block": "b34"
   },
   {
    "id": "p145",
@@ -1801,7 +1801,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b32"
+   "block": "b34"
   },
   {
    "id": "p146",
@@ -1813,7 +1813,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b32"
+   "block": "b34"
   },
   {
    "id": "p147",
@@ -1825,7 +1825,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b32"
+   "block": "b34"
   },
   {
    "id": "p148",
@@ -1837,7 +1837,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b32"
+   "block": "b34"
   },
   {
    "id": "p149",
@@ -1849,7 +1849,7 @@
    ],
    "kind": "hardware",
    "material": "Сталь нержавеющая полированная (хром)",
-   "block": "b32"
+   "block": "b34"
   },
   {
    "id": "p150",
@@ -1861,7 +1861,7 @@
    ],
    "kind": "hardware",
    "material": "Сталь нержавеющая полированная (хром)",
-   "block": "b32"
+   "block": "b34"
   },
   {
    "id": "p151",
@@ -1873,7 +1873,7 @@
    ],
    "kind": "hardware",
    "material": "Пластик серый RAL 7037, Сталь нержавеющая полированная (хром)",
-   "block": "b32"
+   "block": "b34"
   },
   {
    "id": "p152",
@@ -1885,7 +1885,7 @@
    ],
    "kind": "panel",
    "material": "K164 PE Антрацит",
-   "block": "b32"
+   "block": "b34"
   },
   {
    "id": "p153",
@@ -1897,7 +1897,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b37"
+   "block": "b39"
   },
   {
    "id": "p154",
@@ -1909,7 +1909,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b37"
+   "block": "b39"
   },
   {
    "id": "p155",
@@ -1921,7 +1921,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b37"
+   "block": "b39"
   },
   {
    "id": "p156",
@@ -1933,7 +1933,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b37"
+   "block": "b39"
   },
   {
    "id": "p157",
@@ -1945,7 +1945,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b37"
+   "block": "b39"
   },
   {
    "id": "p158",
@@ -1957,7 +1957,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b37"
+   "block": "b39"
   },
   {
    "id": "p159",
@@ -1969,7 +1969,7 @@
    ],
    "kind": "facade",
    "material": "Эмаль шитаке",
-   "block": "b38"
+   "block": "b40"
   },
   {
    "id": "p160",
@@ -1981,7 +1981,7 @@
    ],
    "kind": "panel",
    "material": "K164 PE Антрацит",
-   "block": "b37"
+   "block": "b39"
   },
   {
    "id": "p161",
@@ -1993,7 +1993,7 @@
    ],
    "kind": "panel",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b37"
+   "block": "b39"
   },
   {
    "id": "p162",
@@ -2005,7 +2005,7 @@
    ],
    "kind": "panel",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b37"
+   "block": "b39"
   },
   {
    "id": "p163",
@@ -2017,7 +2017,7 @@
    ],
    "kind": "panel",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b37"
+   "block": "b39"
   },
   {
    "id": "p164",
@@ -2029,7 +2029,7 @@
    ],
    "kind": "panel",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b37"
+   "block": "b39"
   },
   {
    "id": "p165",
@@ -2041,7 +2041,7 @@
    ],
    "kind": "panel",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b37"
+   "block": "b39"
   },
   {
    "id": "p166",
@@ -2053,7 +2053,7 @@
    ],
    "kind": "panel",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b37"
+   "block": "b39"
   },
   {
    "id": "p167",
@@ -2065,7 +2065,7 @@
    ],
    "kind": "panel",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b37"
+   "block": "b39"
   },
   {
    "id": "p168",
@@ -2077,7 +2077,7 @@
    ],
    "kind": "panel",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b37"
+   "block": "b39"
   },
   {
    "id": "p169",
@@ -2089,7 +2089,7 @@
    ],
    "kind": "hardware",
    "material": "Сталь нержавеющая полированная (хром)",
-   "block": "b37"
+   "block": "b39"
   },
   {
    "id": "p170",
@@ -2101,7 +2101,7 @@
    ],
    "kind": "hardware",
    "material": "Сталь нержавеющая полированная (хром)",
-   "block": "b37"
+   "block": "b39"
   },
   {
    "id": "p171",
@@ -2113,7 +2113,7 @@
    ],
    "kind": "hardware",
    "material": "Пластик серый RAL 7037, Сталь нержавеющая полированная (хром)",
-   "block": "b37"
+   "block": "b39"
   },
   {
    "id": "p172",
@@ -2125,7 +2125,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b39"
+   "block": "b41"
   },
   {
    "id": "p173",
@@ -2137,7 +2137,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b39"
+   "block": "b41"
   },
   {
    "id": "p174",
@@ -2149,7 +2149,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b39"
+   "block": "b41"
   },
   {
    "id": "p175",
@@ -2161,7 +2161,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b39"
+   "block": "b41"
   },
   {
    "id": "p176",
@@ -2173,7 +2173,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b39"
+   "block": "b41"
   },
   {
    "id": "p177",
@@ -2185,7 +2185,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b39"
+   "block": "b41"
   },
   {
    "id": "p178",
@@ -2197,7 +2197,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b39"
+   "block": "b41"
   },
   {
    "id": "p179",
@@ -2209,7 +2209,7 @@
    ],
    "kind": "light",
    "material": "Металл чёрный матовый RAL 9005, Пластик белый RAL 9003",
-   "block": "b39",
+   "block": "b41",
    "light": {
     "center": [
      2205.4,
@@ -2238,7 +2238,7 @@
    ],
    "kind": "light",
    "material": "Металл чёрный матовый RAL 9005, Пластик белый RAL 9003",
-   "block": "b39",
+   "block": "b41",
    "light": {
     "center": [
      2410.6,
@@ -2267,7 +2267,7 @@
    ],
    "kind": "panel",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b39"
+   "block": "b41"
   },
   {
    "id": "p182",
@@ -2279,7 +2279,7 @@
    ],
    "kind": "panel",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b39"
+   "block": "b41"
   },
   {
    "id": "p183",
@@ -2291,7 +2291,7 @@
    ],
    "kind": "panel",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b39"
+   "block": "b41"
   },
   {
    "id": "p184",
@@ -2303,7 +2303,7 @@
    ],
    "kind": "panel",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b39"
+   "block": "b41"
   },
   {
    "id": "p185",
@@ -2315,7 +2315,7 @@
    ],
    "kind": "panel",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b39"
+   "block": "b41"
   },
   {
    "id": "p186",
@@ -2327,7 +2327,7 @@
    ],
    "kind": "panel",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b39"
+   "block": "b41"
   },
   {
    "id": "p187",
@@ -2339,7 +2339,7 @@
    ],
    "kind": "panel",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b39"
+   "block": "b41"
   },
   {
    "id": "p188",
@@ -2351,7 +2351,7 @@
    ],
    "kind": "panel",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b39"
+   "block": "b41"
   },
   {
    "id": "p189",
@@ -2363,7 +2363,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b42"
+   "block": "b44"
   },
   {
    "id": "p190",
@@ -2375,7 +2375,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b42"
+   "block": "b44"
   },
   {
    "id": "p191",
@@ -2387,7 +2387,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b42"
+   "block": "b44"
   },
   {
    "id": "p192",
@@ -2399,7 +2399,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b42"
+   "block": "b44"
   },
   {
    "id": "p193",
@@ -2411,7 +2411,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b42"
+   "block": "b44"
   },
   {
    "id": "p194",
@@ -2423,7 +2423,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b42"
+   "block": "b44"
   },
   {
    "id": "p195",
@@ -2435,7 +2435,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b42"
+   "block": "b44"
   },
   {
    "id": "p196",
@@ -2447,7 +2447,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b42"
+   "block": "b44"
   },
   {
    "id": "p197",
@@ -2459,7 +2459,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b42"
+   "block": "b44"
   },
   {
    "id": "p198",
@@ -2471,7 +2471,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b42"
+   "block": "b44"
   },
   {
    "id": "p199",
@@ -2483,7 +2483,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b42"
+   "block": "b44"
   },
   {
    "id": "p200",
@@ -2495,7 +2495,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b42"
+   "block": "b44"
   },
   {
    "id": "p201",
@@ -2507,7 +2507,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b42"
+   "block": "b44"
   },
   {
    "id": "p202",
@@ -2519,7 +2519,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b42"
+   "block": "b44"
   },
   {
    "id": "p203",
@@ -2531,7 +2531,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b42"
+   "block": "b44"
   },
   {
    "id": "p204",
@@ -2543,7 +2543,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b44"
+   "block": "b46"
   },
   {
    "id": "p205",
@@ -2555,7 +2555,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b44"
+   "block": "b46"
   },
   {
    "id": "p206",
@@ -2567,7 +2567,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b44"
+   "block": "b46"
   },
   {
    "id": "p207",
@@ -2579,7 +2579,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b44"
+   "block": "b46"
   },
   {
    "id": "p208",
@@ -2603,7 +2603,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b47"
+   "block": "b49"
   },
   {
    "id": "p210",
@@ -2615,7 +2615,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b47"
+   "block": "b49"
   },
   {
    "id": "p211",
@@ -2627,7 +2627,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b47"
+   "block": "b49"
   },
   {
    "id": "p212",
@@ -2639,7 +2639,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b47"
+   "block": "b49"
   },
   {
    "id": "p213",
@@ -2651,7 +2651,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b47"
+   "block": "b49"
   },
   {
    "id": "p214",
@@ -2663,7 +2663,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b47"
+   "block": "b49"
   },
   {
    "id": "p215",
@@ -2675,7 +2675,7 @@
    ],
    "kind": "hardware",
    "material": null,
-   "block": "b47"
+   "block": "b49"
   },
   {
    "id": "p216",
@@ -2687,7 +2687,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b47"
+   "block": "b49"
   },
   {
    "id": "p217",
@@ -2699,7 +2699,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b47"
+   "block": "b49"
   },
   {
    "id": "p218",
@@ -2711,7 +2711,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b47"
+   "block": "b49"
   },
   {
    "id": "p219",
@@ -2723,7 +2723,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b47"
+   "block": "b49"
   },
   {
    "id": "p220",
@@ -2735,7 +2735,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b47"
+   "block": "b49"
   },
   {
    "id": "p221",
@@ -2747,7 +2747,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b47"
+   "block": "b49"
   },
   {
    "id": "p222",
@@ -2759,7 +2759,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b47"
+   "block": "b49"
   },
   {
    "id": "p223",
@@ -2771,7 +2771,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b47"
+   "block": "b49"
   },
   {
    "id": "p224",
@@ -2783,7 +2783,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b47"
+   "block": "b49"
   },
   {
    "id": "p225",
@@ -2795,7 +2795,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b47"
+   "block": "b49"
   },
   {
    "id": "p226",
@@ -2807,7 +2807,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b47"
+   "block": "b49"
   },
   {
    "id": "p227",
@@ -2819,7 +2819,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b47"
+   "block": "b49"
   },
   {
    "id": "p228",
@@ -2831,7 +2831,7 @@
    ],
    "kind": "facade",
    "material": null,
-   "block": "b49"
+   "block": "b51"
   },
   {
    "id": "p229",
@@ -2843,7 +2843,7 @@
    ],
    "kind": "facade",
    "material": null,
-   "block": "b49"
+   "block": "b51"
   },
   {
    "id": "p230",
@@ -2855,7 +2855,7 @@
    ],
    "kind": "hardware",
    "material": null,
-   "block": "b49"
+   "block": "b51"
   },
   {
    "id": "p231",
@@ -2867,7 +2867,7 @@
    ],
    "kind": "facade",
    "material": null,
-   "block": "b49"
+   "block": "b51"
   },
   {
    "id": "p232",
@@ -2879,7 +2879,7 @@
    ],
    "kind": "facade",
    "material": null,
-   "block": "b49"
+   "block": "b51"
   },
   {
    "id": "p233",
@@ -2903,7 +2903,7 @@
    ],
    "kind": "panel",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b50"
+   "block": "b52"
   },
   {
    "id": "p235",
@@ -2915,7 +2915,7 @@
    ],
    "kind": "panel",
    "material": "Пластик белый RAL 9003",
-   "block": "b51"
+   "block": "b53"
   },
   {
    "id": "p236",
@@ -2927,7 +2927,7 @@
    ],
    "kind": "panel",
    "material": "Пластик белый RAL 9003",
-   "block": "b52"
+   "block": "b54"
   },
   {
    "id": "p237",
@@ -2939,7 +2939,7 @@
    ],
    "kind": "panel",
    "material": "Пластик белый RAL 9003",
-   "block": "b53"
+   "block": "b55"
   },
   {
    "id": "p238",
@@ -2963,7 +2963,7 @@
    ],
    "kind": "hardware",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b54"
+   "block": "b56"
   },
   {
    "id": "p240",
@@ -2975,7 +2975,7 @@
    ],
    "kind": "hardware",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b54"
+   "block": "b56"
   },
   {
    "id": "p241",
@@ -2987,7 +2987,7 @@
    ],
    "kind": "hardware",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b54"
+   "block": "b56"
   },
   {
    "id": "p242",
@@ -2999,7 +2999,7 @@
    ],
    "kind": "hardware",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b54"
+   "block": "b56"
   },
   {
    "id": "p243",
@@ -3011,7 +3011,7 @@
    ],
    "kind": "hardware",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b55"
+   "block": "b57"
   },
   {
    "id": "p244",
@@ -3023,7 +3023,7 @@
    ],
    "kind": "hardware",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b55"
+   "block": "b57"
   },
   {
    "id": "p245",
@@ -3035,7 +3035,7 @@
    ],
    "kind": "hardware",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b55"
+   "block": "b57"
   },
   {
    "id": "p246",
@@ -3047,7 +3047,7 @@
    ],
    "kind": "hardware",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b55"
+   "block": "b57"
   },
   {
    "id": "p247",
@@ -3059,7 +3059,7 @@
    ],
    "kind": "hardware",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b56"
+   "block": "b58"
   },
   {
    "id": "p248",
@@ -3071,7 +3071,7 @@
    ],
    "kind": "hardware",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b56"
+   "block": "b58"
   },
   {
    "id": "p249",
@@ -3083,7 +3083,7 @@
    ],
    "kind": "hardware",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b56"
+   "block": "b58"
   },
   {
    "id": "p250",
@@ -3095,7 +3095,7 @@
    ],
    "kind": "hardware",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b56"
+   "block": "b58"
   },
   {
    "id": "p251",
@@ -3107,7 +3107,7 @@
    ],
    "kind": "hardware",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b57"
+   "block": "b59"
   },
   {
    "id": "p252",
@@ -3119,7 +3119,7 @@
    ],
    "kind": "hardware",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b57"
+   "block": "b59"
   },
   {
    "id": "p253",
@@ -3131,7 +3131,7 @@
    ],
    "kind": "hardware",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b57"
+   "block": "b59"
   },
   {
    "id": "p254",
@@ -3143,7 +3143,7 @@
    ],
    "kind": "hardware",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b57"
+   "block": "b59"
   },
   {
    "id": "p255",
@@ -3155,7 +3155,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b60"
+   "block": "b62"
   },
   {
    "id": "p256",
@@ -3167,7 +3167,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b60"
+   "block": "b62"
   },
   {
    "id": "p257",
@@ -3179,7 +3179,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b60"
+   "block": "b62"
   },
   {
    "id": "p258",
@@ -3191,7 +3191,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b60"
+   "block": "b62"
   },
   {
    "id": "p259",
@@ -3203,7 +3203,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b60"
+   "block": "b62"
   },
   {
    "id": "p260",
@@ -3215,7 +3215,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b60"
+   "block": "b62"
   },
   {
    "id": "p261",
@@ -3227,7 +3227,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b60"
+   "block": "b62"
   },
   {
    "id": "p262",
@@ -3239,7 +3239,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b60"
+   "block": "b62"
   },
   {
    "id": "p263",
@@ -3251,7 +3251,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b60"
+   "block": "b62"
   },
   {
    "id": "p264",
@@ -3263,7 +3263,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b60"
+   "block": "b62"
   },
   {
    "id": "p265",
@@ -3275,7 +3275,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b60"
+   "block": "b62"
   },
   {
    "id": "p266",
@@ -3287,7 +3287,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b60"
+   "block": "b62"
   },
   {
    "id": "p267",
@@ -3299,7 +3299,7 @@
    ],
    "kind": "panel",
    "material": "Сталь нержавеющая полированная (хром)",
-   "block": "b62"
+   "block": "b64"
   },
   {
    "id": "p268",
@@ -3311,7 +3311,7 @@
    ],
    "kind": "panel",
    "material": "Сталь нержавеющая полированная (хром)",
-   "block": "b62"
+   "block": "b64"
   },
   {
    "id": "p269",
@@ -3323,7 +3323,7 @@
    ],
    "kind": "panel",
    "material": "Сталь нержавеющая полированная (хром)",
-   "block": "b62"
+   "block": "b64"
   },
   {
    "id": "p270",
@@ -3335,7 +3335,7 @@
    ],
    "kind": "panel",
    "material": "Сталь нержавеющая полированная (хром)",
-   "block": "b62"
+   "block": "b64"
   },
   {
    "id": "p271",
@@ -3347,7 +3347,7 @@
    ],
    "kind": "panel",
    "material": "Сталь нержавеющая полированная (хром)",
-   "block": "b62"
+   "block": "b64"
   },
   {
    "id": "p272",
@@ -3359,7 +3359,7 @@
    ],
    "kind": "panel",
    "material": "Сталь нержавеющая полированная (хром)",
-   "block": "b62"
+   "block": "b64"
   },
   {
    "id": "p273",
@@ -3371,7 +3371,7 @@
    ],
    "kind": "panel",
    "material": "Сталь нержавеющая полированная (хром)",
-   "block": "b62"
+   "block": "b64"
   },
   {
    "id": "p274",
@@ -3383,7 +3383,7 @@
    ],
    "kind": "hardware",
    "material": "Стекло",
-   "block": "b63"
+   "block": "b65"
   },
   {
    "id": "p275",
@@ -3395,7 +3395,7 @@
    ],
    "kind": "panel",
    "material": "Стекло",
-   "block": "b63"
+   "block": "b65"
   },
   {
    "id": "p276",
@@ -3407,7 +3407,7 @@
    ],
    "kind": "hardware",
    "material": "Стекло",
-   "block": "b63"
+   "block": "b65"
   },
   {
    "id": "p277",
@@ -3556,7 +3556,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b65"
+   "block": "b67"
   },
   {
    "id": "p288",
@@ -3568,7 +3568,7 @@
    ],
    "kind": "panel",
    "material": "Эмаль шитаке",
-   "block": "b65"
+   "block": "b67"
   },
   {
    "id": "p289",
@@ -3580,7 +3580,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b65"
+   "block": "b67"
   },
   {
    "id": "p290",
@@ -3592,7 +3592,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b65"
+   "block": "b67"
   },
   {
    "id": "p291",
@@ -3604,7 +3604,7 @@
    ],
    "kind": "panel",
    "material": "Стекло",
-   "block": "b65"
+   "block": "b67"
   },
   {
    "id": "p292",
@@ -3616,7 +3616,7 @@
    ],
    "kind": "panel",
    "material": "Стекло",
-   "block": "b65"
+   "block": "b67"
   },
   {
    "id": "p293",
@@ -3628,7 +3628,7 @@
    ],
    "kind": "panel",
    "material": "Стекло",
-   "block": "b65"
+   "block": "b67"
   },
   {
    "id": "p294",
@@ -3640,7 +3640,7 @@
    ],
    "kind": "panel",
    "material": "Стекло",
-   "block": "b65"
+   "block": "b67"
   },
   {
    "id": "p295",
@@ -3652,7 +3652,7 @@
    ],
    "kind": "panel",
    "material": "Стекло",
-   "block": "b65"
+   "block": "b67"
   },
   {
    "id": "p296",
@@ -3664,7 +3664,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b66"
+   "block": "b68"
   },
   {
    "id": "p297",
@@ -3676,7 +3676,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b66"
+   "block": "b68"
   },
   {
    "id": "p298",
@@ -3688,7 +3688,7 @@
    ],
    "kind": "panel",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b65"
+   "block": "b67"
   },
   {
    "id": "p299",
@@ -3700,7 +3700,7 @@
    ],
    "kind": "panel",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b65"
+   "block": "b67"
   },
   {
    "id": "p300",
@@ -3712,7 +3712,7 @@
    ],
    "kind": "panel",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b65"
+   "block": "b67"
   },
   {
    "id": "p301",
@@ -3724,7 +3724,7 @@
    ],
    "kind": "panel",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b65"
+   "block": "b67"
   },
   {
    "id": "p302",
@@ -3736,7 +3736,7 @@
    ],
    "kind": "panel",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b65"
+   "block": "b67"
   },
   {
    "id": "p303",
@@ -3748,7 +3748,7 @@
    ],
    "kind": "panel",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b65"
+   "block": "b67"
   },
   {
    "id": "p304",
@@ -3760,7 +3760,7 @@
    ],
    "kind": "panel",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b65"
+   "block": "b67"
   },
   {
    "id": "p305",
@@ -3772,7 +3772,7 @@
    ],
    "kind": "panel",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b65"
+   "block": "b67"
   },
   {
    "id": "p306",
@@ -3784,7 +3784,7 @@
    ],
    "kind": "panel",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b65"
+   "block": "b67"
   },
   {
    "id": "p307",
@@ -3796,7 +3796,7 @@
    ],
    "kind": "panel",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b65"
+   "block": "b67"
   },
   {
    "id": "p308",
@@ -3808,7 +3808,7 @@
    ],
    "kind": "panel",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b65"
+   "block": "b67"
   },
   {
    "id": "p309",
@@ -3820,7 +3820,7 @@
    ],
    "kind": "panel",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b65"
+   "block": "b67"
   },
   {
    "id": "p310",
@@ -3832,7 +3832,7 @@
    ],
    "kind": "panel",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b65"
+   "block": "b67"
   },
   {
    "id": "p311",
@@ -3844,7 +3844,7 @@
    ],
    "kind": "panel",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b65"
+   "block": "b67"
   },
   {
    "id": "p312",
@@ -3856,7 +3856,7 @@
    ],
    "kind": "panel",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b65"
+   "block": "b67"
   },
   {
    "id": "p313",
@@ -3868,7 +3868,7 @@
    ],
    "kind": "panel",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b65"
+   "block": "b67"
   },
   {
    "id": "p314",
@@ -3880,7 +3880,7 @@
    ],
    "kind": "panel",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b65"
+   "block": "b67"
   },
   {
    "id": "p315",
@@ -3892,7 +3892,7 @@
    ],
    "kind": "panel",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b65"
+   "block": "b67"
   },
   {
    "id": "p316",
@@ -3904,7 +3904,7 @@
    ],
    "kind": "panel",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b65"
+   "block": "b67"
   },
   {
    "id": "p317",
@@ -3916,7 +3916,7 @@
    ],
    "kind": "panel",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b65"
+   "block": "b67"
   },
   {
    "id": "p318",
@@ -3928,7 +3928,7 @@
    ],
    "kind": "light",
    "material": "Металл чёрный матовый RAL 9005, Пластик белый RAL 9003",
-   "block": "b65",
+   "block": "b67",
    "light": {
     "center": [
      -97.0,
@@ -3957,7 +3957,7 @@
    ],
    "kind": "light",
    "material": "Металл чёрный матовый RAL 9005, Пластик белый RAL 9003",
-   "block": "b65",
+   "block": "b67",
    "light": {
     "center": [
      -97.0,
@@ -3986,7 +3986,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b67"
+   "block": "b69"
   },
   {
    "id": "p321",
@@ -3998,7 +3998,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b67"
+   "block": "b69"
   },
   {
    "id": "p322",
@@ -4010,7 +4010,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b67"
+   "block": "b69"
   },
   {
    "id": "p323",
@@ -4022,7 +4022,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b67"
+   "block": "b69"
   },
   {
    "id": "p324",
@@ -4034,7 +4034,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b67"
+   "block": "b69"
   },
   {
    "id": "p325",
@@ -4046,7 +4046,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b70"
+   "block": "b72"
   },
   {
    "id": "p326",
@@ -4058,7 +4058,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b70"
+   "block": "b72"
   },
   {
    "id": "p327",
@@ -4070,7 +4070,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b70"
+   "block": "b72"
   },
   {
    "id": "p328",
@@ -4082,7 +4082,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b70"
+   "block": "b72"
   },
   {
    "id": "p329",
@@ -4094,7 +4094,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b70"
+   "block": "b72"
   },
   {
    "id": "p330",
@@ -4106,7 +4106,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b70"
+   "block": "b72"
   },
   {
    "id": "p331",
@@ -4118,7 +4118,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b70"
+   "block": "b72"
   },
   {
    "id": "p332",
@@ -4130,7 +4130,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b70"
+   "block": "b72"
   },
   {
    "id": "p333",
@@ -4142,7 +4142,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b70"
+   "block": "b72"
   },
   {
    "id": "p334",
@@ -4154,7 +4154,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b70"
+   "block": "b72"
   },
   {
    "id": "p335",
@@ -4166,7 +4166,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b70"
+   "block": "b72"
   },
   {
    "id": "p336",
@@ -4178,7 +4178,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b70"
+   "block": "b72"
   },
   {
    "id": "p337",
@@ -4190,7 +4190,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b70"
+   "block": "b72"
   },
   {
    "id": "p338",
@@ -4202,7 +4202,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b70"
+   "block": "b72"
   },
   {
    "id": "p339",
@@ -4214,7 +4214,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b70"
+   "block": "b72"
   },
   {
    "id": "p340",
@@ -4226,7 +4226,7 @@
    ],
    "kind": "panel",
    "material": "Стекло",
-   "block": "b70"
+   "block": "b72"
   },
   {
    "id": "p341",
@@ -4238,7 +4238,7 @@
    ],
    "kind": "panel",
    "material": "Стекло",
-   "block": "b70"
+   "block": "b72"
   },
   {
    "id": "p342",
@@ -4250,7 +4250,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b70"
+   "block": "b72"
   },
   {
    "id": "p343",
@@ -4262,7 +4262,7 @@
    ],
    "kind": "panel",
    "material": "Стекло",
-   "block": "b70"
+   "block": "b72"
   },
   {
    "id": "p344",
@@ -4274,7 +4274,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b70"
+   "block": "b72"
   },
   {
    "id": "p345",
@@ -4286,7 +4286,7 @@
    ],
    "kind": "panel",
    "material": "Стекло",
-   "block": "b70"
+   "block": "b72"
   },
   {
    "id": "p346",
@@ -4298,7 +4298,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b70"
+   "block": "b72"
   },
   {
    "id": "p347",
@@ -4310,7 +4310,7 @@
    ],
    "kind": "panel",
    "material": "Стекло",
-   "block": "b70"
+   "block": "b72"
   },
   {
    "id": "p348",
@@ -4322,7 +4322,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b70"
+   "block": "b72"
   },
   {
    "id": "p349",
@@ -4334,7 +4334,7 @@
    ],
    "kind": "light",
    "material": null,
-   "block": "b70",
+   "block": "b72",
    "light": {
     "center": [
      -696.0,
@@ -4363,7 +4363,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b70"
+   "block": "b72"
   },
   {
    "id": "p351",
@@ -4375,7 +4375,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b70"
+   "block": "b72"
   },
   {
    "id": "p352",
@@ -4387,7 +4387,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b70"
+   "block": "b72"
   },
   {
    "id": "p353",
@@ -4399,7 +4399,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b70"
+   "block": "b72"
   },
   {
    "id": "p354",
@@ -4411,7 +4411,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b70"
+   "block": "b72"
   },
   {
    "id": "p355",
@@ -4423,7 +4423,7 @@
    ],
    "kind": "hardware",
    "material": null,
-   "block": "b70"
+   "block": "b72"
   },
   {
    "id": "p356",
@@ -4435,7 +4435,7 @@
    ],
    "kind": "hardware",
    "material": null,
-   "block": "b70"
+   "block": "b72"
   },
   {
    "id": "p357",
@@ -4447,7 +4447,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b70"
+   "block": "b72"
   },
   {
    "id": "p358",
@@ -4459,7 +4459,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b70"
+   "block": "b72"
   },
   {
    "id": "p359",
@@ -4471,7 +4471,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b70"
+   "block": "b72"
   },
   {
    "id": "p360",
@@ -4483,7 +4483,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b70"
+   "block": "b72"
   },
   {
    "id": "p361",
@@ -4495,7 +4495,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b70"
+   "block": "b72"
   },
   {
    "id": "p362",
@@ -4507,7 +4507,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b70"
+   "block": "b72"
   },
   {
    "id": "p363",
@@ -4519,7 +4519,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b72"
+   "block": "b74"
   },
   {
    "id": "p364",
@@ -4531,7 +4531,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b72"
+   "block": "b74"
   },
   {
    "id": "p365",
@@ -4543,7 +4543,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b72"
+   "block": "b74"
   },
   {
    "id": "p366",
@@ -4555,7 +4555,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b72"
+   "block": "b74"
   },
   {
    "id": "p367",
@@ -4567,7 +4567,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b72"
+   "block": "b74"
   },
   {
    "id": "p368",
@@ -4579,7 +4579,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b72"
+   "block": "b74"
   },
   {
    "id": "p369",
@@ -4591,7 +4591,7 @@
    ],
    "kind": "hardware",
    "material": null,
-   "block": "b72"
+   "block": "b74"
   },
   {
    "id": "p370",
@@ -4603,7 +4603,7 @@
    ],
    "kind": "hardware",
    "material": null,
-   "block": "b72"
+   "block": "b74"
   },
   {
    "id": "p371",
@@ -4615,7 +4615,7 @@
    ],
    "kind": "facade",
    "material": "Эмаль шитаке",
-   "block": "b73"
+   "block": "b75"
   },
   {
    "id": "p372",
@@ -4627,7 +4627,7 @@
    ],
    "kind": "hardware",
    "material": null,
-   "block": "b73"
+   "block": "b75"
   },
   {
    "id": "p373",
@@ -4639,7 +4639,7 @@
    ],
    "kind": "facade",
    "material": "Эмаль шитаке",
-   "block": "b74"
+   "block": "b76"
   },
   {
    "id": "p374",
@@ -4651,7 +4651,7 @@
    ],
    "kind": "hardware",
    "material": null,
-   "block": "b74"
+   "block": "b76"
   },
   {
    "id": "p375",
@@ -4663,7 +4663,7 @@
    ],
    "kind": "hardware",
    "material": null,
-   "block": "b74"
+   "block": "b76"
   },
   {
    "id": "p376",
@@ -4675,7 +4675,7 @@
    ],
    "kind": "hardware",
    "material": null,
-   "block": "b74"
+   "block": "b76"
   },
   {
    "id": "p377",
@@ -4687,7 +4687,7 @@
    ],
    "kind": "hardware",
    "material": "Сталь нержавеющая полированная (хром)",
-   "block": "b67"
+   "block": "b69"
   },
   {
    "id": "p378",
@@ -4699,7 +4699,7 @@
    ],
    "kind": "hardware",
    "material": "Сталь нержавеющая полированная (хром)",
-   "block": "b67"
+   "block": "b69"
   },
   {
    "id": "p379",
@@ -4711,7 +4711,7 @@
    ],
    "kind": "hardware",
    "material": "Сталь нержавеющая полированная (хром)",
-   "block": "b67"
+   "block": "b69"
   },
   {
    "id": "p380",
@@ -4723,7 +4723,7 @@
    ],
    "kind": "hardware",
    "material": "Сталь нержавеющая полированная (хром)",
-   "block": "b67"
+   "block": "b69"
   },
   {
    "id": "p381",
@@ -4735,7 +4735,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b75"
+   "block": "b77"
   },
   {
    "id": "p382",
@@ -4747,7 +4747,7 @@
    ],
    "kind": "panel",
    "material": "Эмаль шитаке",
-   "block": "b75"
+   "block": "b77"
   },
   {
    "id": "p383",
@@ -4759,7 +4759,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b75"
+   "block": "b77"
   },
   {
    "id": "p384",
@@ -4771,7 +4771,7 @@
    ],
    "kind": "panel",
    "material": "Стекло",
-   "block": "b75"
+   "block": "b77"
   },
   {
    "id": "p385",
@@ -4783,7 +4783,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b75"
+   "block": "b77"
   },
   {
    "id": "p386",
@@ -4795,7 +4795,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b75"
+   "block": "b77"
   },
   {
    "id": "p387",
@@ -4807,7 +4807,7 @@
    ],
    "kind": "light",
    "material": "Металл чёрный матовый RAL 9005, Пластик белый RAL 9003",
-   "block": "b75",
+   "block": "b77",
    "light": {
     "center": [
      -97.0,
@@ -4836,7 +4836,7 @@
    ],
    "kind": "light",
    "material": "Металл чёрный матовый RAL 9005, Пластик белый RAL 9003",
-   "block": "b75",
+   "block": "b77",
    "light": {
     "center": [
      -97.0,
@@ -4865,7 +4865,7 @@
    ],
    "kind": "panel",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b75"
+   "block": "b77"
   },
   {
    "id": "p390",
@@ -4877,7 +4877,7 @@
    ],
    "kind": "panel",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b75"
+   "block": "b77"
   },
   {
    "id": "p391",
@@ -4889,7 +4889,7 @@
    ],
    "kind": "panel",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b75"
+   "block": "b77"
   },
   {
    "id": "p392",
@@ -4901,7 +4901,7 @@
    ],
    "kind": "panel",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b75"
+   "block": "b77"
   },
   {
    "id": "p393",
@@ -4913,7 +4913,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b76"
+   "block": "b78"
   },
   {
    "id": "p394",
@@ -4925,7 +4925,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b76"
+   "block": "b78"
   },
   {
    "id": "p395",
@@ -4937,7 +4937,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b76"
+   "block": "b78"
   },
   {
    "id": "p396",
@@ -4949,7 +4949,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b76"
+   "block": "b78"
   },
   {
    "id": "p397",
@@ -4961,7 +4961,7 @@
    ],
    "kind": "facade",
    "material": "Эмаль шитаке",
-   "block": "b77"
+   "block": "b79"
   },
   {
    "id": "p398",
@@ -4973,7 +4973,7 @@
    ],
    "kind": "hardware",
    "material": "Сталь нержавеющая полированная (хром)",
-   "block": "b76"
+   "block": "b78"
   },
   {
    "id": "p399",
@@ -4985,7 +4985,7 @@
    ],
    "kind": "hardware",
    "material": "Сталь нержавеющая полированная (хром)",
-   "block": "b76"
+   "block": "b78"
   },
   {
    "id": "p400",
@@ -4997,7 +4997,7 @@
    ],
    "kind": "hardware",
    "material": "Пластик серый RAL 7037, Сталь нержавеющая полированная (хром)",
-   "block": "b76"
+   "block": "b78"
   },
   {
    "id": "p401",
@@ -5009,7 +5009,7 @@
    ],
    "kind": "panel",
    "material": "K164 PE Антрацит",
-   "block": "b76"
+   "block": "b78"
   },
   {
    "id": "p402",
@@ -5021,7 +5021,7 @@
    ],
    "kind": "panel",
    "material": "EGGER U702 «Кашемир серый»",
-   "block": "b64"
+   "block": "b66"
   },
   {
    "id": "p403",
@@ -5033,7 +5033,7 @@
    ],
    "kind": "panel",
    "material": "Эмаль шитаке",
-   "block": "b64"
+   "block": "b66"
   },
   {
    "id": "p404",
@@ -5045,7 +5045,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b79"
+   "block": "b81"
   },
   {
    "id": "p405",
@@ -5057,7 +5057,7 @@
    ],
    "kind": "hardware",
    "material": null,
-   "block": "b81"
+   "block": "b83"
   },
   {
    "id": "p406",
@@ -5069,7 +5069,7 @@
    ],
    "kind": "hardware",
    "material": null,
-   "block": "b81"
+   "block": "b83"
   },
   {
    "id": "p407",
@@ -5081,7 +5081,7 @@
    ],
    "kind": "hardware",
    "material": null,
-   "block": "b81"
+   "block": "b83"
   },
   {
    "id": "p408",
@@ -5093,7 +5093,7 @@
    ],
    "kind": "hardware",
    "material": null,
-   "block": "b81"
+   "block": "b83"
   },
   {
    "id": "p409",
@@ -5105,7 +5105,7 @@
    ],
    "kind": "facade",
    "material": null,
-   "block": "b81"
+   "block": "b83"
   },
   {
    "id": "p410",
@@ -5117,7 +5117,7 @@
    ],
    "kind": "facade",
    "material": null,
-   "block": "b81"
+   "block": "b83"
   },
   {
    "id": "p411",
@@ -5129,7 +5129,7 @@
    ],
    "kind": "facade",
    "material": null,
-   "block": "b81"
+   "block": "b83"
   },
   {
    "id": "p412",
@@ -5141,7 +5141,7 @@
    ],
    "kind": "facade",
    "material": null,
-   "block": "b81"
+   "block": "b83"
   },
   {
    "id": "p413",
@@ -5153,7 +5153,7 @@
    ],
    "kind": "facade",
    "material": "Стекло",
-   "block": "b81"
+   "block": "b83"
   },
   {
    "id": "p414",
@@ -5165,7 +5165,7 @@
    ],
    "kind": "facade",
    "material": null,
-   "block": "b83"
+   "block": "b85"
   },
   {
    "id": "p415",
@@ -5177,7 +5177,7 @@
    ],
    "kind": "facade",
    "material": null,
-   "block": "b83"
+   "block": "b85"
   },
   {
    "id": "p416",
@@ -5189,7 +5189,7 @@
    ],
    "kind": "facade",
    "material": null,
-   "block": "b83"
+   "block": "b85"
   },
   {
    "id": "p417",
@@ -5201,7 +5201,7 @@
    ],
    "kind": "facade",
    "material": null,
-   "block": "b83"
+   "block": "b85"
   },
   {
    "id": "p418",
@@ -5213,7 +5213,7 @@
    ],
    "kind": "hardware",
    "material": null,
-   "block": "b85"
+   "block": "b87"
   },
   {
    "id": "p419",
@@ -5225,7 +5225,7 @@
    ],
    "kind": "hardware",
    "material": null,
-   "block": "b85"
+   "block": "b87"
   },
   {
    "id": "p420",
@@ -5237,7 +5237,7 @@
    ],
    "kind": "hardware",
    "material": null,
-   "block": "b85"
+   "block": "b87"
   },
   {
    "id": "p421",
@@ -5249,7 +5249,7 @@
    ],
    "kind": "hardware",
    "material": null,
-   "block": "b85"
+   "block": "b87"
   },
   {
    "id": "p422",
@@ -5261,7 +5261,7 @@
    ],
    "kind": "facade",
    "material": null,
-   "block": "b85"
+   "block": "b87"
   },
   {
    "id": "p423",
@@ -5273,7 +5273,7 @@
    ],
    "kind": "facade",
    "material": null,
-   "block": "b85"
+   "block": "b87"
   },
   {
    "id": "p424",
@@ -5285,7 +5285,7 @@
    ],
    "kind": "facade",
    "material": null,
-   "block": "b85"
+   "block": "b87"
   },
   {
    "id": "p425",
@@ -5297,7 +5297,7 @@
    ],
    "kind": "facade",
    "material": null,
-   "block": "b85"
+   "block": "b87"
   },
   {
    "id": "p426",
@@ -5309,7 +5309,7 @@
    ],
    "kind": "facade",
    "material": "Стекло",
-   "block": "b85"
+   "block": "b87"
   },
   {
    "id": "p427",
@@ -5321,7 +5321,7 @@
    ],
    "kind": "facade",
    "material": null,
-   "block": "b87"
+   "block": "b89"
   },
   {
    "id": "p428",
@@ -5333,7 +5333,7 @@
    ],
    "kind": "facade",
    "material": null,
-   "block": "b87"
+   "block": "b89"
   },
   {
    "id": "p429",
@@ -5345,7 +5345,7 @@
    ],
    "kind": "facade",
    "material": null,
-   "block": "b87"
+   "block": "b89"
   },
   {
    "id": "p430",
@@ -5357,7 +5357,7 @@
    ],
    "kind": "facade",
    "material": null,
-   "block": "b87"
+   "block": "b89"
   },
   {
    "id": "p431",
@@ -5369,7 +5369,7 @@
    ],
    "kind": "panel",
    "material": "Эмаль шитаке",
-   "block": "b64"
+   "block": "b66"
   },
   {
    "id": "p432",
@@ -5381,7 +5381,7 @@
    ],
    "kind": "hardware",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b64"
+   "block": "b66"
   },
   {
    "id": "p433",
@@ -5393,7 +5393,7 @@
    ],
    "kind": "hardware",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b64"
+   "block": "b66"
   },
   {
    "id": "p434",
@@ -5405,7 +5405,7 @@
    ],
    "kind": "hardware",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b64"
+   "block": "b66"
   },
   {
    "id": "p435",
@@ -5417,7 +5417,7 @@
    ],
    "kind": "hardware",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b64"
+   "block": "b66"
   },
   {
    "id": "p436",
@@ -5429,7 +5429,7 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b89"
+   "block": "b91"
   }
  ],
  "blocks": [
@@ -5570,142 +5570,142 @@
   },
   {
    "id": "b28",
+   "name": "Зеркало петли влево",
+   "parent": "b26"
+  },
+  {
+   "id": "b29",
+   "name": "Зеркало петли влево",
+   "parent": "b26"
+  },
+  {
+   "id": "b30",
    "name": "8 Верхний 600 с нишей под Свч",
    "parent": "b1"
   },
   {
-   "id": "b29",
-   "name": "8.8 Дверь над Свч 600 × 700 — петли справа",
-   "parent": "b28"
-  },
-  {
-   "id": "b30",
-   "name": "Решётка вентиляционная VG-2030 SL 350×68 алюминий серый VG-2030 SL",
-   "parent": "b28"
-  },
-  {
    "id": "b31",
-   "name": "Решётка вентиляционная VG-2030 SL 350×68 алюминий серый VG-2030 SL",
+   "name": "8.8 Дверь над Свч 600 × 700 — петли справа",
    "parent": "b30"
   },
   {
    "id": "b32",
-   "name": "9 Верхний 600 над варкой встроенная вытяжка короб воздуховода",
-   "parent": "b1"
+   "name": "Решётка вентиляционная VG-2030 SL 350×68 алюминий серый VG-2030 SL",
+   "parent": "b30"
   },
   {
    "id": "b33",
-   "name": "9.6 Дверь 600 × 1086 — петли справа",
+   "name": "Решётка вентиляционная VG-2030 SL 350×68 алюминий серый VG-2030 SL",
    "parent": "b32"
   },
   {
    "id": "b34",
-   "name": "Вытяжка встраиваемая Bosch Серие 6 DLN56AC50 52 см нержавеющая сталь DLN56AC50",
-   "parent": "b32"
+   "name": "9 Верхний 600 над варкой встроенная вытяжка короб воздуховода",
+   "parent": "b1"
   },
   {
    "id": "b35",
-   "name": "Bosch Серие 6 DLN56AC50 вытяжка встраиваемая навесная 52 см нержавеющая сталь DLN56AC50",
+   "name": "9.6 Дверь 600 × 1086 — петли справа",
    "parent": "b34"
   },
   {
    "id": "b36",
-   "name": "Корпус DLN56AC50",
-   "parent": "b35"
+   "name": "Вытяжка встраиваемая Bosch Серие 6 DLN56AC50 52 см нержавеющая сталь DLN56AC50",
+   "parent": "b34"
   },
   {
    "id": "b37",
-   "name": "10 Верхний 350",
-   "parent": "b1"
+   "name": "Bosch Серие 6 DLN56AC50 вытяжка встраиваемая навесная 52 см нержавеющая сталь DLN56AC50",
+   "parent": "b36"
   },
   {
    "id": "b38",
-   "name": "10.7 Дверь 350 × 1156 — петли справа",
+   "name": "Корпус DLN56AC50",
    "parent": "b37"
   },
   {
    "id": "b39",
-   "name": "11 Открытые полки 174 с подсветкой",
+   "name": "10 Верхний 350",
    "parent": "b1"
   },
   {
    "id": "b40",
+   "name": "10.7 Дверь 350 × 1156 — петли справа",
+   "parent": "b39"
+  },
+  {
+   "id": "b41",
+   "name": "11 Открытые полки 174 с подсветкой",
+   "parent": "b1"
+  },
+  {
+   "id": "b42",
    "name": "Микроволновая печ Bosch Серие 8 BFR7221B1 чёрная BFR7221B1",
    "parent": "b1"
   },
   {
-   "id": "b41",
-   "name": "Bosch Серие 8 BFR7221B1 Microonde да incasso 38cm Неро BFR7221B1",
-   "parent": "b40"
-  },
-  {
-   "id": "b42",
-   "name": "Корпус BFR7221B1",
-   "parent": "b41"
-  },
-  {
    "id": "b43",
-   "name": "Люк",
-   "parent": "b41"
+   "name": "Bosch Серие 8 BFR7221B1 Microonde да incasso 38cm Неро BFR7221B1",
+   "parent": "b42"
   },
   {
    "id": "b44",
-   "name": "Люк BFR7221B1",
+   "name": "Корпус BFR7221B1",
    "parent": "b43"
   },
   {
    "id": "b45",
-   "name": "Духовой шкаф Bosch Серие 8 HBG7341B2 чёрный HBG7341B2",
-   "parent": "b1"
+   "name": "Люк",
+   "parent": "b43"
   },
   {
    "id": "b46",
-   "name": "Bosch Серие 8 HBG7341B2 Форно мултифунзионе Аир Фры Неро Classe А+ HBG7341B2",
+   "name": "Люк BFR7221B1",
    "parent": "b45"
   },
   {
    "id": "b47",
-   "name": "Корпус HBG7341B2",
-   "parent": "b46"
+   "name": "Духовой шкаф Bosch Серие 8 HBG7341B2 чёрный HBG7341B2",
+   "parent": "b1"
   },
   {
    "id": "b48",
-   "name": "Дверца",
-   "parent": "b46"
+   "name": "Bosch Серие 8 HBG7341B2 Форно мултифунзионе Аир Фры Неро Classe А+ HBG7341B2",
+   "parent": "b47"
   },
   {
    "id": "b49",
-   "name": "Дверца HBG7341B2",
+   "name": "Корпус HBG7341B2",
    "parent": "b48"
   },
   {
    "id": "b50",
-   "name": "GL2.548A.4200.7W RU",
-   "parent": "b1"
+   "name": "Дверца",
+   "parent": "b48"
   },
   {
    "id": "b51",
-   "name": "GOLATIME крепл. вар.-В",
+   "name": "Дверца HBG7341B2",
    "parent": "b50"
   },
   {
    "id": "b52",
-   "name": "GOLATIME крепл. вар.-В",
-   "parent": "b50"
+   "name": "GL2.548A.4200.7W RU",
+   "parent": "b1"
   },
   {
    "id": "b53",
    "name": "GOLATIME крепл. вар.-В",
-   "parent": "b1"
+   "parent": "b52"
   },
   {
    "id": "b54",
-   "name": "4 Опоры кухонные CAMAR Х 100 мм.+ клипса DSP",
-   "parent": "b1"
+   "name": "GOLATIME крепл. вар.-В",
+   "parent": "b52"
   },
   {
    "id": "b55",
-   "name": "4 Опоры кухонные CAMAR Х 100 мм.+ клипса DSP",
+   "name": "GOLATIME крепл. вар.-В",
    "parent": "b1"
   },
   {
@@ -5720,163 +5720,173 @@
   },
   {
    "id": "b58",
-   "name": "Варочная панель индукционная Bosch Серие 4 PUE611BB5Й 60 см чёрная PUE611BB5Й",
+   "name": "4 Опоры кухонные CAMAR Х 100 мм.+ клипса DSP",
    "parent": "b1"
   },
   {
    "id": "b59",
-   "name": "Bosch Серие 4 PUE611BB5Й Пиано cottura а индузионе 60 cm 4 зоне стандард Неро PUE611BB5Й",
-   "parent": "b58"
-  },
-  {
-   "id": "b60",
-   "name": "Корпус PUE611BB5Й",
-   "parent": "b59"
-  },
-  {
-   "id": "b61",
-   "name": "Сушка Для Посуды Двойная С Поддоном - 600 мм С-5159-А",
+   "name": "4 Опоры кухонные CAMAR Х 100 мм.+ клипса DSP",
    "parent": "b1"
   },
   {
+   "id": "b60",
+   "name": "Варочная панель индукционная Bosch Серие 4 PUE611BB5Й 60 см чёрная PUE611BB5Й",
+   "parent": "b1"
+  },
+  {
+   "id": "b61",
+   "name": "Bosch Серие 4 PUE611BB5Й Пиано cottura а индузионе 60 cm 4 зоне стандард Неро PUE611BB5Й",
+   "parent": "b60"
+  },
+  {
    "id": "b62",
-   "name": "Сушка Для Посуды Двойная С Поддоном",
+   "name": "Корпус PUE611BB5Й",
    "parent": "b61"
   },
   {
    "id": "b63",
-   "name": "Паддон для сушилка",
-   "parent": "b62"
+   "name": "Сушка Для Посуды Двойная С Поддоном - 600 мм С-5159-А",
+   "parent": "b1"
   },
   {
    "id": "b64",
-   "name": "Коридор — встройка по DP",
-   "parent": null
+   "name": "Сушка Для Посуды Двойная С Поддоном",
+   "parent": "b63"
   },
   {
    "id": "b65",
-   "name": "12 Пенал-витрина 400 — стеклянные двери к кухне",
+   "name": "Паддон для сушилка",
    "parent": "b64"
   },
   {
    "id": "b66",
-   "name": "Склейка 16+16 32 — общая кромка U702 ST9 0 8×19мм Кромка EGGER «Кашемир серый»",
-   "parent": "b65"
+   "name": "Коридор — встройка по DP",
+   "parent": null
   },
   {
    "id": "b67",
-   "name": "13 Холодильник Лиебхерр ICBNSd 5623 — ниша 570 × 1940",
-   "parent": "b64"
+   "name": "12 Пенал-витрина 400 — стеклянные двери к кухне",
+   "parent": "b66"
   },
   {
    "id": "b68",
-   "name": "Холодильник Лиебхерр ICBNSd 5623 (фрагмент фасады 602 x 720 и 602 x 1252)",
+   "name": "Склейка 16+16 32 — общая кромка U702 ST9 0 8×19мм Кромка EGGER «Кашемир серый»",
    "parent": "b67"
   },
   {
    "id": "b69",
-   "name": "Лиебхерр ICBNSd 5623 Плус Combinato да incasso 273 Ль 194 cm элеттродом.ит ICBNSd 5623",
-   "parent": "b68"
+   "name": "13 Холодильник Лиебхерр ICBNSd 5623 — ниша 570 × 1940",
+   "parent": "b66"
   },
   {
    "id": "b70",
-   "name": "Корпус ICBNSd 5623",
+   "name": "Холодильник Лиебхерр ICBNSd 5623 (фрагмент фасады 602 x 720 и 602 x 1252)",
    "parent": "b69"
   },
   {
    "id": "b71",
-   "name": "Люк",
-   "parent": "b69"
+   "name": "Лиебхерр ICBNSd 5623 Плус Combinato да incasso 273 Ль 194 cm элеттродом.ит ICBNSd 5623",
+   "parent": "b70"
   },
   {
    "id": "b72",
-   "name": "Люк ICBNSd 5623",
+   "name": "Корпус ICBNSd 5623",
    "parent": "b71"
   },
   {
    "id": "b73",
-   "name": "Фасад морозильной камеры",
-   "parent": "b68"
+   "name": "Люк",
+   "parent": "b71"
   },
   {
    "id": "b74",
-   "name": "Фасад холодильной камеры",
-   "parent": "b68"
+   "name": "Люк ICBNSd 5623",
+   "parent": "b73"
   },
   {
    "id": "b75",
-   "name": "14 Антресоль пенала 400 — стеклянная дверь к кухне",
-   "parent": "b64"
+   "name": "Фасад морозильной камеры",
+   "parent": "b70"
   },
   {
    "id": "b76",
-   "name": "15 Антресоль над холодил ником — вентканал сзади",
-   "parent": "b64"
+   "name": "Фасад холодильной камеры",
+   "parent": "b70"
   },
   {
    "id": "b77",
-   "name": "4.5 Дверь антресоли вентрешётка 602 × 544 — петли справа",
-   "parent": "b76"
+   "name": "14 Антресоль пенала 400 — стеклянная дверь к кухне",
+   "parent": "b66"
   },
   {
    "id": "b78",
-   "name": "Решётка вентиляционная VG-2030 SL 350×68 алюминий серый VG-2030 SL",
-   "parent": "b64"
+   "name": "15 Антресоль над холодил ником — вентканал сзади",
+   "parent": "b66"
   },
   {
    "id": "b79",
-   "name": "Решётка вентиляционная VG-2030 SL 350×68 алюминий серый VG-2030 SL",
+   "name": "4.5 Дверь антресоли вентрешётка 602 × 544 — петли справа",
    "parent": "b78"
   },
   {
    "id": "b80",
-   "name": "Фасад Л FP00738BL-S3 + инт. ручка",
-   "parent": "b64"
+   "name": "Решётка вентиляционная VG-2030 SL 350×68 алюминий серый VG-2030 SL",
+   "parent": "b66"
   },
   {
    "id": "b81",
-   "name": "Фасад из URP",
+   "name": "Решётка вентиляционная VG-2030 SL 350×68 алюминий серый VG-2030 SL",
    "parent": "b80"
   },
   {
    "id": "b82",
-   "name": "Уголки для URP IN304ZN",
-   "parent": "b81"
+   "name": "Фасад Л FP00738BL-S3 + инт. ручка",
+   "parent": "b66"
   },
   {
    "id": "b83",
-   "name": "Комплект уголков для URP универсальный CR302У",
+   "name": "Фасад из URP",
    "parent": "b82"
   },
   {
    "id": "b84",
-   "name": "Фасад Л FP00738BL-S3 + инт. ручка",
-   "parent": "b64"
+   "name": "Уголки для URP IN304ZN",
+   "parent": "b83"
   },
   {
    "id": "b85",
-   "name": "Фасад из URP",
+   "name": "Комплект уголков для URP универсальный CR302У",
    "parent": "b84"
   },
   {
    "id": "b86",
-   "name": "Уголки для URP IN304ZN",
-   "parent": "b85"
+   "name": "Фасад Л FP00738BL-S3 + инт. ручка",
+   "parent": "b66"
   },
   {
    "id": "b87",
-   "name": "Комплект уголков для URP универсальный CR302У",
+   "name": "Фасад из URP",
    "parent": "b86"
   },
   {
    "id": "b88",
-   "name": "Решётка вентиляционная VG-2030 BL 350×68 чёрная VG-2030 BL",
-   "parent": "b64"
+   "name": "Уголки для URP IN304ZN",
+   "parent": "b87"
   },
   {
    "id": "b89",
-   "name": "Решётка вентиляционная VG-2030 BL 350×68 чёрная VG-2030 BL",
+   "name": "Комплект уголков для URP универсальный CR302У",
    "parent": "b88"
+  },
+  {
+   "id": "b90",
+   "name": "Решётка вентиляционная VG-2030 BL 350×68 чёрная VG-2030 BL",
+   "parent": "b66"
+  },
+  {
+   "id": "b91",
+   "name": "Решётка вентиляционная VG-2030 BL 350×68 чёрная VG-2030 BL",
+   "parent": "b90"
   }
  ],
  "movers": [
@@ -6084,13 +6094,13 @@
    "type": "door",
    "name": "7.7 Фасад",
    "a": [
-    617.0,
-    1460.0,
+    20.0,
+    2614.0,
     334.0
    ],
    "b": [
-    617.0,
-    2614.0,
+    20.0,
+    1460.0,
     334.0
    ],
    "angle": 75,
@@ -6897,5 +6907,5 @@
   ]
  },
  "wallColor": "#a3967f",
- "glbVersion": "370cb295"
+ "glbVersion": "142d876c"
 }
