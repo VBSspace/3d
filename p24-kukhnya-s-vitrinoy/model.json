@@ -2196,7 +2196,7 @@
     3
    ],
    "kind": "panel",
-   "material": "K164 PE Антрацит",
+   "material": "EGGER U702 «Кашемир серый»",
    "block": "b39"
   },
   {
@@ -6856,5 +6856,5 @@
   ]
  },
  "wallColor": "#a3967f",
- "glbVersion": "234fb054"
+ "glbVersion": "370cb295"
 }
