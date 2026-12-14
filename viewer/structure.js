@@ -37,10 +37,28 @@ export function buildStructure(data) {
     }
     return modules.get(key);
   };
+  // блоки, в которых лежат детали напрямую
+  const direct = new Set(data.parts.map((p) => p.block));
+  // число вложенных пронумерованных блоков («2.1» внутри «2»)
+  const subCount = new Map();
+  for (const b of blocks.values()) {
+    const pb = blocks.get(b.parent), a = pb && parseNum(pb.name), c = parseNum(b.name);
+    if (a && c && c.num.startsWith(a.num + '.')) subCount.set(pb.id, (subCount.get(pb.id) || 0) + 1);
+  }
   for (const p of data.parts) {
     const path = pathOf(p.block);
     // модуль — первый (сверху) блок с номером; если номеров нет — блок под корнем
-    let mod = path.find((b) => parseNum(b.name));
+    let mi = path.findIndex((b) => parseNum(b.name));
+    // блок-обёртка без своих деталей («2 Прихожая» → «2.1 …» → «2.1.1 Поз. 7 …» → «2.1.1.1 Корпус …»):
+    // спускаемся по вложенной нумерации до блока, где лежат детали (14.12.2026, p25)
+    while (mi >= 0 && mi + 1 < path.length && !direct.has(path[mi].id)) {
+      const a = parseNum(path[mi].name), b = parseNum(path[mi + 1].name);
+      if (!a || !b || !b.num.startsWith(a.num + '.')) break;
+      // один вложенный блок со своими деталями («4 Посудомойка» → «4.1 Фасад») — модуль остаётся прежним
+      if ((subCount.get(path[mi].id) || 0) < 2 && direct.has(path[mi + 1].id)) break;
+      mi++;
+    }
+    let mod = mi >= 0 ? path[mi] : null;
     if (!mod) mod = path.length > 1 ? path[1] : path[0];
     if (mod && SERVICE.test(mod.name)) mod = path[0];
     const pn = mod ? parseNum(mod.name) : null;
@@ -109,8 +127,11 @@ export function initStructure(ctx) {
       const head = el('div', 'st-head', `<span class="st-num${m.auto ? ' auto' : ''}">${esc(m.num || '·')}</span><span class="st-name">${esc(m.name)}</span>`);
       const only = el('button', 'st-only', S.isolated === m.key ? 'Все' : 'Только этот');
       only.onclick = (e) => { e.stopPropagation(); S.isolated === m.key ? showAll() : isolate(m); render(qEl.value); };
-      head.append(only);
-      head.onclick = () => box.classList.toggle('open');
+      const eye = el('button', 'st-only st-eye' + (hidden.has(m.key) ? ' off' : ''), hidden.has(m.key) ? 'Показать' : 'Скрыть');
+      eye.onclick = (e) => { e.stopPropagation(); toggleHide(m); render(qEl.value); };
+      head.append(eye, only);
+      if (hidden.has(m.key)) box.classList.add('hid');
+      head.onclick = () => { box.classList.toggle('open'); if (!hidden.has(m.key)) flyToBox(boxOf(S.partMeshes.filter((x) => x.visible && m.pids.has(x.userData.pid)))); };
       box.append(head);
       const ul = el('div', 'st-parts');
       for (const p of (modHit && !parts.length ? m.parts : parts)) {
@@ -133,6 +154,24 @@ export function initStructure(ctx) {
     }
     if (!listEl.children.length) listEl.innerHTML = '<div class="empty">Ничего не найдено</div>';
   }
+  // ---------- скрыть / показать модуль (для монтажа)
+  const hidden = new Set();
+  function applyHidden() {
+    for (const x of S.partMeshes) {
+      const m = byPid.get(x.userData.pid)?.module;
+      if (m && hidden.has(m.key)) x.visible = false;
+    }
+    S.shadowsDirty?.(); S.wake?.();
+  }
+  function toggleHide(m) {
+    if (S.isolated) showAll();
+    if (hidden.has(m.key)) {
+      hidden.delete(m.key);
+      for (const x of S.partMeshes) if (m.pids.has(x.userData.pid)) x.visible = true;
+    } else hidden.add(m.key);
+    applyHidden();
+    refreshNums();
+  }
   const qEl = body.querySelector('#st-q');
   qEl.oninput = () => render(qEl.value);
   qEl.onkeydown = (e) => {
@@ -143,7 +182,7 @@ export function initStructure(ctx) {
       [...byPid.values()].find((p) => p.name.toLowerCase().includes(q));
     if (hit) focusPart(hit.pid); else toast('Не нашёл «' + qEl.value + '»');
   };
-  body.querySelector('#st-all').onclick = () => { showAll(); render(qEl.value); };
+  body.querySelector('#st-all').onclick = () => { showEverything(); render(qEl.value); };
   body.querySelector('#st-nums').onclick = () => { toggleNums(); };
   render();
 
@@ -180,7 +219,7 @@ export function initStructure(ctx) {
     for (const x of S.partMeshes) x.visible = m.pids.has(x.userData.pid);
     S.roomGroup.visible = false;
     S.isolated = m.key;
-    S.shadowsDirty?.();
+    S.shadowsDirty?.(); S.wake?.();
     flyToBox(boxOf(S.partMeshes.filter((x) => x.visible)));
     refreshNums();
     toast(`Показан только модуль ${m.num || ''} ${m.name}`, 1800);
@@ -192,8 +231,17 @@ export function initStructure(ctx) {
       saved = null;
     }
     S.isolated = null;
-    S.shadowsDirty?.();
+    S.shadowsDirty?.(); S.wake?.();
     refreshNums();
+  }
+  function showEverything() {
+    showAll();
+    if (hidden.size) {
+      for (const x of S.partMeshes) { const m = byPid.get(x.userData.pid)?.module; if (m && hidden.has(m.key)) x.visible = true; }
+      hidden.clear();
+      S.shadowsDirty?.(); S.wake?.();
+      refreshNums();
+    }
   }
 
   // ---------- номера на модели
@@ -203,7 +251,7 @@ export function initStructure(ctx) {
     nums = [];
     if (!S.showNums) return;
     for (const m of modules) {
-      if (S.isolated && S.isolated !== m.key) continue;
+      if ((S.isolated && S.isolated !== m.key) || hidden.has(m.key)) continue;
       for (const p of m.parts) {
         const mesh = partObject(p.pid);
         if (!mesh) continue;
@@ -226,8 +274,8 @@ export function initStructure(ctx) {
   }
 
   return {
-    clientView() { if (S.isolated) showAll(); if (S.showNums) toggleNums(); },
+    clientView() { showEverything(); if (S.showNums) toggleNums(); },
     open() { closePops(); document.querySelector('#notes')?.classList.remove('show'); render(qEl.value); sheet.classList.add('show'); },
-    showAll, toggleNums,
+    showAll: showEverything, toggleNums,
   };
 }

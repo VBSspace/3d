@@ -188,7 +188,9 @@ button{font-family:inherit;color:inherit}
 .st-tools button.on{background:var(--or);border-color:var(--or);color:#fff}
 .st-mod{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden}
 .st-head{display:flex;align-items:center;gap:8px;padding:10px;cursor:pointer;font-size:13px;font-weight:600}
-.st-head .st-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-head .st-name{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.25}
+.st-eye.off{background:var(--or);border-color:var(--or);color:#fff}
+.st-mod.hid .st-name{opacity:.45;text-decoration:line-through}
 .st-only{border:1px solid var(--line);background:transparent;border-radius:8px;padding:5px 8px;font:600 11px Montserrat,sans-serif;cursor:pointer;color:var(--ink);white-space:nowrap}
 .st-parts{display:none;border-top:1px solid var(--line);padding:4px 0}
 .st-mod.open .st-parts{display:block}
