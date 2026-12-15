@@ -453,7 +453,25 @@ function setup(root) {
   S.loadedAt = performance.now();
   setTimeout(() => $('#loader').remove(), 600);
   if (!store.get('bvs_hint_seen', false) || isTouch) showHint();
-  initNotes();
+  Promise.resolve(initNotes()).catch(() => {}).finally(() => {
+    moduleFromHash();
+    addEventListener('hashchange', moduleFromHash);
+  });
+}
+
+// QR со схемы сборки: #m=<номер блока> — показать только этот блок (и кнопка «Всё изделие»)
+function moduleFromHash() {
+  const h = location.hash.match(/(?:#|&)m=([\d.]+)/);
+  if (!h) return;
+  if (!S.struct) S.struct = initStructure({ S, camera, controls, renderer, el, esc, toast, flyTo, select, partObject, applyMaterials, closePops });
+  if (!S.struct.isolateNum(h[1])) return;
+  let b = $('#iso-back');
+  if (!b) {
+    b = el('button', 'iso-back', 'Всё изделие');
+    b.id = 'iso-back';
+    b.onclick = () => { S.struct.showAll(); b.remove(); history.replaceState(null, '', location.pathname + location.search); };
+    document.body.append(b);
+  }
 }
 
 // материал одного декора показать как другой (model.json materialAlias: {"tex:NCS…": "tex:U216"}) —
@@ -1108,8 +1126,9 @@ async function initNotes() {
 }
 // инструменты мастера: «Структура» (модули, номера деталей, поиск, «только этот модуль»)
 function enableMaster() {
-  if (S.struct) return;
-  S.struct = initStructure({ S, camera, controls, renderer, el, esc, toast, flyTo, select, partObject, applyMaterials, closePops });
+  if (S.structBtn) return;
+  S.structBtn = true;
+  if (!S.struct) S.struct = initStructure({ S, camera, controls, renderer, el, esc, toast, flyTo, select, partObject, applyMaterials, closePops });
   const b = tool('struct', 'list', 'Структура', () => S.struct.open());
   const sep = $('.dock .sep');
   sep ? sep.before(b) : $('.dock').append(b);
@@ -1172,7 +1191,7 @@ function setupViewSwitch() {
     clearTimeout(timer);
     timer = setTimeout(() => {
       fired = true;
-      if (!S.struct) { askMasterCode(); return; }        // это устройство ещё не знает код мастера
+      if (!S.structBtn) { askMasterCode(); return; }     // это устройство ещё не знает код мастера
       S.masterView = !isMaster();
       store.set('bvs_view', S.masterView ? 'master' : 'client');
       applyView();

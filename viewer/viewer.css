@@ -212,3 +212,6 @@ button{font-family:inherit;color:inherit}
 body.master a.mark b{position:relative}
 body.master a.mark b::after{content:"";position:absolute;right:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--or);border:2px solid var(--bg)}
 a.mark{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+
+/* схема сборки: ссылка на блок #m= */
+.iso-back{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:30;border:0;border-radius:999px;padding:9px 18px;background:var(--or);color:#fff;font:600 14px/1 inherit;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}

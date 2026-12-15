@@ -273,7 +273,18 @@ export function initStructure(ctx) {
     body.querySelector('#st-nums').classList.toggle('on', S.showNums);
   }
 
+  // ---------- ссылка на блок из схемы сборки: #m=2.1.2.1 (подсборка 2.1.2.1.1 → её модуль)
+  function isolateNum(num) {
+    let m = modules.find((x) => x.num === num);
+    if (!m) m = modules.filter((x) => x.num && num.startsWith(x.num + '.')).sort((a, b) => b.num.length - a.num.length)[0];
+    if (!m) { toast(`Блок ${num} не найден`, 2500); return false; }
+    showEverything();
+    isolate(m);
+    return true;
+  }
+
   return {
+    isolateNum,
     clientView() { showEverything(); if (S.showNums) toggleNums(); },
     open() { closePops(); document.querySelector('#notes')?.classList.remove('show'); render(qEl.value); sheet.classList.add('show'); },
     showAll: showEverything, toggleNums,
