@@ -215,3 +215,24 @@ a.mark{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 
 /* схема сборки: ссылка на блок #m= */
 .iso-back{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:30;border:0;border-radius:999px;padding:9px 18px;background:var(--or);color:#fff;font:600 14px/1 inherit;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+
+/* сборка по шагам (15.12.2026) */
+body.asm-on .dock-wrap{display:none}
+.asm{position:fixed;z-index:35;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:min(560px,calc(100vw - 20px));
+  background:var(--glass);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:10px 12px;display:flex;flex-direction:column;gap:8px;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.asm[hidden]{display:none}
+.asm-top{display:flex;align-items:center;justify-content:space-between}
+.asm-n{font-weight:700;font-size:13px;color:var(--or)}
+.asm-x{border:0;background:none;font-size:24px;line-height:1;padding:0 4px;cursor:pointer;color:var(--mut)}
+.asm-sel{width:100%;font:600 14px/1.3 inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.asm-parts{display:flex;flex-wrap:wrap;gap:5px;max-height:84px;overflow:auto}
+.asm-chip{font-size:12px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:3px 7px;white-space:nowrap}
+.asm-chip b{color:var(--or)}
+.asm-chip i{font-style:normal;color:var(--mut)}
+.asm-chip.hw{background:var(--or-soft)}
+.asm-btns{display:flex;gap:6px}
+.asm-btns button{flex:1;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:11px 6px;font:600 14px/1 inherit;cursor:pointer}
+.asm-btns button[data-a=first]{flex:0 0 46px}
+.asm-btns button.main,.asm-btns button.on{background:var(--or);border-color:var(--or);color:#fff}
+.asm-btns button:disabled{opacity:.4;cursor:default}

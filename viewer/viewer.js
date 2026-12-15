@@ -9,6 +9,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import CONFIG from './config.js';
 import { createPost, enhanceMaterials, buildRoom, buildLeds } from './realism.js';
 import { initStructure } from './structure.js';
+import { initAssembly } from './assembly.js';
 
 const DRACO_PATH = 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/gltf/';
 const MM = 0.001;
@@ -45,6 +46,7 @@ const ICON = {
   washer: I('<rect x="4.5" y="2.5" width="15" height="19" rx="2"/><circle cx="12" cy="13" r="4.5"/><path d="M7.5 5.5h3"/>'),
   help: I('<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/>'),
   tg: I('<path d="m21 4-18 7.2 6.2 2.1L18 7.5l-7 7.3 7.2 5.2z"/>'),
+  build: I('<path d="M4 20V9l8-5 8 5v11"/><path d="M8 20v-6h8v6"/><path d="M12 4v4"/><path d="m15.5 1.8 2.6 2.6"/>'),
   list: I('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/>'),
   front: I('<rect x="5" y="4" width="14" height="16" rx="1"/><path d="M12 4v16"/>'),
   side: I('<path d="M6 4h12v16H6z"/><path d="M9 4v16"/>'),
@@ -461,6 +463,8 @@ function setup(root) {
 
 // QR со схемы сборки: #m=<номер блока> — показать только этот блок (и кнопка «Всё изделие»)
 function moduleFromHash() {
+  const a = location.hash.match(/(?:#|&)a(?:=([\d.]+))?(?=&|$)/);
+  if (a) { openAssembly(a[1]); return; }
   const h = location.hash.match(/(?:#|&)m=([\d.]+)/);
   if (!h) return;
   if (!S.struct) S.struct = initStructure({ S, camera, controls, renderer, el, esc, toast, flyTo, select, partObject, applyMaterials, closePops });
@@ -472,6 +476,12 @@ function moduleFromHash() {
     b.onclick = () => { S.struct.showAll(); b.remove(); history.replaceState(null, '', location.pathname + location.search); };
     document.body.append(b);
   }
+}
+
+// «Сборка по шагам»: #a или #a=<номер блока> (QR в схеме сборки), у мастера — кнопка в панели
+function openAssembly(num) {
+  if (!S.asm) S.asm = initAssembly({ S, camera, controls, el, esc, toast, flyTo, closePops });
+  S.asm.open(num);
 }
 
 // материал одного декора показать как другой (model.json materialAlias: {"tex:NCS…": "tex:U216"}) —
@@ -1130,8 +1140,9 @@ function enableMaster() {
   S.structBtn = true;
   if (!S.struct) S.struct = initStructure({ S, camera, controls, renderer, el, esc, toast, flyTo, select, partObject, applyMaterials, closePops });
   const b = tool('struct', 'list', 'Структура', () => S.struct.open());
+  const ba = tool('asm', 'build', 'Сборка', () => openAssembly());
   const sep = $('.dock .sep');
-  sep ? sep.before(b) : $('.dock').append(b);
+  sep ? sep.before(b, ba) : $('.dock').append(b, ba);
   S.masterView = store.get('bvs_view', 'master') !== 'client';
   applyView();
 }
@@ -1143,6 +1154,8 @@ function applyView() {
   document.body.classList.toggle('master', m);
   const b = $('#t-struct');
   if (b) b.style.display = m ? '' : 'none';
+  const ba = $('#t-asm');
+  if (ba) ba.style.display = m ? '' : 'none';
   if (!m) {
     $('#struct')?.classList.remove('show');
     S.struct?.clientView();
@@ -1443,7 +1456,7 @@ controls.addEventListener('start', () => { dragging = true; });
 controls.addEventListener('end', () => { dragging = false; lastMotion = performance.now(); });
 controls.addEventListener('change', () => { if (!S.idle) lastMotion = performance.now(); });
 function busy() {
-  return dragging || moving || !!S.anim || !!S.tour || performance.now() - lastMotion < 250;
+  return dragging || moving || !!S.anim || !!S.tour || !!S.asm?.busy() || performance.now() - lastMotion < 250;
 }
 // ---- качество в движении по силе устройства (11.12.2026): сначала полный кадр и при вращении (без мути);
 // если в движении меньше ~45 кадров/с — до конца открытия страницы облегчённый кадр (post.fast). ?fastmove — сразу облегчённый
@@ -1490,6 +1503,7 @@ function loop() {
   stepMovers(dt);
   stepCamera(dt);
   stepTour(dt);
+  S.asm?.tick(dt);
   if (S.idle && S.root && !S.anim) {
     // лёгкое покачивание до первого касания
     const t = clock.elapsedTime;
