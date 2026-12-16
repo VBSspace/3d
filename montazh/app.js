@@ -1,0 +1,721 @@
+// Монтажная 3D-ссылка BVSspace (16.12.2026): модель из выгрузки Базиса «Схема сборки — выгрузка»,
+// дерево модели, выбор деталей/фурнитуры/блоков, карточка: размеры, материал, кромка, пазы, присадка
+// (отверстия с привязкой), крепёж и чем соединяется, фурнитура и куда ставится.
+// Скорость: все детали склеены в сетки по категориям (единицы вызовов отрисовки), крепёж — InstancedMesh,
+// видимость/выделение/«насквозь» — подменой индексов; перерисовка только по требованию.
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+
+const DRACO_PATH = 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/gltf/';
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = (x) => (Math.round(x * 10) / 10).toString().replace('.', ',');
+const mm = 0.001;
+
+const CAT = {
+  carcass: { c: 0xece7de, name: 'Деталь корпуса', ghost: true },
+  front: { c: 0xc9d4e1, name: 'Фасад', ghost: true },
+  back: { c: 0xf4f2ee, name: 'Задняя стенка', ghost: true },
+  counter: { c: 0x8e877e, name: 'Столешница', ghost: true },
+  profile: { c: 0xb4bbc4, name: 'Профиль', ghost: false },
+  hw: { c: 0x8a95a3, name: 'Фурнитура', ghost: false },
+  appliance: { c: 0xa9aeb5, name: 'Техника', ghost: true },
+};
+const FK = {
+  confirmat: { c: 0xd0782c, n: 'Конфирмат' }, dowel: { c: 0xc7a26a, n: 'Шкант' }, minifix: { c: 0x5b78e0, n: 'Эксцентрик' },
+  shelfpin: { c: 0x8f99a6, n: 'Полкодержатель' }, hole: { c: 0x333333, n: 'Отверстие' }, other: { c: 0x7b8592, n: 'Крепёж' },
+};
+const SEL = 0xff8a2a;
+
+// ---------------------------------------------------------------- сцена
+const canvas = $('#cv');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setClearColor(0xf5f4f1);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(35, 1, 0.02, 200);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = false;
+controls.screenSpacePanning = true;
+controls.zoomToCursor = true;
+scene.add(new THREE.HemisphereLight(0xffffff, 0xd8d2c8, 1.6));
+const head = new THREE.DirectionalLight(0xffffff, 1.5);
+scene.add(head, head.target);
+
+let pending = false;
+function requestRender() { if (!pending) { pending = true; requestAnimationFrame(render); } }
+controls.addEventListener('change', requestRender);
+function render() {
+  pending = false;
+  head.position.copy(camera.position);
+  head.target.position.copy(controls.target);
+  renderer.render(scene, camera);
+  placeLabels();
+}
+function resize() {
+  const r = $('#stage').getBoundingClientRect();
+  renderer.setSize(r.width, r.height, false);
+  camera.aspect = r.width / Math.max(1, r.height);
+  camera.updateProjectionMatrix();
+  requestRender();
+}
+new ResizeObserver(resize).observe($('#stage'));
+
+// ---------------------------------------------------------------- данные
+let INFO, PIDS = [], PIDX = new Map(), layers = {}, fastMeshes = [], fastOf = [], boxAll = new THREE.Box3();
+const S = { hidden: new Set(), iso: null, xray: false, sel: new Set(), selFast: new Set(), fastOn: true, holesOf: null, holeRow: -1 };
+
+const progress = (k) => { const e = $('#load em'); if (e) e.style.width = Math.round(5 + 95 * k) + '%'; };
+
+async function load() {
+  const infoP = fetch('info.json').then((r) => r.json());
+  const loader = new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath(DRACO_PATH));
+  const gltf = await new Promise((res, rej) => loader.load('model.glb', res, (e) => e.total && progress(0.8 * e.loaded / e.total), rej));
+  INFO = await infoP;
+  progress(0.85);
+  gltf.scene.updateMatrixWorld(true);
+  buildLayers(gltf.scene);
+  await buildFasteners(gltf);
+  buildTree();
+  progress(1);
+  setView('iso', false);
+  $('#load').style.opacity = 0;
+  setTimeout(() => $('#load').remove(), 350);
+  applyState();
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h.startsWith('m=')) { const nd = modNode.get(h.slice(2)); if (nd) selectNode(nd, true); }
+  if (h.startsWith('p=') && PIDX.has(h.slice(2))) selectPart(PIDX.get(h.slice(2)), true);
+}
+
+// ---------------------------------------------------------------- слои (склейка)
+function buildLayers(root) {
+  const acc = {};
+  const edgeCache = new Map();
+  const v = new THREE.Vector3(), n = new THREE.Vector3(), nm = new THREE.Matrix3();
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    const id = o.name.replace(/_\d+$/, '');
+    const pr = INFO.parts[id];
+    if (!pr) return;
+    let pi = PIDX.get(id);
+    if (pi === undefined) { pi = PIDS.length; PIDS.push(id); PIDX.set(id, pi); }
+    const cat = CAT[pr.cat] ? pr.cat : 'hw';
+    const L = acc[cat] || (acc[cat] = { pos: [], nrm: [], pid: [], idx: [], ranges: new Map(), epos: [], er: new Map() });
+    const g = o.geometry, M = o.matrixWorld;
+    nm.getNormalMatrix(M);
+    const flip = M.determinant() < 0;
+    const P = g.attributes.position, N = g.attributes.normal;
+    const base = L.pos.length / 3;
+    for (let i = 0; i < P.count; i++) {
+      v.fromBufferAttribute(P, i).applyMatrix4(M);
+      L.pos.push(v.x, v.y, v.z);
+      if (N) { n.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); L.nrm.push(n.x, n.y, n.z); } else L.nrm.push(0, 1, 0);
+      L.pid.push(pi);
+    }
+    const I = g.index ? g.index.array : [...Array(P.count).keys()];
+    const s0 = L.idx.length;
+    for (let i = 0; i < I.length; i += 3) {
+      if (flip) L.idx.push(base + I[i], base + I[i + 2], base + I[i + 1]);
+      else L.idx.push(base + I[i], base + I[i + 1], base + I[i + 2]);
+    }
+    L.ranges.set(pi, [s0, L.idx.length - s0]);
+    let eg = edgeCache.get(g.uuid);
+    if (!eg) { eg = new THREE.EdgesGeometry(g, pr.cat === 'hw' || pr.cat === 'appliance' ? 40 : 25).attributes.position; edgeCache.set(g.uuid, eg); }
+    const e0 = L.epos.length / 3;
+    for (let i = 0; i < eg.count; i++) { v.fromBufferAttribute(eg, i).applyMatrix4(M); L.epos.push(v.x, v.y, v.z); }
+    L.er.set(pi, [e0, eg.count]);
+    const bb = new THREE.Box3().setFromBufferAttribute(P).applyMatrix4(M);
+    boxAll.union(bb);
+  });
+  for (const [cat, L] of Object.entries(acc)) {
+    const pos = new THREE.BufferAttribute(new Float32Array(L.pos), 3);
+    const nrm = new THREE.BufferAttribute(new Float32Array(L.nrm), 3);
+    const pid = new THREE.BufferAttribute(new Float32Array(L.pid), 1);
+    const full = new Uint32Array(L.idx);
+    const mk = (mat, ro = 0) => {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', pos); g.setAttribute('normal', nrm); g.setAttribute('pid', pid);
+      g.setIndex(new THREE.BufferAttribute(new Uint32Array(0), 1));
+      const m = new THREE.Mesh(g, mat); m.renderOrder = ro; m.frustumCulled = false; scene.add(m); return m;
+    };
+    const base = { color: CAT[cat].c, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 };
+    const solid = mk(new THREE.MeshLambertMaterial(base));
+    const sel = mk(new THREE.MeshLambertMaterial({ ...base, color: SEL, emissive: 0x5a2400, transparent: false }), 2);
+    const ghost = mk(new THREE.MeshLambertMaterial({ ...base, transparent: true, opacity: 0.1, depthWrite: false }), 3);
+    const eattr = new THREE.BufferAttribute(new Float32Array(L.epos), 3);
+    const mkL = (color, opacity) => {
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', eattr);
+      g.setIndex(new THREE.BufferAttribute(new Uint32Array(0), 1));
+      const l = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color, transparent: opacity < 1, opacity, depthWrite: opacity >= 1 }));
+      l.frustumCulled = false; scene.add(l); return l;
+    };
+    const lines = mkL(cat === 'hw' || cat === 'profile' ? 0x5d6470 : 0x55504a, 1);
+    const glines = mkL(0x8d877f, 0.22);
+    glines.renderOrder = 4;
+    layers[cat] = { cat, full, ranges: L.ranges, er: L.er, solid, sel, ghost, lines, glines };
+  }
+}
+
+function buildIndex(L, pids, ranges, src) {
+  let n = 0;
+  for (const p of pids) { const r = ranges.get(p); if (r) n += r[1]; }
+  const out = new Uint32Array(n);
+  let k = 0;
+  for (const p of pids) {
+    const r = ranges.get(p); if (!r) continue;
+    if (src) out.set(src.subarray(r[0], r[0] + r[1]), k);
+    else for (let i = 0; i < r[1]; i += 2) { out[k + i] = r[0] + i; out[k + i + 1] = r[0] + i + 1; }
+    k += r[1];
+  }
+  return out;
+}
+function setIdx(mesh, arr) {
+  mesh.geometry.setIndex(new THREE.BufferAttribute(arr, 1));
+  mesh.visible = arr.length > 0;
+}
+
+// ---------------------------------------------------------------- крепёж
+async function buildFasteners(gltf) {
+  const byType = new Map();
+  INFO.fasts.forEach((f, i) => { if (!byType.has(f.t)) byType.set(f.t, []); byType.get(f.t).push(i); });
+  const m = new THREE.Matrix4();
+  for (const ft of INFO.ftypes) {
+    const list = byType.get(ft.name) || [];
+    let geo = null;
+    if (ft.mesh != null) {
+      try {
+        const obj = await gltf.parser.getDependency('mesh', ft.mesh);
+        obj.traverse((o) => { if (o.isMesh && !geo) geo = o.geometry; });
+      } catch (e) { geo = null; }
+    }
+    if (!geo) {   // нет образца — цилиндр по оси X
+      geo = new THREE.CylinderGeometry(3.5, 3.5, 1, 10).rotateZ(Math.PI / 2).translate(0.5, 0, 0);
+      geo.userData.unit = true;
+    }
+    const kind = FK[ft.kind] ? ft.kind : 'other';
+    const mat = new THREE.MeshLambertMaterial({ color: FK[kind].c });
+    const im = new THREE.InstancedMesh(geo, mat, list.length);
+    im.frustumCulled = false;
+    list.forEach((fi, j) => {
+      const f = INFO.fasts[fi];
+      const X = new THREE.Vector3(...f.x), Y = new THREE.Vector3(...f.y), Z = new THREE.Vector3(...(f.z || [0, 0, 0]));
+      if (!f.z) Z.crossVectors(X, Y);
+      const O = new THREE.Vector3(...f.o).multiplyScalar(mm);
+      m.makeBasis(X, Y, Z).setPosition(O);
+      if (geo.userData.unit) {
+        const L = Math.max(2, (f.l1 - f.l0)) * mm, r = 1;
+        m.multiply(new THREE.Matrix4().makeTranslation(f.l0 * mm, 0, 0)).multiply(new THREE.Matrix4().makeScale(L, r * mm * 1, r * mm * 1));
+      }
+      im.setMatrixAt(j, m);
+      im.setColorAt(j, new THREE.Color(FK[kind].c));
+      fastOf[fi] = { im, j, base: m.clone() };
+    });
+    im.userData = { list, kind };
+    scene.add(im);
+    fastMeshes.push(im);
+  }
+}
+
+// ---------------------------------------------------------------- состояние → индексы
+const ghostCats = (cat) => CAT[cat].ghost;
+function partState(pi) {
+  if (S.hidden.has(pi)) return 0;
+  if (S.selNode && S.sel.has(pi)) return S.iso ? 2 : 2;
+  if (S.sel.has(pi)) return 3;
+  if (S.iso && !S.iso.has(pi)) return 1;
+  if (S.focus && !S.focus.has(pi)) return 1;
+  return 2;
+}
+function applyState() {
+  for (const L of Object.values(layers)) {
+    const solid = [], sel = [], ghost = [], gl = [];
+    for (const pi of L.ranges.keys()) {
+      let st = partState(pi);
+      if (st === 2 && S.xray && ghostCats(L.cat)) st = 1;
+      if (st === 3 && S.holesOf != null) st = 2;   // показ отверстий: деталь полупрозрачная
+      if (st === 2) solid.push(pi);
+      else if (st === 3) sel.push(pi);
+      else if (st === 1) { ghost.push(pi); if (!S.iso || S.iso.has(pi) || S.xray) gl.push(pi); }
+    }
+    setIdx(L.solid, buildIndex(L, solid, L.ranges, L.full));
+    setIdx(L.sel, buildIndex(L, sel, L.ranges, L.full));
+    setIdx(L.ghost, buildIndex(L, ghost, L.ranges, L.full));
+    setIdx(L.lines, buildIndex(L, [...solid, ...sel], L.er, null));
+    setIdx(L.glines, buildIndex(L, gl, L.er, null));
+    L.ghost.material.opacity = S.holesOf != null ? 0.03 : (S.iso && !S.xray ? 0.05 : 0.12);
+  }
+  const zero = new THREE.Matrix4().makeScale(0, 0, 0);
+  const hl = new THREE.Color(SEL);
+  for (const im of fastMeshes) {
+    const { list, kind } = im.userData;
+    list.forEach((fi, j) => {
+      const f = INFO.fasts[fi];
+      const ins = (f.in || []).map((id) => PIDX.get(id)).filter((x) => x !== undefined);
+      let vis = S.fastOn || S.selFast.has(fi);
+      if (vis && ins.length && ins.every((pi) => S.hidden.has(pi))) vis = false;
+      if (vis && S.iso && !S.selFast.has(fi) && !ins.some((pi) => S.iso.has(pi))) vis = false;
+      if (vis && kind === 'hole' && !S.selFast.has(fi) && S.holesOf == null) vis = S.xray;
+      im.setMatrixAt(j, vis ? fastOf[fi].base : zero);
+      im.setColorAt(j, S.selFast.has(fi) ? hl : new THREE.Color(FK[kind].c));
+    });
+    im.instanceMatrix.needsUpdate = true;
+    if (im.instanceColor) im.instanceColor.needsUpdate = true;
+  }
+  updateHoleMarks();
+  $('#t-xray').classList.toggle('on', S.xray);
+  $('#t-fast').classList.toggle('on', S.fastOn);
+  $('#t-iso').classList.toggle('on', !!S.iso);
+  requestRender();
+}
+
+// ---------------------------------------------------------------- отверстия выбранной детали
+const holeGroup = new THREE.Group(); scene.add(holeGroup);
+let holeLabels = [];
+function updateHoleMarks() {
+  holeGroup.clear();
+  $('#labels').innerHTML = '';
+  holeLabels = [];
+  // саморезы фурнитуры по данным производителя (выбрана одна фурнитура)
+  if (S.sel.size === 1) {
+    const hp = INFO.parts[PIDS[[...S.sel][0]]];
+    for (const [si, sc] of (hp.screws || []).entries()) {
+      const n = new THREE.Vector3(...sc.n), P = new THREE.Vector3(...sc.p).multiplyScalar(mm);
+      const g = new THREE.CylinderGeometry(2.2 * mm, 2.2 * mm, 22 * mm, 12);
+      const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: sc.k.includes('B') ? 0x1f1d1a : SEL, depthTest: false }));
+      mesh.position.copy(P).addScaledVector(n, 4 * mm);
+      mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), n);
+      mesh.renderOrder = 9;
+      holeGroup.add(mesh);
+      const el = document.createElement('div');
+      el.className = 'lbl';
+      el.textContent = sc.d + (sc.k.includes('*') ? '*' : '');
+      el.style.background = sc.k.includes('B') ? '#1f1d1ae6' : '#e07020';
+      if (si % 2) el.style.transform = 'translate(-50%,20%)';
+      $('#labels').appendChild(el);
+      holeLabels.push({ el, P: P.clone().addScaledVector(n, 12 * mm) });
+    }
+  }
+  if (S.holesOf == null) return;
+  const pr = INFO.parts[PIDS[S.holesOf]];
+  (pr.holes || []).forEach((h, k) => {
+    const f = INFO.fasts[h.f];
+    let dir = new THREE.Vector3(...f.x);
+    if (h.t.includes('корпус')) dir = new THREE.Vector3(...f.y).negate();
+    const r = Math.max(1.2, h.d / 2) * mm, len = Math.max(1, h.h) * mm;
+    const g = new THREE.CylinderGeometry(r, r, len, 18);
+    const on = S.holeRow === k;
+    const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: on ? SEL : (h.w.startsWith('пласть') ? 0xc0501a : 0x2b2724), depthTest: false, transparent: true, opacity: 0.9 }));
+    const P = new THREE.Vector3(...h.p).multiplyScalar(mm);
+    mesh.position.copy(P).addScaledVector(dir, len / 2);
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+    mesh.renderOrder = 6;
+    holeGroup.add(mesh);
+    const el = document.createElement('div');
+    el.className = 'lbl';
+    el.textContent = 'Ø' + fmt(h.d) + (h.h ? '×' + fmt(h.h) : '');
+    if (on) el.style.background = '#e07020';
+    $('#labels').appendChild(el);
+    holeLabels.push({ el, P: P.clone() });
+  });
+}
+function placeLabels() {
+  if (!holeLabels.length) return;
+  const r = canvas.getBoundingClientRect();
+  const v = new THREE.Vector3();
+  for (const { el, P } of holeLabels) {
+    v.copy(P).project(camera);
+    el.style.display = v.z < 1 ? '' : 'none';
+    el.style.left = ((v.x + 1) / 2 * r.width) + 'px';
+    el.style.top = ((1 - v.y) / 2 * r.height) + 'px';
+  }
+}
+
+// ---------------------------------------------------------------- дерево
+let ROOT; const modNode = new Map(), nodeOfPart = new Map();
+function buildTree() {
+  const walk = (nd, parent) => {
+    nd.parent = parent;
+    for (const id of nd.p) nodeOfPart.set(id, nd);
+    if (nd.mod) modNode.set(nd.mod, nd);
+    nd.c.forEach((c) => walk(c, nd));
+  };
+  ROOT = INFO.tree;
+  walk(ROOT, null);
+  renderTree();
+}
+function allPids(nd, out = []) { nd.p.forEach((id) => { const pi = PIDX.get(id); if (pi !== undefined) out.push(pi); }); nd.c.forEach((c) => allPids(c, out)); return out; }
+function allFasts(nd, out = []) { (nd.f || []).forEach((i) => out.push(i)); nd.c.forEach((c) => allFasts(c, out)); return out; }
+const open = new Set();
+const ICON_CR = '<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
+const ICON_EYE = '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg>';
+function partLabel(id) { const p = INFO.parts[id]; return (p.num ? p.num + ' ' : '') + p.n; }
+function renderTree() {
+  const body = $('.tree-body');
+  const q = $('#q').value.trim().toLowerCase();
+  if (q) { renderSearch(body, q); return; }
+  const rows = [];
+  const selPart = S.sel.size === 1 ? PIDS[[...S.sel][0]] : null;
+  const rowNode = (nd, depth) => {
+    const kids = nd.c.length + nd.p.length + (nd.f && nd.f.length ? 1 : 0);
+    const isOpen = open.has(nd.k) || nd === ROOT;
+    const pids = allPids(nd);
+    const off = pids.length && pids.every((pi) => S.hidden.has(pi));
+    const sel = S.selNode === nd;
+    if (nd !== ROOT) {
+      rows.push(`<div class="row${isOpen ? ' open' : ''}${sel ? ' sel' : ''}${off ? ' off' : ''}" data-n="${esc(nd.k)}" style="padding-left:${depth * 12}px">` +
+        `<span class="cr">${kids ? ICON_CR : ''}</span><span class="nm">${esc(nd.n)}</span><span class="ct">${pids.length || ''}</span>` +
+        `<span class="eye" data-eye="${esc(nd.k)}">${ICON_EYE}</span></div>`);
+    }
+    if (!isOpen) return;
+    const d = nd === ROOT ? 0 : depth + 1;
+    nd.c.forEach((c) => rowNode(c, d));
+    for (const id of nd.p) {
+      const p = INFO.parts[id], pi = PIDX.get(id);
+      const col = '#' + (CAT[p.cat] || CAT.hw).c.toString(16).padStart(6, '0');
+      rows.push(`<div class="row${id === selPart ? ' sel' : ''}${S.hidden.has(pi) ? ' off' : ''}" data-p="${id}" style="padding-left:${d * 12 + 26}px">` +
+        `<span class="dot" style="background:${col}"></span><span class="nm">${esc(partLabel(id))}</span>` +
+        `<span class="eye" data-eyep="${id}">${ICON_EYE}</span></div>`);
+    }
+    if (nd.f && nd.f.length) {
+      rows.push(`<div class="row${S.selFastNode === nd ? ' sel' : ''}" data-f="${esc(nd.k)}" style="padding-left:${d * 12 + 26}px">` +
+        `<span class="dot" style="background:#d0782c"></span><span class="nm">Крепёж</span><span class="ct">${nd.f.length}</span></div>`);
+    }
+  };
+  rowNode(ROOT, 0);
+  body.innerHTML = rows.join('');
+  const s = body.querySelector('.row.sel');
+  if (s && S.scrollTree) { s.scrollIntoView({ block: 'center' }); S.scrollTree = false; }
+}
+function renderSearch(body, q) {
+  const res = [];
+  const walk = (nd) => {
+    if (nd !== ROOT && nd.n.toLowerCase().includes(q)) res.push(`<div class="row" data-n="${esc(nd.k)}"><span class="cr"></span><span class="nm"><b>${esc(nd.n)}</b></span></div>`);
+    for (const id of nd.p) {
+      const p = INFO.parts[id];
+      const hay = (partLabel(id) + ' ' + (p.art || '') + ' ' + (p.mat || '') + ' ' + (p.mod || '')).toLowerCase();
+      if (hay.includes(q)) res.push(`<div class="row" data-p="${id}"><span class="cr"></span><span class="nm" style="white-space:normal;line-height:1.25;padding:4px 0">${p.mod ? `<b>${esc(p.mod)}</b> · ` : ''}${esc(partLabel(id))}</span></div>`);
+    }
+    nd.c.forEach(walk);
+  };
+  walk(ROOT);
+  body.innerHTML = res.slice(0, 200).join('') || '<div class="empty" style="margin-top:20px">Ничего не найдено</div>';
+}
+const nodeByKey = (k) => { let f = null; const w = (nd) => { if (nd.k === k) f = nd; else nd.c.forEach(w); }; w(ROOT); return f; };
+$('.tree-body').addEventListener('click', (e) => {
+  const row = e.target.closest('.row'); if (!row) return;
+  const eye = e.target.closest('.eye');
+  if (eye) {
+    const pids = eye.dataset.eyep ? [PIDX.get(eye.dataset.eyep)] : allPids(nodeByKey(eye.dataset.eye));
+    const allOff = pids.every((pi) => S.hidden.has(pi));
+    pids.forEach((pi) => allOff ? S.hidden.delete(pi) : S.hidden.add(pi));
+    applyState(); renderTree(); return;
+  }
+  if (row.dataset.p) { selectPart(PIDX.get(row.dataset.p), true); closeTreeMobile(); return; }
+  if (row.dataset.f) { selectFastGroup(nodeByKey(row.dataset.f)); return; }
+  const nd = nodeByKey(row.dataset.n);
+  if (e.target.closest('.cr') && (nd.c.length || nd.p.length)) { open.has(nd.k) ? open.delete(nd.k) : open.add(nd.k); renderTree(); return; }
+  open.add(nd.k);
+  selectNode(nd, true);
+  if ($('#q').value) { $('#q').value = ''; }
+  renderTree();
+});
+$('#q').addEventListener('input', () => { renderTree(); if (innerWidth <= 900) $('#tree').classList.add('show'); });
+
+function revealInTree(nd) { for (let n = nd; n; n = n.parent) open.add(n.k); S.scrollTree = true; }
+
+// ---------------------------------------------------------------- выбор
+function clearSel() { S.focus = null; S.sel = new Set(); S.selFast = new Set(); S.selNode = null; S.selFastNode = null; S.holesOf = null; S.holeRow = -1; }
+function selectPart(pi, fly = false) {
+  clearSel();
+  S.sel.add(pi);
+  const id = PIDS[pi];
+  revealInTree(nodeOfPart.get(id));
+  const p = INFO.parts[id];
+  S.focus = new Set([pi]);
+  if (p.host && PIDX.has(p.host)) S.focus.add(PIDX.get(p.host));
+  hwOnPart(id).forEach((h) => S.focus.add(PIDX.get(h)));
+  showCard(p.cat === 'hw' || p.cat === 'appliance' ? cardHw(id) : cardPart(id));
+  crumbs(nodeOfPart.get(id), id);
+  applyState(); renderTree();
+  if (p.screws && p.screws.length) {   // фурнитура на боковине: смотрим изнутри корпуса, чуть спереди
+    const n = new THREE.Vector3(...p.screws[0].n), F = new THREE.Vector3(...INFO.front).setY(0).normalize();
+    flyTo(boxOfPids([pi]), n.multiplyScalar(1).addScaledVector(F, 0.45).add(new THREE.Vector3(0, 0.25, 0)));
+  } else if (fly) flyTo(boxOfPids([pi]));
+}
+function selectNode(nd, fly = false) {
+  clearSel();
+  const pids = allPids(nd);
+  pids.forEach((pi) => S.sel.add(pi));
+  S.selNode = nd;
+  S.focus = new Set(pids);
+  revealInTree(nd.parent || nd);
+  showCard(cardBlock(nd));
+  crumbs(nd);
+  applyState(); renderTree();
+  if (fly && pids.length) flyTo(boxOfPids(pids));
+}
+function selectFast(fi, fly = false) {
+  clearSel();
+  S.selFast.add(fi);
+  showCard(cardFast(fi));
+  applyState(); renderTree();
+  if (fly) { const o = new THREE.Vector3(...INFO.fasts[fi].o).multiplyScalar(mm); flyTo(new THREE.Box3().setFromCenterAndSize(o, new THREE.Vector3(0.25, 0.25, 0.25))); }
+}
+function selectFastGroup(nd) {
+  clearSel();
+  (nd.f || []).forEach((i) => S.selFast.add(i));
+  S.selFastNode = nd;
+  showCard(cardFastGroup(nd));
+  applyState(); renderTree();
+}
+function boxOfPids(pids) {
+  const b = new THREE.Box3();
+  for (const pi of pids) { const bx = INFO.parts[PIDS[pi]].box; b.expandByPoint(new THREE.Vector3(bx[0], bx[1], bx[2]).multiplyScalar(mm)); b.expandByPoint(new THREE.Vector3(bx[3], bx[4], bx[5]).multiplyScalar(mm)); }
+  return b;
+}
+function crumbs(nd, partId) {
+  const out = [];
+  for (let n = nd; n && n !== ROOT; n = n.parent) out.unshift(n);
+  const el = $('#crumbs');
+  el.innerHTML = out.map((n) => `<button data-k="${esc(n.k)}">${esc(n.n)}</button>`).join('') + (partId ? `<button>${esc(partLabel(partId))}</button>` : '');
+  el.scrollLeft = el.scrollWidth;
+}
+$('#crumbs').addEventListener('click', (e) => { const b = e.target.closest('button[data-k]'); if (b) selectNode(nodeByKey(b.dataset.k), true); });
+
+// ---------------------------------------------------------------- карточки
+const showCard = (html) => {
+  $('.info-body').innerHTML = html;
+  $('.info-body').scrollTop = 0;
+  if (innerWidth <= 900) { const i = $('#info'); if (!i.classList.contains('full')) i.classList.add('peek'); }
+};
+const sizeStr = (s) => (s || []).filter((x) => x).map(fmt).join(' × ');
+const modLink = (p) => { const nd = p.mod && modNode.get(p.mod); return nd ? `<a data-mod="${esc(p.mod)}">${esc(nd.n)}</a>` : esc(p.blk || ''); };
+const partChip = (id) => `<span class="chip" data-pid="${id}">${esc(partLabel(id))}</span>`;
+function hwOnPart(id) { return Object.entries(INFO.parts).filter(([, p]) => p.host === id).map(([k]) => k); }
+
+function cardPart(id) {
+  const p = INFO.parts[id];
+  const holes = p.holes || [];
+  const groups = new Map();
+  holes.forEach((h, k) => { const key = h.t; if (!groups.has(key)) groups.set(key, []); groups.get(key).push([h, k]); });
+  let tbl = '';
+  for (const [t, hs] of groups) {
+    tbl += `<tr><th colspan="3" style="padding-top:10px">${esc(t)} — ${hs.length} шт.</th></tr>`;
+    for (const [h, k] of hs) {
+      tbl += `<tr data-hole="${k}" data-f="${h.f}"><td class="hd">Ø${fmt(h.d)}${h.h ? '×' + fmt(h.h) : ''}</td><td>${esc(h.pos)}<br><small style="color:#888">${esc(h.w)}</small></td>` +
+        `<td>${h.with && h.with.length ? esc(h.with.join(', ')) : ''}</td></tr>`;
+    }
+  }
+  const eg = new Map();
+  for (const e of p.edges || []) { const k = e.side + '|' + (e.t || 0); if (!eg.has(k)) eg.set(k, { side: e.side, t: e.t, l: [] }); eg.get(k).l.push(e.len); }
+  const edges = [...eg.values()].map((e) => `<span>${esc(e.side)} · ${e.t ? fmt(e.t) + ' мм' : 'без кромки'}</span><span style="color:#888">${e.l.sort((a, c) => c - a).map(fmt).join(' + ')} мм</span>`).join('');
+  const hw = hwOnPart(id);
+  const links = (p.links || []).filter((x) => INFO.parts[x]);
+  return `<div class="k-kind">${esc((CAT[p.cat] || {}).name || 'Деталь')}</div>
+  <div class="k-ttl">${p.num ? `<span class="k-num">${esc(p.num)}</span>` : ''}${esc(p.n)}</div>
+  <div class="k-sub">${modLink(p)}</div>
+  <div class="big">${sizeStr(p.size)} мм</div>
+  <div class="kv"><span>Материал</span><span>${esc(p.mat || '—')}</span>${p.matArt ? `<span>Артикул</span><span>${esc(p.matArt)}</span>` : ''}</div>
+  ${edges ? `<div class="sec"><h4>Кромка</h4><div class="edges">${edges}</div>${p.edges[0] ? `<small style="color:#888">${esc(p.edges[0].mat)}</small>` : ''}</div>` : ''}
+  ${p.cuts && p.cuts.length ? `<div class="sec"><h4>Пазы</h4>${p.cuts.map(esc).join('<br>')}</div>` : ''}
+  <div class="sec"><h4>Присадка — ${holes.length} отв.</h4>${holes.length ? `<table class="h"><tr><th>Ø×глуб.</th><th>Где</th><th>С чем</th></tr>${tbl}</table>` : '<span style="color:#888">Отверстий нет</span>'}</div>
+  ${links.length ? `<div class="sec"><h4>Соединяется с</h4><div class="chips">${links.map(partChip).join('')}</div></div>` : ''}
+  ${hw.length ? `<div class="sec"><h4>Фурнитура на детали</h4><div class="chips">${hw.map(partChip).join('')}</div></div>` : ''}
+  <div class="acts"><button class="pr" data-act="holes">Показать отверстия</button><button data-act="iso">Только эта деталь</button><button data-act="up">Весь блок</button></div>`;
+}
+function cardHw(id) {
+  const p = INFO.parts[id];
+  const host = p.host && INFO.parts[p.host];
+  const same = Object.values(INFO.parts).filter((q) => q.n === p.n && q.mod === p.mod).length;
+  return `<div class="k-kind">${esc((CAT[p.cat] || {}).name || 'Фурнитура')}</div>
+  <div class="k-ttl">${esc(p.n)}</div>
+  <div class="k-sub">${modLink(p)}${p.blk && p.blk !== p.n ? ' · ' + esc(p.blk) : ''}</div>
+  <div class="kv">${p.art ? `<span>Артикул</span><span><b>${esc(p.art)}</b></span>` : ''}<span>Габарит</span><span>${sizeStr(p.size)} мм</span>
+  <span>В блоке</span><span>${same} шт.</span></div>
+  ${host ? `<div class="sec"><h4>Установка</h4><div>На детали ${partChip(p.host)}</div><div style="margin-top:6px"><b>${esc(p.mount || '')}</b></div></div>` : ''}
+  ${p.screws && p.screws.length ? `<div class="sec"><h4>Саморезы в направляющую — ${p.screws.length} шт.</h4><table class="h"><tr><th>от кромки</th><th>чем</th></tr>${p.screws.map((sc) => `<tr><td class="hd">${sc.d} мм</td><td>${sc.k.includes('B') ? '<span style="display:inline-block;width:10px;height:10px;border-radius:5px;background:#1f1d1a;margin-right:6px"></span>шуруп Ø4×15 или евровинт Ø6×14,5' : '<span style="display:inline-block;width:10px;height:10px;border-radius:5px;background:#e07020;margin-right:6px"></span>только шуруп Ø4×15'}${sc.k.includes('*') ? ' — по желанию' : ''}</td></tr>`).join('')}</table></div>` : ''}
+  ${p.note ? `<div class="note">${p.note}</div>` : ''}
+  <div class="acts"><button data-act="iso">Только это</button><button data-act="up">Весь блок</button></div>`;
+}
+function cardBlock(nd) {
+  const pids = allPids(nd);
+  const b = boxOfPids(pids);
+  const sz = new THREE.Vector3(); b.getSize(sz);
+  const parts = [], hw = new Map();
+  for (const pi of pids) {
+    const id = PIDS[pi], p = INFO.parts[id];
+    if (p.cat === 'hw' || p.cat === 'appliance') { const k = p.n; if (!hw.has(k)) hw.set(k, []); hw.get(k).push(id); } else parts.push(id);
+  }
+  const fs = allFasts(nd), fc = new Map();
+  fs.forEach((i) => { const t = INFO.fasts[i].t; fc.set(t, (fc.get(t) || 0) + 1); });
+  parts.sort((a, c) => String(INFO.parts[a].num || 'zz').localeCompare(String(INFO.parts[c].num || 'zz'), 'ru', { numeric: true }));
+  return `<div class="k-kind">Блок</div><div class="k-ttl">${esc(nd.n)}</div>
+  <div class="big">${fmt(sz.x / mm)} × ${fmt(sz.y / mm)} × ${fmt(sz.z / mm)} мм</div><div class="k-sub">габарит по осям модели</div>
+  <div class="sec"><h4>Детали — ${parts.length}</h4><table class="h">${parts.map((id) => `<tr data-pid="${id}"><td class="hd">${esc(INFO.parts[id].num || '')}</td><td>${esc(INFO.parts[id].n)}</td><td style="white-space:nowrap">${sizeStr(INFO.parts[id].size)}</td></tr>`).join('')}</table></div>
+  ${hw.size ? `<div class="sec"><h4>Фурнитура</h4><table class="h">${[...hw].map(([n, ids]) => `<tr data-pid="${ids[0]}"><td class="hd">${ids.length}×</td><td>${esc(n)}${INFO.parts[ids[0]].art ? `<br><small style="color:#888">${esc(INFO.parts[ids[0]].art)}</small>` : ''}</td></tr>`).join('')}</table></div>` : ''}
+  ${fc.size ? `<div class="sec"><h4>Крепёж</h4><table class="h">${[...fc].map(([n, c]) => `<tr><td class="hd">${c}×</td><td>${esc(n)}</td></tr>`).join('')}</table></div>` : ''}
+  <div class="acts"><button class="pr" data-act="iso">Только этот блок</button><button data-act="hide">Скрыть</button></div>`;
+}
+function cardFast(fi) {
+  const f = INFO.fasts[fi];
+  const ins = (f.in || []).filter((id) => INFO.parts[id]);
+  const hs = [];
+  for (const id of ins) (INFO.parts[id].holes || []).forEach((h) => { if (h.f === fi) hs.push([id, h]); });
+  return `<div class="k-kind">Крепёж</div><div class="k-ttl">${esc(f.t)}</div>
+  <div class="kv"><span>Длина</span><span>${fmt(f.l1 - f.l0)} мм</span></div>
+  ${ins.length ? `<div class="sec"><h4>Соединяет</h4><div class="chips">${ins.map(partChip).join('')}</div></div>` : ''}
+  ${hs.length ? `<div class="sec"><h4>Отверстия</h4><table class="h">${hs.map(([id, h]) => `<tr data-pid="${id}"><td class="hd">Ø${fmt(h.d)}${h.h ? '×' + fmt(h.h) : ''}</td><td>${esc(partLabel(id))}<br><small style="color:#888">${esc(h.w)} · ${esc(h.pos)}</small></td></tr>`).join('')}</table></div>` : ''}`;
+}
+function cardFastGroup(nd) {
+  const fc = new Map();
+  (nd.f || []).forEach((i) => { const t = INFO.fasts[i].t; fc.set(t, (fc.get(t) || 0) + 1); });
+  return `<div class="k-kind">Крепёж блока</div><div class="k-ttl">${esc(nd.n)}</div>
+  <table class="h">${[...fc].map(([n, c]) => `<tr><td class="hd">${c}×</td><td>${esc(n)}</td></tr>`).join('')}</table>
+  <div class="note">Крепёж подсвечен на модели. Включите «Насквозь», чтобы видеть его внутри деталей.</div>`;
+}
+$('.info-body').addEventListener('click', (e) => {
+  const t = e.target;
+  const mod = t.closest('[data-mod]'); if (mod) { selectNode(modNode.get(mod.dataset.mod), true); return; }
+  const hr = t.closest('tr[data-hole]');
+  if (hr) {
+    S.holeRow = +hr.dataset.hole; S.holesOf = [...S.sel][0]; S.selFast = new Set([+hr.dataset.f]);
+    document.querySelectorAll('tr[data-hole]').forEach((r) => r.classList.toggle('on', r === hr));
+    applyState(); return;
+  }
+  const pc = t.closest('[data-pid]'); if (pc) { selectPart(PIDX.get(pc.dataset.pid), true); return; }
+  const a = t.closest('[data-act]'); if (!a) return;
+  const act = a.dataset.act;
+  if (act === 'holes') {
+    const pi = [...S.sel][0];
+    S.holesOf = S.holesOf == null ? pi : null; S.holeRow = -1;
+    a.textContent = S.holesOf == null ? 'Показать отверстия' : 'Скрыть отверстия';
+    if (S.holesOf != null) S.iso = new Set([pi]); else S.iso = null;
+    applyState();
+    const hs = INFO.parts[PIDS[pi]].holes || [];
+    const fh = hs.find((h) => h.w.includes('насквозь')) || hs.find((h) => h.w.startsWith('пласть'));
+    flyTo(boxOfPids([pi]), S.holesOf != null && fh ? new THREE.Vector3(...INFO.fasts[fh.f].x).negate().add(new THREE.Vector3(0, 0.15, 0)) : undefined);
+  } else if (act === 'iso') { doIso(); } else if (act === 'up') { upLevel(); } else if (act === 'hide') { doHide(); }
+});
+
+// ---------------------------------------------------------------- инструменты
+function doIso() {
+  if (S.iso) { S.iso = null; } else if (S.sel.size) { S.iso = new Set(S.sel); flyTo(boxOfPids([...S.sel])); } else { toast('Сначала выберите деталь или блок'); return; }
+  applyState();
+}
+function doHide() {
+  if (!S.sel.size) { toast('Сначала выберите, что скрыть'); return; }
+  S.sel.forEach((pi) => S.hidden.add(pi));
+  clearSel(); showCard('<div class="empty">Скрыто. «Всё» — вернуть.</div>'); applyState(); renderTree();
+}
+function upLevel() {
+  const id = PIDS[[...S.sel][0]];
+  const nd = S.selNode ? S.selNode.parent : nodeOfPart.get(id);
+  if (nd && nd !== ROOT) selectNode(nd, true);
+}
+$('#t-iso').onclick = doIso;
+$('#t-hide').onclick = doHide;
+$('#t-xray').onclick = () => { S.xray = !S.xray; applyState(); };
+$('#t-fast').onclick = () => { S.fastOn = !S.fastOn; applyState(); };
+$('#t-all').onclick = () => { S.hidden.clear(); S.iso = null; S.xray = false; S.holesOf = null; applyState(); renderTree(); flyTo(boxAll); };
+const toast = (s) => { const t = $('#toast'); t.textContent = s; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 1800); };
+
+// дерево и шторка на телефоне
+$('#b-tree').onclick = () => $('#tree').classList.add('show');
+$('#b-tree-x').onclick = () => $('#tree').classList.remove('show');
+function closeTreeMobile() { if (innerWidth <= 900) $('#tree').classList.remove('show'); }
+{
+  const info = $('#info'), grip = $('.grip');
+  let y0 = null;
+  grip.addEventListener('pointerdown', (e) => { y0 = e.clientY; grip.setPointerCapture(e.pointerId); });
+  grip.addEventListener('pointerup', (e) => {
+    const dy = e.clientY - (y0 ?? e.clientY); y0 = null;
+    if (Math.abs(dy) < 8) info.classList.toggle('full');
+    else if (dy < 0) info.classList.add('full');
+    else if (info.classList.contains('full')) info.classList.remove('full');
+    else info.classList.remove('peek');
+  });
+}
+
+// ---------------------------------------------------------------- камера
+let fly = null;
+function flyTo(box, dirIn) {
+  if (box.isEmpty()) return;
+  const c = new THREE.Vector3(), sz = new THREE.Vector3();
+  box.getCenter(c); box.getSize(sz);
+  const rad = Math.max(sz.length() / 2, 0.08);
+  const dist = rad / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) * (camera.aspect < 1 ? 1.25 / Math.max(camera.aspect, 0.5) : 1.05);
+  const dir = (dirIn || camera.position.clone().sub(controls.target)).normalize();
+  const p1 = c.clone().addScaledVector(dir, dist);
+  const p0 = camera.position.clone(), t0 = controls.target.clone(), st = performance.now();
+  fly = () => {
+    const k = Math.min(1, (performance.now() - st) / 380), e = 1 - Math.pow(1 - k, 3);
+    camera.position.lerpVectors(p0, p1, e); controls.target.lerpVectors(t0, c, e); controls.update();
+    if (k < 1) requestAnimationFrame(fly); else fly = null;
+  };
+  requestAnimationFrame(fly);
+}
+function setView(v, anim = true) {
+  const F = new THREE.Vector3(...INFO.front).setY(0).normalize();
+  const U = new THREE.Vector3(0, 1, 0), R = new THREE.Vector3().crossVectors(U, F);
+  let d;
+  if (v === 'front') d = F.clone();
+  else if (v === 'side') d = R.clone();
+  else if (v === 'top') d = U.clone().addScaledVector(F, 0.02);
+  else d = F.clone().addScaledVector(R, 0.7).addScaledVector(U, 0.55);
+  const box = S.sel.size ? boxOfPids([...S.sel]) : boxAll;
+  if (!anim) { const c = box.getCenter(new THREE.Vector3()); controls.target.copy(c); camera.position.copy(c).addScaledVector(d.normalize(), 5); }
+  flyTo(box, d.normalize());
+}
+document.querySelectorAll('.views button').forEach((b) => b.onclick = () => setView(b.dataset.v));
+
+// ---------------------------------------------------------------- касания: выбор
+const ray = new THREE.Raycaster();
+let down = null, lastTap = 0;
+canvas.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+canvas.addEventListener('pointerup', (e) => {
+  if (!down) return;
+  const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y), dt = performance.now() - down.t;
+  down = null;
+  if (moved > 7 || dt > 500) return;
+  const now = performance.now();
+  if (now - lastTap < 320) { lastTap = 0; if (S.sel.size) flyTo(boxOfPids([...S.sel])); else if (S.selFast.size) selectFast([...S.selFast][0], true); return; }
+  lastTap = now;
+  pick(e.clientX, e.clientY);
+});
+function hitAt(x, y) {
+  const r = canvas.getBoundingClientRect();
+  ray.setFromCamera(new THREE.Vector2((x - r.left) / r.width * 2 - 1, -(y - r.top) / r.height * 2 + 1), camera);
+  const objs = [];
+  for (const L of Object.values(layers)) { if (L.solid.visible) objs.push(L.solid); if (L.sel.visible) objs.push(L.sel); }
+  for (const im of fastMeshes) objs.push(im);
+  const hits = ray.intersectObjects(objs, false);
+  for (const h of hits) {
+    if (h.object.isInstancedMesh) {
+      const fi = h.object.userData.list[h.instanceId];
+      const m = new THREE.Matrix4(); h.object.getMatrixAt(h.instanceId, m);
+      if (m.elements[0] === 0 && m.elements[5] === 0) continue;
+      return { fi };
+    }
+    const pi = h.object.geometry.attributes.pid.getX(h.face.a);
+    return { pi };
+  }
+  return null;
+}
+function pick(x, y) {
+  let h = hitAt(x, y);
+  if (!h) for (const [dx, dy] of [[8, 0], [-8, 0], [0, 8], [0, -8], [12, 12], [-12, -12], [12, -12], [-12, 12]]) { h = hitAt(x + dx, y + dy); if (h) break; }
+  if (!h) { clearSel(); $('.info-body').innerHTML = '<div class="empty">Нажмите на деталь, фурнитуру или блок.</div>'; $('#crumbs').innerHTML = ''; $('#info').classList.remove('peek', 'full'); applyState(); renderTree(); return; }
+  if (h.fi !== undefined) { selectFast(h.fi); return; }
+  // повторный тап по выбранной детали — на уровень выше (блок)
+  if (S.sel.size === 1 && S.sel.has(h.pi) && !S.selNode) { upLevel(); return; }
+  if (S.selNode && S.sel.has(h.pi)) {
+    const nd = S.selNode, child = nd.c.find((c) => allPids(c).includes(h.pi));
+    if (child && allPids(child).length < S.sel.size) { selectNode(child); return; }
+    selectPart(h.pi); return;
+  }
+  selectPart(h.pi);
+}
+
+load().catch((e) => { console.error(e); $('#load small').textContent = 'Не удалось загрузить модель: ' + e.message; });
