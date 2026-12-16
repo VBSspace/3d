@@ -1114,7 +1114,7 @@ function edgeSvg(D, narrow) {
     const along = (q) => e === 'l' || e === 'r' ? q.y : q.x;
     const fromS = e === 'l' || e === 'r' ? sd.b : sd.l, toS = e === 'l' || e === 'r' ? sd.t : sd.r;
     const nl0 = (() => { const a = new Set(), c = new Set(); hs.forEach((q) => { const v = along(q); (v <= len / 2 ? a : c).add(r05(v <= len / 2 ? v : len - v)); }); return Math.max(a.size, c.size); })();
-    const sc = (VW - padL - padR) / len, th = T * kT, oy = 64 + nl0 * 22, ox = padL;
+    const sc = Math.min((VW - padL - padR) / len, narrow ? 1.2 : 1.6), th = T * kT, oy = 64 + nl0 * 22, ox = padL;
     const o = [];
     o.push(`<rect x="${ox}" y="${oy}" width="${len * sc}" height="${th}" fill="#fbf9f5" stroke="#1f1d1a" stroke-width="2.2"/>`);
     o.push(`<text x="${ox}" y="18" class="ds">торец «${sd[e]}» · смотрим на торец</text>`);
