@@ -21,7 +21,7 @@ const CAT = {
   back: { c: 0xf4f2ee, name: 'Задняя стенка', ghost: true },
   counter: { c: 0x8e877e, name: 'Столешница', ghost: true },
   profile: { c: 0xb4bbc4, name: 'Профиль', ghost: false },
-  hw: { c: 0xc85a86, name: 'Фурнитура', ghost: false },
+  hw: { c: 0xe8873a, name: 'Фурнитура', ghost: false },
   appliance: { c: 0xb9bdc3, name: 'Техника', ghost: true },
 };
 const FK = {
@@ -399,7 +399,7 @@ const GR = {
   carcass: { n: 'Корпус', fg: '#3b4a5e', bg: '#e9edf2', bd: '#b9c3d0', ic: SV('<path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/>') },
   unit: { n: 'Ящики', fg: '#0a8a7a', bg: '#ddf3ef', bd: '#93d6cb', ic: SV('<rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M10 7.5h4M10 16.5h4"/>') },
   front: { n: 'Фасады', fg: '#1f5fd1', bg: '#e3ecfd', bd: '#a7c2f3', ic: SV('<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M15.5 12v.01" stroke-width="3"/>') },
-  hw: { n: 'Фурнитура', fg: '#c2185b', bg: '#fce4ee', bd: '#f0a6c3', ic: SV('<path d="M14.5 5.5a4 4 0 0 0-5 5L4 16l4 4 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z"/>') },
+  hw: { n: 'Фурнитура', fg: '#e8650f', bg: '#fdeadb', bd: '#f6b98a', ic: SV('<path d="M14.5 5.5a4 4 0 0 0-5 5L4 16l4 4 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z"/>') },
   appliance: { n: 'Техника', fg: '#4b5159', bg: '#ececee', bd: '#bfc3c9', ic: SV('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M8 6h.01M11 6h.01"/>') },
   fast: { n: 'Крепёж', fg: '#2f8a2f', bg: '#e3f3e0', bd: '#a5d69c', ic: SV('<path d="M8 3h8l-1 3H9z"/><path d="M10 6v12l2 3 2-3V6M10 9l4-1M10 12l4-1M10 15l4-1"/>') },
 };
