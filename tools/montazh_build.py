@@ -99,7 +99,7 @@ LIB = [
 LBX_NOTE = ('<b>Крепление по Blum</b> (профиль 40 кг): позиции — от передней кромки корпуса, отступ направляющей 4 мм.<br>'
             '<b>A</b> — шуруп ДСП Ø4×15, во все отмеченные отверстия. <b>B</b> — системный винт Ø6×14,5 (661.1450.HG) — '
             'только в отверстия системы 32: 37, 69, 261, 293{x}. <b>*</b> — по желанию Blum можно заменить шурупом.<br>'
-            'В модели саморезы не заданы — точки на направляющей ставятся по данным Blum; высота ряда схематично. '
+            'Номера на модели — позиции Blum (высота ряда схематично); отверстия, которые сверлит Базис, — в таблице выше. '
             '<a href="' + BLUM_LBX_MD + '" target="_blank" rel="noopener">Инструкция Blum MD-013</a> · '
             '<a href="' + BLUM_LBX + '" target="_blank" rel="noopener">каталог, стр. 248</a>')
 
@@ -140,11 +140,13 @@ EDGE_GEN = {'верх': 'верхнего', 'низ': 'нижнего', 'пер�
             'право': 'правого', 'лево': 'левого'}
 
 
-def pos_text(pan, l2, front, right):
+def pos_text(pan, l2, front, right, from_front=False):
     """Привязка точки на детали: «50 от переднего края · 37 от нижнего»."""
     out = []
     for k, ax in ((0, pan.X), (1, pan.Y)):
         a, b = l2[k] - pan.lmin[k], pan.lmax[k] - l2[k]
+        if from_front and edge_name(-ax, front, right) in ('перед', 'зад'):
+            a, b = (a, 1e9) if edge_name(-ax, front, right) == 'перед' else (1e9, b)
         if a <= b:
             out.append((a, edge_name(-ax, front, right)))
         else:
@@ -320,6 +322,82 @@ def build(folder, out_dir, title):
             holes[cam].append({'t': 'Minifix 15 — корпус', 'd': 15.0, 'h': r1(dep),
                                'w': 'пласть', 'pos': pos_text(pan, l, f, r), 'with': [], 'f': len(fasts) - 1,
                                'p': [r1(x) for x in O]})
+
+    # ---- присадка из Базиса (выгрузка v2): ровно то, что Базис сверлит в деталь (как для ЧПУ) —
+    # крепёж, чашки петель, планки, метки направляющих, EXPANDO. Если есть — заменяет расчёт по крепежу.
+    uid2f = {byid[r['id']].get('uid'): i for i, r in enumerate(fasts)}
+    hw_by_name = collections.defaultdict(list)
+    for q in parts:
+        if q['cls'] not in ('TFastener', 'TFurnPanel', 'TExtrusionBody') and q.get('box'):
+            hw_by_name[(q['name'] or '').strip()].append(q)
+
+    def hw_owner(own, P):
+        best, bd = None, 1e9
+        for q in hw_by_name.get((own or '').strip(), []):
+            c = (np.array(q['box'][0]) + np.array(q['box'][1])) / 2
+            dd = float(np.linalg.norm(c - P))
+            if dd < bd:
+                best, bd = q, dd
+        return best if bd < 400 else None
+
+    SIDE_EDGE = {'верх': 'верхний', 'низ': 'нижний', 'перед': 'передний', 'зад': 'задний', 'право': 'правый', 'лево': 'левый'}
+    n_drill = 0
+    for p in parts:
+        if not p.get('drill') or p['id'] not in ppanel:
+            continue
+        pan = ppanel[p['id']]
+        f, r = frame_of(p)
+        T = float(pan.lmax[2] - pan.lmin[2])
+        out = []
+        for h in p['drill']:
+            P = np.array(h['pos'], float)
+            dv = nz(h['dir'])
+            l = pan.local(P)
+            face = abs(dv @ pan.Z) > 0.7
+            d, dep = float(h['d'] or 0), float(h['h'] or 0)
+            fi = uid2f.get(h.get('fuid'))
+            FN, own = (h.get('f') or '').strip(), (h.get('own') or '').strip()
+            fastener = not re.match(r'(Отверстие|\d+x\d+|Вырез)', FN, re.I)
+            q = None if (fi is not None and fastener) else hw_owner(own, P)
+            if fastener:
+                t = re.sub(r'\s+', ' ', FN).replace('х', '×')
+                if q is not None:
+                    t += ' — ' + (q.get('title') or q['name'])
+            else:
+                t = own or FN
+            if face and dep >= T - 0.5:
+                where = 'пласть, насквозь, вход с ' + ('внутренней' if 'внутр' in face_side(pan, -dv) else 'наружной') + ' стороны'
+                pos = pos_text(pan, l, f, r)
+            elif face:
+                where = 'пласть, ' + face_side(pan, -dv)
+                pos = pos_text(pan, l, f, r, from_front=bool(q is not None and re.search(r'направляющ', q['name'] or '', re.I)))
+            else:
+                where = 'торец ' + SIDE_EDGE[edge_name(-dv, f, r)]
+                dl = [l[0] - pan.lmin[0], pan.lmax[0] - l[0], l[1] - pan.lmin[1], pan.lmax[1] - l[1]]
+                along = 1 if int(np.argmin(dl)) < 2 else 0
+                ax = pan.Y if along == 1 else pan.X
+                a0, a1 = l[along] - pan.lmin[along], pan.lmax[along] - l[along]
+                pos = ('%s от %s' % (fmt(a0), EDGE_GEN[edge_name(-ax, f, r)])) if a0 <= a1 else \
+                      ('%s от %s' % (fmt(a1), EDGE_GEN[edge_name(ax, f, r)]))
+                off = l[2] - pan.lmin[2]
+                pos += ' · по центру толщины' if abs(off - T / 2) < 0.6 else ' · %s от пласти' % fmt(min(off, T - off))
+            if fi is not None:
+                wth = [byid[j].get('num') or byid[j].get('title') or byid[j]['name'] for j in fasts[fi].get('in', []) if j != p['id']][:2]
+            elif q is not None:
+                wth = [re.split(r'[,(]', q.get('title') or q['name'])[0].strip()]
+            else:
+                wth = []
+            rec = {'t': t, 'd': r1(d), 'h': r1(dep), 'w': where, 'pos': pos, 'with': wth,
+                   'f': fi if fi is not None else -1, 'p': [r1(x) for x in P], 'dir': [round(float(x), 3) for x in dv]}
+            if q is not None:
+                rec['hw'] = q['id']
+            if h.get('ok') is False:
+                rec['bad'] = True
+            out.append(rec)
+        holes[p['id']] = out
+        n_drill += len(out)
+    if n_drill:
+        print('присадка из Базиса: %d отв.' % n_drill)
 
     # ---- фурнитура: деталь-основа и привязка
     def host_of(p):

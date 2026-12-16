@@ -300,9 +300,9 @@ function updateHoleMarks() {
   if (S.holesOf == null) return;
   const pr = INFO.parts[PIDS[S.holesOf]];
   (pr.holes || []).forEach((h, k) => {
-    const f = INFO.fasts[h.f];
-    let dir = new THREE.Vector3(...f.x);
-    if (h.t.includes('корпус')) dir = new THREE.Vector3(...f.y).negate();
+    let dir;
+    if (h.dir) dir = new THREE.Vector3(...h.dir);            // из Базиса: направление сверления
+    else { const f = INFO.fasts[h.f]; dir = new THREE.Vector3(...f.x); if (h.t.includes('корпус')) dir = new THREE.Vector3(...f.y).negate(); }
     const r = Math.max(1.2, h.d / 2) * mm, len = Math.max(1, h.h) * mm;
     const g = new THREE.CylinderGeometry(r, r, len, 18);
     const on = S.holeRow === k;
@@ -504,7 +504,7 @@ function cardPart(id) {
   for (const [t, hs] of groups) {
     tbl += `<tr><th colspan="3" style="padding-top:10px">${esc(t)} — ${hs.length} шт.</th></tr>`;
     for (const [h, k] of hs) {
-      tbl += `<tr data-hole="${k}" data-f="${h.f}"><td class="hd">Ø${fmt(h.d)}${h.h ? '×' + fmt(h.h) : ''}</td><td>${esc(h.pos)}<br><small style="color:#888">${esc(h.w)}</small></td>` +
+      tbl += `<tr data-hole="${k}" data-f="${h.f}"${h.bad ? ' style="color:#c0392b"' : ''}><td class="hd">Ø${fmt(h.d)}${h.h ? '×' + fmt(h.h) : ''}</td><td>${esc(h.pos)}<br><small style="color:#888">${esc(h.w)}</small></td>` +
         `<td>${h.with && h.with.length ? esc(h.with.join(', ')) : ''}</td></tr>`;
     }
   }
@@ -519,7 +519,7 @@ function cardPart(id) {
   <div class="big">${sizeStr(p.size)} мм</div>
   <div class="kv"><span>Материал</span><span>${esc(p.mat || '—')}</span>${p.matArt ? `<span>Артикул</span><span>${esc(p.matArt)}</span>` : ''}</div>
   ${edges ? `<div class="sec"><h4>Кромка</h4><div class="edges">${edges}</div>${p.edges[0] ? `<small style="color:#888">${esc(p.edges[0].mat)}</small>` : ''}</div>` : ''}
-  ${p.cuts && p.cuts.length ? `<div class="sec"><h4>Пазы</h4>${p.cuts.map(esc).join('<br>')}</div>` : ''}
+  ${p.cuts && p.cuts.length ? `<div class="sec"><h4>Пазы</h4>${[...p.cuts.reduce((m, c) => m.set(c, (m.get(c) || 0) + 1), new Map())].map(([c, n]) => esc(c) + (n > 1 ? ` — ${n} шт.` : '')).join('<br>')}</div>` : ''}
   <div class="sec"><h4>Присадка — ${holes.length} отв.</h4>${holes.length ? `<table class="h"><tr><th>Ø×глуб.</th><th>Где</th><th>С чем</th></tr>${tbl}</table>` : '<span style="color:#888">Отверстий нет</span>'}</div>
   ${links.length ? `<div class="sec"><h4>Соединяется с</h4><div class="chips">${links.map(partChip).join('')}</div></div>` : ''}
   ${hw.length ? `<div class="sec"><h4>Фурнитура на детали</h4><div class="chips">${hw.map(partChip).join('')}</div></div>` : ''}
@@ -534,6 +534,13 @@ function cardHw(id) {
   <div class="k-sub">${modLink(p)}${p.blk && p.blk !== p.n ? ' · ' + esc(p.blk) : ''}</div>
   <div class="kv">${p.art ? `<span>Артикул</span><span><b>${esc(p.art)}</b></span>` : ''}<span>Габарит</span><span>${sizeStr(p.size)} мм</span>
   <span>В блоке</span><span>${same} шт.</span></div>
+  ${(() => {
+    const rows = [];
+    for (const [pid, q] of Object.entries(INFO.parts)) (q.holes || []).forEach((h, k) => { if (h.hw === id) rows.push([pid, h, k]); });
+    if (!rows.length) return '';
+    return `<div class="sec"><h4>Отверстия под неё — ${rows.length} шт. (сверлит Базис)</h4><table class="h"><tr><th>Ø×глуб.</th><th>Где</th></tr>${rows.map(([pid, h, k]) =>
+      `<tr data-hp="${pid}" data-hk="${k}"><td class="hd">Ø${fmt(h.d)}×${fmt(h.h)}</td><td><b>${esc(partLabel(pid))}</b><br>${esc(h.pos)}<br><small style="color:#888">${esc(h.w)}</small></td></tr>`).join('')}</table></div>`;
+  })()}
   ${host ? `<div class="sec"><h4>Установка</h4><div>На детали ${partChip(p.host)}</div><div style="margin-top:6px"><b>${esc(p.mount || '')}</b></div></div>` : ''}
   ${p.screws && p.screws.length ? `<div class="sec"><h4>Саморезы в направляющую — ${p.screws.length} шт.</h4><table class="h"><tr><th>от кромки</th><th>чем</th></tr>${p.screws.map((sc) => `<tr><td class="hd">${sc.d} мм</td><td>${sc.k.includes('B') ? '<span style="display:inline-block;width:10px;height:10px;border-radius:5px;background:#1f1d1a;margin-right:6px"></span>шуруп Ø4×15 или евровинт Ø6×14,5' : '<span style="display:inline-block;width:10px;height:10px;border-radius:5px;background:#e07020;margin-right:6px"></span>только шуруп Ø4×15'}${sc.k.includes('*') ? ' — по желанию' : ''}</td></tr>`).join('')}</table></div>` : ''}
   ${p.note ? `<div class="note">${p.note}</div>` : ''}
@@ -580,9 +587,22 @@ $('.info-body').addEventListener('click', (e) => {
   const mod = t.closest('[data-mod]'); if (mod) { selectNode(modNode.get(mod.dataset.mod), true); return; }
   const hr = t.closest('tr[data-hole]');
   if (hr) {
-    S.holeRow = +hr.dataset.hole; S.holesOf = [...S.sel][0]; S.selFast = new Set([+hr.dataset.f]);
+    S.holeRow = +hr.dataset.hole; S.holesOf = [...S.sel][0]; S.selFast = +hr.dataset.f >= 0 ? new Set([+hr.dataset.f]) : new Set();
+    if (!S.iso) S.iso = new Set([S.holesOf]);
     document.querySelectorAll('tr[data-hole]').forEach((r) => r.classList.toggle('on', r === hr));
     applyState(); return;
+  }
+  const hp = t.closest('tr[data-hp]');
+  if (hp) {   // отверстие под фурнитуру: показать на детали
+    const hw = [...S.sel][0], pi = PIDX.get(hp.dataset.hp), k = +hp.dataset.hk;
+    selectPart(pi, false);
+    S.holesOf = pi; S.holeRow = k; S.iso = new Set([pi, hw]); S.focus = new Set([pi, hw]);
+    applyState();
+    const h = INFO.parts[PIDS[pi]].holes[k];
+    document.querySelectorAll('tr[data-hole]').forEach((r) => r.classList.toggle('on', +r.dataset.hole === k));
+    const b = new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(...h.p).multiplyScalar(mm), new THREE.Vector3(0.22, 0.22, 0.22));
+    flyTo(b, h.dir ? new THREE.Vector3(...h.dir).negate().add(new THREE.Vector3(0, 0.2, 0)) : undefined);
+    return;
   }
   const pc = t.closest('[data-pid]'); if (pc) { selectPart(PIDX.get(pc.dataset.pid), true); return; }
   const a = t.closest('[data-act]'); if (!a) return;
