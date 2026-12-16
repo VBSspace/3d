@@ -45,20 +45,48 @@ export function buildStructure(data) {
     const pb = blocks.get(b.parent), a = pb && parseNum(pb.name), c = parseNum(b.name);
     if (a && c && c.num.startsWith(a.num + '.')) subCount.set(pb.id, (subCount.get(pb.id) || 0) + 1);
   }
+  // крупные детали: свои и во всём поддереве блока; обёртка — своих ≤ 2, а внутри ≥ 2 блока с ≥ 2 крупными
+  const ownPanels = new Map(), treePanels = new Map(), kids = new Map();
+  for (const b of blocks.values()) if (blocks.has(b.parent)) {
+    if (!kids.has(b.parent)) kids.set(b.parent, []);
+    kids.get(b.parent).push(b.id);
+  }
+  // крупная деталь/изделие, а не крепёж: длина ≥ 300 (так же в схеме сборки)
+  const big = (p) => Math.max(...(p.size || [0])) >= 300;
+  for (const p of data.parts) {
+    if (!big(p)) continue;
+    ownPanels.set(p.block, (ownPanels.get(p.block) || 0) + 1);
+    for (let b = blocks.get(p.block); b; b = blocks.get(b.parent)) treePanels.set(b.id, (treePanels.get(b.id) || 0) + 1);
+  }
+  const isWrapper = (id) => (ownPanels.get(id) || 0) <= 2 &&
+    (kids.get(id) || []).filter((c) => (treePanels.get(c) || 0) >= 2).length >= 2 &&
+    (kids.get(id) || []).some((c) => parseNum(blocks.get(c).name)); // «5 Ниша ПММ» → ПММ + дверь — не обёртка
+  const blockIndex = new Map((data.blocks || []).map((b, i) => [b.id, i]));
   for (const p of data.parts) {
     const path = pathOf(p.block);
     // модуль — первый (сверху) блок с номером; если номеров нет — блок под корнем
     let mi = path.findIndex((b) => parseNum(b.name));
     // блок-обёртка без своих деталей («2 Прихожая» → «2.1 …» → «2.1.1 Поз. 7 …» → «2.1.1.1 Корпус …»):
     // спускаемся по вложенной нумерации до блока, где лежат детали (14.12.2026, p25)
+    let nestBreak = false;
     while (mi >= 0 && mi + 1 < path.length && !direct.has(path[mi].id)) {
       const a = parseNum(path[mi].name), b = parseNum(path[mi + 1].name);
-      if (!a || !b || !b.num.startsWith(a.num + '.')) break;
+      if (!a || !b || !b.num.startsWith(a.num + '.')) { nestBreak = true; break; }
       // один вложенный блок со своими деталями («4 Посудомойка» → «4.1 Фасад») — модуль остаётся прежним
       if ((subCount.get(path[mi].id) || 0) < 2 && direct.has(path[mi + 1].id)) break;
       mi++;
     }
+    // 16.12.2026 (p26): обёртки с невложенными номерами («2 Правая стена» → «1 Нижний гарнитур» → «1 Угловой шкаф»):
+    // модуль — шкаф, номер «<номер обёртки>.<по порядку>» (как в схеме сборки)
+    let wrapTop = null;
+    if (mi >= 0 && (nestBreak || isWrapper(path[mi].id))) {
+      while (mi + 1 < path.length && isWrapper(path[mi].id) && (treePanels.get(path[mi + 1].id) || 0) >= 2) { if (!wrapTop) wrapTop = path[mi]; mi++; }
+    }
     let mod = mi >= 0 ? path[mi] : null;
+    if (wrapTop && mod) {
+      const m = getModule(mod.id, mod, null, (parseNum(mod.name) || { rest: mod.name }).rest);
+      m.wrapTop = wrapTop;
+    }
     if (!mod) mod = path.length > 1 ? path[1] : path[0];
     if (mod && SERVICE.test(mod.name)) mod = path[0];
     const pn = mod ? parseNum(mod.name) : null;
@@ -75,8 +103,21 @@ export function buildStructure(data) {
       m.hw.set(label, h);
     }
   }
-  // автономера модулей: после самого большого номера
   const list = order.map((k) => modules.get(k));
+  // шкафы внутри обёрток: «<номер обёртки>.<по порядку в дереве Базиса>» (16.12.2026, p26)
+  const byWrap = new Map();
+  for (const m of list) if (m.wrapTop) {
+    if (!byWrap.has(m.wrapTop.id)) byWrap.set(m.wrapTop.id, []);
+    byWrap.get(m.wrapTop.id).push(m);
+  }
+  for (const ms of byWrap.values()) {
+    // по порядку в дереве Базиса; сами обёртки (профиль Gola, крепления) — в конце (как в схеме сборки)
+    ms.sort((a, b) => (isWrapper(a.block.id) - isWrapper(b.block.id)) ||
+      ((blockIndex.get(a.block.id) ?? 0) - (blockIndex.get(b.block.id) ?? 0)));
+    const wn = parseNum(ms[0].wrapTop.name).num;
+    ms.forEach((m, i) => { m.num = `${wn}.${i + 1}`; m.name = (parseNum(m.block.name) || { rest: m.block.name }).rest; });
+  }
+  // автономера модулей: после самого большого номера
   let maxMod = Math.max(0, ...list.filter((m) => m.num && /^\d+$/.test(m.num)).map((m) => +m.num));
   for (const m of list) {
     if (!m.num && m.parts.length) { m.num = String(++maxMod); m.auto = true; }
@@ -277,6 +318,11 @@ export function initStructure(ctx) {
   function isolateNum(num) {
     let m = modules.find((x) => x.num === num);
     if (!m) m = modules.filter((x) => x.num && num.startsWith(x.num + '.')).sort((a, b) => b.num.length - a.num.length)[0];
+    // номер обёртки («2» → шкафы 2.1, 2.2 …) — показать их все
+    if (!m) {
+      const sub = modules.filter((x) => x.num && x.num.startsWith(num + '.'));
+      if (sub.length) m = { key: 'grp' + num, num, name: '', pids: new Set(sub.flatMap((x) => [...x.pids])) };
+    }
     if (!m) { toast(`Блок ${num} не найден`, 2500); return false; }
     showEverything();
     isolate(m);
