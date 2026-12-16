@@ -6,91 +6,295 @@
  "up": "Y",
  "bbox": {
   "min": [
-   2748.0,
    -0.0,
-   -0.0
+   -0.0,
+   -46.0
   ],
   "max": [
-   3366.0,
-   878.0,
-   596.0
+   3672.0,
+   2872.0,
+   2243.0
   ]
  },
  "sceneBox": {
   "min": [
-   2748.0,
    -0.0,
-   -0.0
+   -0.0,
+   -46.0
   ],
   "max": [
-   3366.0,
-   878.0,
-   596.0
+   3672.0,
+   2872.0,
+   2243.0
   ]
  },
  "parts": [
   {
    "id": "p1",
-   "name": "3.1 Крыша",
+   "name": "Стена 4",
    "size": [
-    568,
+    2859,
+    2222,
+    0
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b2"
+  },
+  {
+   "id": "p2",
+   "name": "Стена 3",
+   "size": [
+    3672,
+    2859,
+    0
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b2"
+  },
+  {
+   "id": "p3",
+   "name": "Розетка тройная 1",
+   "size": [
+    222,
+    80,
+    12
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b2"
+  },
+  {
+   "id": "p4",
+   "name": "Розетка 1",
+   "size": [
+    80,
+    80,
+    12
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b2"
+  },
+  {
+   "id": "p5",
+   "name": "Розетка четверная 1",
+   "size": [
+    293,
+    80,
+    12
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b2"
+  },
+  {
+   "id": "p6",
+   "name": "Розетка 2",
+   "size": [
+    80,
+    80,
+    12
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b2"
+  },
+  {
+   "id": "p7",
+   "name": "Розетка 3",
+   "size": [
+    80,
+    80,
+    12
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b2"
+  },
+  {
+   "id": "p8",
+   "name": "Розетка 4",
+   "size": [
+    80,
+    80,
+    12
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b2"
+  },
+  {
+   "id": "p9",
+   "name": "Вентиляция 1",
+   "size": [
+    150,
+    150,
+    10
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b2"
+  },
+  {
+   "id": "p10",
+   "name": "Розетка двойная 1",
+   "size": [
+    151,
+    80,
+    12
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b2"
+  },
+  {
+   "id": "p11",
+   "name": "Розетка тройная 2",
+   "size": [
+    222,
+    80,
+    12
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b2"
+  },
+  {
+   "id": "p12",
+   "name": "Вентиляция 2",
+   "size": [
+    150,
+    150,
+    10
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b2"
+  },
+  {
+   "id": "p13",
+   "name": "Канализация",
+   "size": [
+    270,
+    150,
+    10
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b2"
+  },
+  {
+   "id": "p14",
+   "name": "Выход воды",
+   "size": [
+    170,
+    70,
+    50
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b2"
+  },
+  {
+   "id": "p15",
+   "name": "1.1 Боковина правая",
+   "size": [
+    778,
+    536,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b5"
+  },
+  {
+   "id": "p16",
+   "name": "1.2 Стойка",
+   "size": [
+    520,
+    50,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b5"
+  },
+  {
+   "id": "p17",
+   "name": "1.3 Боковина левая",
+   "size": [
+    520,
     100,
     16
    ],
    "kind": "panel",
    "material": "Металл, EGGER F416 «Текстиль бежевый»",
-   "block": "b3"
+   "block": "b5"
   },
   {
-   "id": "p2",
-   "name": "3.2 Дно",
+   "id": "p18",
+   "name": "1.4 Стойка",
    "size": [
-    568,
-    536,
+    520,
+    100,
     16
    ],
    "kind": "panel",
    "material": "Металл, EGGER F416 «Текстиль бежевый»",
-   "block": "b3"
+   "block": "b5"
   },
   {
-   "id": "p3",
-   "name": "3.3 Перегородка",
+   "id": "p19",
+   "name": "1.5 Крыша",
    "size": [
-    778,
-    536,
+    520,
+    100,
     16
    ],
    "kind": "panel",
    "material": "Металл, EGGER F416 «Текстиль бежевый»",
-   "block": "b3"
+   "block": "b5"
   },
   {
-   "id": "p4",
-   "name": "3.4 Боковина левая",
+   "id": "p20",
+   "name": "1.6 Царга передняя",
    "size": [
-    778,
-    536,
-    16
-   ],
-   "kind": "panel",
-   "material": "Металл, EGGER F416 «Текстиль бежевый»",
-   "block": "b3"
-  },
-  {
-   "id": "p5",
-   "name": "3.5 Боковина правая",
-   "size": [
-    878,
-    596,
+    753,
+    68,
     18
    ],
    "kind": "panel",
    "material": "NCS 3010-Y30R",
-   "block": "b3"
+   "block": "b5"
   },
   {
-   "id": "p6",
+   "id": "p21",
+   "name": "1.7 Полка",
+   "size": [
+    520,
+    100,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b5"
+  },
+  {
+   "id": "p22",
+   "name": "1.8 Царга передняя",
+   "size": [
+    778,
+    540,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b5"
+  },
+  {
+   "id": "p23",
    "name": "Опора кухонная CAMAR Х 100 мм. левая",
    "size": [
     100,
@@ -99,10 +303,10 @@
    ],
    "kind": "hardware",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b4"
+   "block": "b6"
   },
   {
-   "id": "p7",
+   "id": "p24",
    "name": "Опора кухонная CAMAR Х 100 мм. правая",
    "size": [
     100,
@@ -111,10 +315,10 @@
    ],
    "kind": "hardware",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b4"
+   "block": "b6"
   },
   {
-   "id": "p8",
+   "id": "p25",
    "name": "Опора кухонная CAMAR Х 100 мм. клипса DSP левая",
    "size": [
     100,
@@ -123,10 +327,10 @@
    ],
    "kind": "hardware",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b4"
+   "block": "b6"
   },
   {
-   "id": "p9",
+   "id": "p26",
    "name": "Опора кухонная CAMAR Х 100 мм. клипса DSP правая",
    "size": [
     100,
@@ -135,22 +339,262 @@
    ],
    "kind": "hardware",
    "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
-   "block": "b4"
+   "block": "b6"
   },
   {
-   "id": "p10",
-   "name": "Нонаме",
+   "id": "p27",
+   "name": "1.9 Задняя стенка",
    "size": [
-    494,
-    242,
-    65
+    1192,
+    778,
+    16
    ],
    "kind": "panel",
-   "material": null,
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b5"
+  },
+  {
+   "id": "p28",
+   "name": "Опора кухонная CAMAR Х 100 мм. клипса DSP левая",
+   "size": [
+    100,
+    65,
+    58
+   ],
+   "kind": "hardware",
+   "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
+   "block": "b5"
+  },
+  {
+   "id": "p29",
+   "name": "Опора кухонная CAMAR Х 100 мм. левая",
+   "size": [
+    100,
+    65,
+    58
+   ],
+   "kind": "hardware",
+   "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
+   "block": "b5"
+  },
+  {
+   "id": "p30",
+   "name": "1.10 Стойка",
+   "size": [
+    778,
+    74,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b5"
+  },
+  {
+   "id": "p31",
+   "name": "1.10 Стойка",
+   "size": [
+    778,
+    74,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b5"
+  },
+  {
+   "id": "p32",
+   "name": "1.11 Стойка",
+   "size": [
+    778,
+    74,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b5"
+  },
+  {
+   "id": "p33",
+   "name": "1.12 Стойка",
+   "size": [
+    520,
+    46,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b5"
+  },
+  {
+   "id": "p34",
+   "name": "1.13 Дно",
+   "size": [
+    1070,
+    520,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b5"
+  },
+  {
+   "id": "p35",
+   "name": "1.14 Полка",
+   "size": [
+    636,
+    70,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b5"
+  },
+  {
+   "id": "p36",
+   "name": "2.1 Фасад",
+   "size": [
+    753,
+    598,
+    18
+   ],
+   "kind": "facade",
+   "material": "NCS 3010-Y30R",
+   "block": "b7"
+  },
+  {
+   "id": "p37",
+   "name": "Петля Blum CLIP top BLUMOTION",
+   "size": [
+    633,
+    97,
+    36
+   ],
+   "kind": "hardware",
+   "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
+   "block": "b7"
+  },
+  {
+   "id": "p38",
+   "name": "Ответная планка петли",
+   "size": [
+    632,
+    42,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
+   "block": "b7"
+  },
+  {
+   "id": "p39",
+   "name": "3.1 Крыша",
+   "size": [
+    568,
+    100,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
    "block": "b8"
   },
   {
-   "id": "p11",
+   "id": "p40",
+   "name": "3.2 Дно",
+   "size": [
+    568,
+    536,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b8"
+  },
+  {
+   "id": "p41",
+   "name": "3.3 Перегородка",
+   "size": [
+    778,
+    536,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b8"
+  },
+  {
+   "id": "p42",
+   "name": "3.4 Боковина левая",
+   "size": [
+    778,
+    536,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b8"
+  },
+  {
+   "id": "p43",
+   "name": "3.5 Боковина правая",
+   "size": [
+    878,
+    596,
+    18
+   ],
+   "kind": "panel",
+   "material": "NCS 3010-Y30R",
+   "block": "b8"
+  },
+  {
+   "id": "p44",
+   "name": "Опора кухонная CAMAR Х 100 мм. левая",
+   "size": [
+    100,
+    65,
+    58
+   ],
+   "kind": "hardware",
+   "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
+   "block": "b9"
+  },
+  {
+   "id": "p45",
+   "name": "Опора кухонная CAMAR Х 100 мм. правая",
+   "size": [
+    100,
+    65,
+    58
+   ],
+   "kind": "hardware",
+   "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
+   "block": "b9"
+  },
+  {
+   "id": "p46",
+   "name": "Опора кухонная CAMAR Х 100 мм. клипса DSP левая",
+   "size": [
+    100,
+    65,
+    58
+   ],
+   "kind": "hardware",
+   "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
+   "block": "b9"
+  },
+  {
+   "id": "p47",
+   "name": "Опора кухонная CAMAR Х 100 мм. клипса DSP правая",
+   "size": [
+    100,
+    65,
+    58
+   ],
+   "kind": "hardware",
+   "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
+   "block": "b9"
+  },
+  {
+   "id": "p48",
    "name": "Нонаме",
    "size": [
     494,
@@ -159,10 +603,22 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b9"
+   "block": "b13"
   },
   {
-   "id": "p12",
+   "id": "p49",
+   "name": "Нонаме",
+   "size": [
+    494,
+    242,
+    65
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b14"
+  },
+  {
+   "id": "p50",
    "name": "Направляющая LEGRABOX Л 500 40 кг.",
    "size": [
     568,
@@ -171,10 +627,10 @@
    ],
    "kind": "hardware",
    "material": "Пластик серый RAL 7037, Металл",
-   "block": "b6"
+   "block": "b11"
   },
   {
-   "id": "p13",
+   "id": "p51",
    "name": "Полик",
    "size": [
     533,
@@ -183,10 +639,10 @@
    ],
    "kind": "panel",
    "material": "Металл, EGGER F416 «Текстиль бежевый»",
-   "block": "b6"
+   "block": "b11"
   },
   {
-   "id": "p14",
+   "id": "p52",
    "name": "Задняя ст.",
    "size": [
     530,
@@ -195,82 +651,94 @@
    ],
    "kind": "panel",
    "material": "Металл, EGGER F416 «Текстиль бежевый»",
-   "block": "b6"
-  },
-  {
-   "id": "p15",
-   "name": "Нонаме",
-   "size": [
-    210,
-    17,
-    17
-   ],
-   "kind": "panel",
-   "material": null,
    "block": "b11"
   },
   {
-   "id": "p16",
+   "id": "p53",
    "name": "Нонаме",
    "size": [
     210,
     17,
     17
-   ],
-   "kind": "panel",
-   "material": null,
-   "block": "b12"
-  },
-  {
-   "id": "p17",
-   "name": "Крепление фасада LEGRABOX Ф EXPANDO",
-   "size": [
-    200,
-    18,
-    7
-   ],
-   "kind": "hardware",
-   "material": "Сталь нержавеющая полированная (хром)",
-   "block": "b6"
-  },
-  {
-   "id": "p18",
-   "name": "Крепление фасада LEGRABOX Ф EXPANDO",
-   "size": [
-    200,
-    18,
-    7
-   ],
-   "kind": "hardware",
-   "material": "Сталь нержавеющая полированная (хром)",
-   "block": "b6"
-  },
-  {
-   "id": "p19",
-   "name": "Нонаме",
-   "size": [
-    494,
-    242,
-    65
-   ],
-   "kind": "panel",
-   "material": null,
-   "block": "b15"
-  },
-  {
-   "id": "p20",
-   "name": "Нонаме",
-   "size": [
-    494,
-    242,
-    65
    ],
    "kind": "panel",
    "material": null,
    "block": "b16"
   },
   {
-   "id": "p21",
+   "id": "p54",
+   "name": "Нонаме",
+   "size": [
+    210,
+    17,
+    17
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b17"
+  },
+  {
+   "id": "p55",
+   "name": "Крепление фасада LEGRABOX Ф EXPANDO",
+   "size": [
+    200,
+    18,
+    7
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b11"
+  },
+  {
+   "id": "p56",
+   "name": "Крепление фасада LEGRABOX Ф EXPANDO",
+   "size": [
+    200,
+    18,
+    7
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b11"
+  },
+  {
+   "id": "p57",
+   "name": "1 Фасад",
+   "size": [
+    597,
+    377,
+    18
+   ],
+   "kind": "panel",
+   "material": "NCS 3010-Y30R",
+   "block": "b11"
+  },
+  {
+   "id": "p58",
+   "name": "Нонаме",
+   "size": [
+    494,
+    242,
+    65
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b20"
+  },
+  {
+   "id": "p59",
+   "name": "Нонаме",
+   "size": [
+    494,
+    242,
+    65
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b21"
+  },
+  {
+   "id": "p60",
    "name": "Направляющая LEGRABOX Л 500 40 кг.",
    "size": [
     568,
@@ -279,10 +747,10 @@
    ],
    "kind": "hardware",
    "material": "Пластик серый RAL 7037, Металл",
-   "block": "b13"
+   "block": "b18"
   },
   {
-   "id": "p22",
+   "id": "p61",
    "name": "Полик",
    "size": [
     533,
@@ -291,10 +759,10 @@
    ],
    "kind": "panel",
    "material": "Металл, EGGER F416 «Текстиль бежевый»",
-   "block": "b13"
+   "block": "b18"
   },
   {
-   "id": "p23",
+   "id": "p62",
    "name": "Задняя ст.",
    "size": [
     530,
@@ -303,22 +771,10 @@
    ],
    "kind": "panel",
    "material": "Металл, EGGER F416 «Текстиль бежевый»",
-   "block": "b13"
-  },
-  {
-   "id": "p24",
-   "name": "Нонаме",
-   "size": [
-    210,
-    17,
-    17
-   ],
-   "kind": "panel",
-   "material": null,
    "block": "b18"
   },
   {
-   "id": "p25",
+   "id": "p63",
    "name": "Нонаме",
    "size": [
     210,
@@ -327,10 +783,22 @@
    ],
    "kind": "panel",
    "material": null,
-   "block": "b19"
+   "block": "b23"
   },
   {
-   "id": "p26",
+   "id": "p64",
+   "name": "Нонаме",
+   "size": [
+    210,
+    17,
+    17
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b24"
+  },
+  {
+   "id": "p65",
    "name": "Крепление фасада LEGRABOX Ф EXPANDO",
    "size": [
     200,
@@ -339,10 +807,10 @@
    ],
    "kind": "hardware",
    "material": "Сталь нержавеющая полированная (хром)",
-   "block": "b13"
+   "block": "b18"
   },
   {
-   "id": "p27",
+   "id": "p66",
    "name": "Крепление фасада LEGRABOX Ф EXPANDO",
    "size": [
     200,
@@ -351,10 +819,22 @@
    ],
    "kind": "hardware",
    "material": "Сталь нержавеющая полированная (хром)",
-   "block": "b13"
+   "block": "b18"
   },
   {
-   "id": "p28",
+   "id": "p67",
+   "name": "1 Фасад",
+   "size": [
+    597,
+    376,
+    18
+   ],
+   "kind": "panel",
+   "material": "NCS 3010-Y30R",
+   "block": "b18"
+  },
+  {
+   "id": "p68",
    "name": "3.6 Полка",
    "size": [
     568,
@@ -363,10 +843,10 @@
    ],
    "kind": "panel",
    "material": "Металл, EGGER F416 «Текстиль бежевый»",
-   "block": "b3"
+   "block": "b8"
   },
   {
-   "id": "p29",
+   "id": "p69",
    "name": "3.7 Задняя стенка",
    "size": [
     765,
@@ -375,121 +855,9486 @@
    ],
    "kind": "panel",
    "material": "K101 Белый Фасадный",
-   "block": "b3"
+   "block": "b8"
+  },
+  {
+   "id": "p70",
+   "name": "4.1 Боковина левая",
+   "size": [
+    778,
+    536,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b25"
+  },
+  {
+   "id": "p71",
+   "name": "4.2 Боковина правая",
+   "size": [
+    778,
+    536,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b25"
+  },
+  {
+   "id": "p72",
+   "name": "Опора кухонная CAMAR Х 100 мм. левая",
+   "size": [
+    100,
+    65,
+    58
+   ],
+   "kind": "hardware",
+   "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
+   "block": "b26"
+  },
+  {
+   "id": "p73",
+   "name": "Опора кухонная CAMAR Х 100 мм. правая",
+   "size": [
+    100,
+    65,
+    58
+   ],
+   "kind": "hardware",
+   "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
+   "block": "b26"
+  },
+  {
+   "id": "p74",
+   "name": "Опора кухонная CAMAR Х 100 мм. клипса DSP левая",
+   "size": [
+    100,
+    65,
+    58
+   ],
+   "kind": "hardware",
+   "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
+   "block": "b26"
+  },
+  {
+   "id": "p75",
+   "name": "Опора кухонная CAMAR Х 100 мм. клипса DSP правая",
+   "size": [
+    100,
+    65,
+    58
+   ],
+   "kind": "hardware",
+   "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
+   "block": "b26"
+  },
+  {
+   "id": "p76",
+   "name": "Полик",
+   "size": [
+    533,
+    490,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b27"
+  },
+  {
+   "id": "p77",
+   "name": "Задняя ст.",
+   "size": [
+    530,
+    148,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b27"
+  },
+  {
+   "id": "p78",
+   "name": "Нонаме",
+   "size": [
+    146,
+    17,
+    17
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b29"
+  },
+  {
+   "id": "p79",
+   "name": "Нонаме",
+   "size": [
+    146,
+    17,
+    17
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b30"
+  },
+  {
+   "id": "p80",
+   "name": "Крепление фасада LEGRABOX C EXPANDO",
+   "size": [
+    136,
+    18,
+    6
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b27"
+  },
+  {
+   "id": "p81",
+   "name": "Крепление фасада LEGRABOX C EXPANDO",
+   "size": [
+    136,
+    18,
+    6
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b27"
+  },
+  {
+   "id": "p82",
+   "name": "Направляющая LEGRABOX Л 500 40 кг.",
+   "size": [
+    568,
+    498,
+    49
+   ],
+   "kind": "hardware",
+   "material": "Пластик серый RAL 7037, Металл",
+   "block": "b27"
+  },
+  {
+   "id": "p83",
+   "name": "Нонаме",
+   "size": [
+    46,
+    20,
+    4
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b31"
+  },
+  {
+   "id": "p84",
+   "name": "Нонаме",
+   "size": [
+    46,
+    20,
+    4
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b32"
+  },
+  {
+   "id": "p85",
+   "name": "Вертикальная1",
+   "size": [
+    50,
+    16,
+    1
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b33"
+  },
+  {
+   "id": "p86",
+   "name": "Вертикальная1",
+   "size": [
+    50,
+    16,
+    1
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b34"
+  },
+  {
+   "id": "p87",
+   "name": "Нонаме",
+   "size": [
+    494,
+    178,
+    65
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b36"
+  },
+  {
+   "id": "p88",
+   "name": "Нонаме",
+   "size": [
+    494,
+    178,
+    65
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b38"
+  },
+  {
+   "id": "p89",
+   "name": "5 Фасад",
+   "size": [
+    598,
+    377,
+    18
+   ],
+   "kind": "panel",
+   "material": "NCS 3010-Y30R",
+   "block": "b27"
+  },
+  {
+   "id": "p90",
+   "name": "Ручка-поводок для внутренних ящиков LEGRABOX белый шелк ZI7.0M07 MI/MG V1SW/Г",
+   "size": [
+    40,
+    31,
+    28
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b39"
+  },
+  {
+   "id": "p91",
+   "name": "Нонаме",
+   "size": [
+    494,
+    242,
+    65
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b42"
+  },
+  {
+   "id": "p92",
+   "name": "Нонаме",
+   "size": [
+    494,
+    242,
+    65
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b43"
+  },
+  {
+   "id": "p93",
+   "name": "Направляющая LEGRABOX Л 500 40 кг.",
+   "size": [
+    568,
+    498,
+    49
+   ],
+   "kind": "hardware",
+   "material": "Пластик серый RAL 7037, Металл",
+   "block": "b40"
+  },
+  {
+   "id": "p94",
+   "name": "Полик",
+   "size": [
+    533,
+    490,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b40"
+  },
+  {
+   "id": "p95",
+   "name": "Задняя ст.",
+   "size": [
+    530,
+    212,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b40"
+  },
+  {
+   "id": "p96",
+   "name": "Нонаме",
+   "size": [
+    210,
+    17,
+    17
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b45"
+  },
+  {
+   "id": "p97",
+   "name": "Нонаме",
+   "size": [
+    210,
+    17,
+    17
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b46"
+  },
+  {
+   "id": "p98",
+   "name": "Крепление фасада LEGRABOX Ф EXPANDO",
+   "size": [
+    200,
+    18,
+    7
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b40"
+  },
+  {
+   "id": "p99",
+   "name": "Крепление фасада LEGRABOX Ф EXPANDO",
+   "size": [
+    200,
+    18,
+    7
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b40"
+  },
+  {
+   "id": "p100",
+   "name": "5 Фасад",
+   "size": [
+    598,
+    376,
+    18
+   ],
+   "kind": "panel",
+   "material": "NCS 3010-Y30R",
+   "block": "b40"
+  },
+  {
+   "id": "p101",
+   "name": "Направляющая LEGRABOX Л 500 40 кг.",
+   "size": [
+    568,
+    498,
+    49
+   ],
+   "kind": "hardware",
+   "material": "Пластик серый RAL 7037, Металл",
+   "block": "b47"
+  },
+  {
+   "id": "p102",
+   "name": "Полик",
+   "size": [
+    533,
+    490,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b47"
+  },
+  {
+   "id": "p103",
+   "name": "Задняя ст.",
+   "size": [
+    530,
+    63,
+    16
+   ],
+   "kind": "facade",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b47"
+  },
+  {
+   "id": "p104",
+   "name": "Нонаме",
+   "size": [
+    61,
+    17,
+    17
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b50"
+  },
+  {
+   "id": "p105",
+   "name": "Нонаме",
+   "size": [
+    61,
+    17,
+    17
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b51"
+  },
+  {
+   "id": "p106",
+   "name": "Нонаме",
+   "size": [
+    100,
+    58,
+    13
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b53"
+  },
+  {
+   "id": "p107",
+   "name": "Нонаме",
+   "size": [
+    100,
+    58,
+    13
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b54"
+  },
+  {
+   "id": "p108",
+   "name": "Профиль 3",
+   "size": [
+    442,
+    98,
+    19
+   ],
+   "kind": "hardware",
+   "material": "Металл",
+   "block": "b47"
+  },
+  {
+   "id": "p109",
+   "name": "Нонаме",
+   "size": [
+    494,
+    91,
+    65
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b55"
+  },
+  {
+   "id": "p110",
+   "name": "Нонаме",
+   "size": [
+    494,
+    91,
+    65
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b56"
+  },
+  {
+   "id": "p111",
+   "name": "4.3 Крыша",
+   "size": [
+    568,
+    100,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b25"
+  },
+  {
+   "id": "p112",
+   "name": "4.4 Полка",
+   "size": [
+    568,
+    70,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b25"
+  },
+  {
+   "id": "p113",
+   "name": "4.5 Дно",
+   "size": [
+    568,
+    536,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b25"
+  },
+  {
+   "id": "p114",
+   "name": "4.6 Задняя стенка",
+   "size": [
+    765,
+    576,
+    3
+   ],
+   "kind": "panel",
+   "material": "K101 Белый Фасадный",
+   "block": "b25"
+  },
+  {
+   "id": "p115",
+   "name": "5.1 Дно",
+   "size": [
+    536,
+    268,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b57"
+  },
+  {
+   "id": "p116",
+   "name": "5.2 Боковина правая",
+   "size": [
+    778,
+    536,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b57"
+  },
+  {
+   "id": "p117",
+   "name": "5.3 Боковина левая",
+   "size": [
+    778,
+    536,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b57"
+  },
+  {
+   "id": "p118",
+   "name": "5.4 Фасад",
+   "size": [
+    753,
+    299,
+    18
+   ],
+   "kind": "panel",
+   "material": "NCS 3010-Y30R",
+   "block": "b57"
+  },
+  {
+   "id": "p119",
+   "name": "Опора кухонная CAMAR Х 100 мм. левая",
+   "size": [
+    100,
+    65,
+    58
+   ],
+   "kind": "hardware",
+   "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
+   "block": "b58"
+  },
+  {
+   "id": "p120",
+   "name": "Опора кухонная CAMAR Х 100 мм. правая",
+   "size": [
+    100,
+    65,
+    58
+   ],
+   "kind": "hardware",
+   "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
+   "block": "b58"
+  },
+  {
+   "id": "p121",
+   "name": "Опора кухонная CAMAR Х 100 мм. клипса DSP левая",
+   "size": [
+    100,
+    65,
+    58
+   ],
+   "kind": "hardware",
+   "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
+   "block": "b58"
+  },
+  {
+   "id": "p122",
+   "name": "Опора кухонная CAMAR Х 100 мм. клипса DSP правая",
+   "size": [
+    100,
+    65,
+    58
+   ],
+   "kind": "hardware",
+   "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
+   "block": "b58"
+  },
+  {
+   "id": "p123",
+   "name": "5.5 Задняя стенка",
+   "size": [
+    765,
+    276,
+    3
+   ],
+   "kind": "panel",
+   "material": "K101 Белый Фасадный",
+   "block": "b57"
+  },
+  {
+   "id": "p124",
+   "name": "5.6 Крыша",
+   "size": [
+    268,
+    100,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b57"
+  },
+  {
+   "id": "p125",
+   "name": "5.7 Полка",
+   "size": [
+    268,
+    70,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b57"
+  },
+  {
+   "id": "p126",
+   "name": "Нонаме",
+   "size": [
+    755,
+    598,
+    520
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b61"
+  },
+  {
+   "id": "p127",
+   "name": "Нонаме",
+   "size": [
+    715,
+    598,
+    30
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b61"
+  },
+  {
+   "id": "p128",
+   "name": "Нонаме",
+   "size": [
+    598,
+    40,
+    30
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b61"
+  },
+  {
+   "id": "p129",
+   "name": "Нонаме",
+   "size": [
+    60,
+    40,
+    40
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b61"
+  },
+  {
+   "id": "p130",
+   "name": "Нонаме",
+   "size": [
+    60,
+    40,
+    40
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b61"
+  },
+  {
+   "id": "p131",
+   "name": "Нонаме",
+   "size": [
+    60,
+    40,
+    40
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b61"
+  },
+  {
+   "id": "p132",
+   "name": "Нонаме",
+   "size": [
+    60,
+    40,
+    40
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b61"
+  },
+  {
+   "id": "p133",
+   "name": "Нонаме",
+   "size": [
+    600,
+    550,
+    60
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b61"
+  },
+  {
+   "id": "p134",
+   "name": "6.1 Фасад",
+   "size": [
+    753,
+    595,
+    18
+   ],
+   "kind": "facade",
+   "material": "NCS 3010-Y30R",
+   "block": "b62"
+  },
+  {
+   "id": "p135",
+   "name": "Нонаме",
+   "size": [
+    600,
+    600,
+    10
+   ],
+   "kind": "facade",
+   "material": null,
+   "block": "b62"
+  },
+  {
+   "id": "p136",
+   "name": "GL2.548A.4200. RU",
+   "size": [
+    2750,
+    48,
+    24
+   ],
+   "kind": "panel",
+   "material": "Металл",
+   "block": "b64"
+  },
+  {
+   "id": "p137",
+   "name": "GOLATIME Универ. крепл. профилей 548А 549А GL.6197.0000.00",
+   "size": [
+    74,
+    50,
+    30
+   ],
+   "kind": "panel",
+   "material": "Пластик белый RAL 9003",
+   "block": "b65"
+  },
+  {
+   "id": "p138",
+   "name": "GOLATIME Универ. крепл. профилей 548А 549А GL.6197.0000.00",
+   "size": [
+    74,
+    50,
+    30
+   ],
+   "kind": "panel",
+   "material": "Пластик белый RAL 9003",
+   "block": "b66"
+  },
+  {
+   "id": "p139",
+   "name": "GOLATIME Универ. крепл. профилей 548А 549А GL.6197.0000.00",
+   "size": [
+    74,
+    50,
+    30
+   ],
+   "kind": "panel",
+   "material": "Пластик белый RAL 9003",
+   "block": "b67"
+  },
+  {
+   "id": "p140",
+   "name": "GOLATIME Универ. крепл. профилей 548А 549А GL.6197.0000.00",
+   "size": [
+    74,
+    50,
+    30
+   ],
+   "kind": "panel",
+   "material": "Пластик белый RAL 9003",
+   "block": "b68"
+  },
+  {
+   "id": "p141",
+   "name": "GOLATIME Универ. крепл. профилей 548А 549А GL.6197.0000.00",
+   "size": [
+    74,
+    50,
+    30
+   ],
+   "kind": "panel",
+   "material": "Пластик белый RAL 9003",
+   "block": "b69"
+  },
+  {
+   "id": "p142",
+   "name": "GOLATIME Универ. крепл. профилей 548А 549А GL.6197.0000.00",
+   "size": [
+    74,
+    50,
+    30
+   ],
+   "kind": "panel",
+   "material": "Пластик белый RAL 9003",
+   "block": "b70"
+  },
+  {
+   "id": "p143",
+   "name": "GOLATIME Универ. крепл. профилей 548А 549А GL.6197.0000.00",
+   "size": [
+    74,
+    50,
+    30
+   ],
+   "kind": "panel",
+   "material": "Пластик белый RAL 9003",
+   "block": "b71"
+  },
+  {
+   "id": "p144",
+   "name": "GOLATIME Универ. крепл. профилей 548А 549А GL.6197.0000.00",
+   "size": [
+    74,
+    50,
+    30
+   ],
+   "kind": "panel",
+   "material": "Пластик белый RAL 9003",
+   "block": "b72"
+  },
+  {
+   "id": "p145",
+   "name": "7.1 Боковина левая",
+   "size": [
+    700,
+    352,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b74"
+  },
+  {
+   "id": "p146",
+   "name": "7.2 Боковина правая",
+   "size": [
+    700,
+    352,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b74"
+  },
+  {
+   "id": "p147",
+   "name": "7.3 Крыша",
+   "size": [
+    860,
+    332,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b74"
+  },
+  {
+   "id": "p148",
+   "name": "7.4 Дно",
+   "size": [
+    860,
+    319,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b74"
+  },
+  {
+   "id": "p149",
+   "name": "7.5 Перегородка",
+   "size": [
+    433,
+    255,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b74"
+  },
+  {
+   "id": "p150",
+   "name": "7.6 Перегородка",
+   "size": [
+    433,
+    255,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b74"
+  },
+  {
+   "id": "p151",
+   "name": "7.7 Стойка",
+   "size": [
+    351,
+    219,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b74"
+  },
+  {
+   "id": "p152",
+   "name": "7.8 Стойка",
+   "size": [
+    351,
+    219,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b74"
+  },
+  {
+   "id": "p153",
+   "name": "Петля ",
+   "size": [
+    569,
+    81,
+    37
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b75"
+  },
+  {
+   "id": "p154",
+   "name": "Ответная планка петли",
+   "size": [
+    565,
+    42,
+    8
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b75"
+  },
+  {
+   "id": "p155",
+   "name": "8.1 Фасад",
+   "size": [
+    700,
+    443,
+    18
+   ],
+   "kind": "facade",
+   "material": "NCS 3010-Y30R",
+   "block": "b75"
+  },
+  {
+   "id": "p156",
+   "name": "9.1 Фасад",
+   "size": [
+    700,
+    444,
+    18
+   ],
+   "kind": "facade",
+   "material": "NCS 3010-Y30R",
+   "block": "b76"
+  },
+  {
+   "id": "p157",
+   "name": "Петля ",
+   "size": [
+    569,
+    81,
+    37
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b76"
+  },
+  {
+   "id": "p158",
+   "name": "Ответная планка петли",
+   "size": [
+    565,
+    42,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b76"
+  },
+  {
+   "id": "p159",
+   "name": "7.9 Царга передняя",
+   "size": [
+    433,
+    398,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b74"
+  },
+  {
+   "id": "p160",
+   "name": "7.10 Царга передняя",
+   "size": [
+    600,
+    219,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b74"
+  },
+  {
+   "id": "p161",
+   "name": "7.11 Полка",
+   "size": [
+    860,
+    351,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b74"
+  },
+  {
+   "id": "p162",
+   "name": "7.12 Задняя стенка",
+   "size": [
+    452,
+    322,
+    3
+   ],
+   "kind": "panel",
+   "material": "K101 Белый Фасадный",
+   "block": "b74"
+  },
+  {
+   "id": "p163",
+   "name": "7.13 Задняя стенка",
+   "size": [
+    452,
+    156,
+    3
+   ],
+   "kind": "panel",
+   "material": "K101 Белый Фасадный",
+   "block": "b74"
+  },
+  {
+   "id": "p164",
+   "name": "7.14 Задняя стенка",
+   "size": [
+    227,
+    122,
+    3
+   ],
+   "kind": "panel",
+   "material": "K101 Белый Фасадный",
+   "block": "b74"
+  },
+  {
+   "id": "p165",
+   "name": "7.14 Задняя стенка",
+   "size": [
+    227,
+    122,
+    3
+   ],
+   "kind": "panel",
+   "material": "K101 Белый Фасадный",
+   "block": "b74"
+  },
+  {
+   "id": "p166",
+   "name": "Профиль 4",
+   "size": [
+    52,
+    25,
+    1
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b79"
+  },
+  {
+   "id": "p167",
+   "name": "Профиль 5",
+   "size": [
+    63,
+    52,
+    11
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b80"
+  },
+  {
+   "id": "p168",
+   "name": "Профиль 7",
+   "size": [
+    62,
+    49,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b80"
+  },
+  {
+   "id": "p169",
+   "name": "Профиль 6",
+   "size": [
+    42,
+    10,
+    10
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b81"
+  },
+  {
+   "id": "p170",
+   "name": "Профиль 7",
+   "size": [
+    62,
+    49,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b81"
+  },
+  {
+   "id": "p171",
+   "name": "Профиль 2",
+   "size": [
+    18,
+    15,
+    10
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b82"
+  },
+  {
+   "id": "p172",
+   "name": "Профиль 8",
+   "size": [
+    10,
+    6,
+    5
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b82"
+  },
+  {
+   "id": "p173",
+   "name": "Профиль 5",
+   "size": [
+    63,
+    52,
+    11
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b85"
+  },
+  {
+   "id": "p174",
+   "name": "Профиль 7",
+   "size": [
+    62,
+    49,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b85"
+  },
+  {
+   "id": "p175",
+   "name": "Профиль 4",
+   "size": [
+    52,
+    25,
+    1
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b84"
+  },
+  {
+   "id": "p176",
+   "name": "Профиль 2",
+   "size": [
+    18,
+    15,
+    10
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b87"
+  },
+  {
+   "id": "p177",
+   "name": "Профиль 8",
+   "size": [
+    10,
+    6,
+    5
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b87"
+  },
+  {
+   "id": "p178",
+   "name": "Профиль 7",
+   "size": [
+    62,
+    49,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b86"
+  },
+  {
+   "id": "p179",
+   "name": "Профиль 6",
+   "size": [
+    42,
+    10,
+    10
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b86"
+  },
+  {
+   "id": "p180",
+   "name": "Защелка роликовая 3132NI — левая боковина",
+   "size": [
+    38,
+    27,
+    12
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b74"
+  },
+  {
+   "id": "p181",
+   "name": "Защелка роликовая 3132NI — левая боковина",
+   "size": [
+    38,
+    27,
+    12
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b74"
+  },
+  {
+   "id": "p182",
+   "name": "Защелка роликовая 3132NI — под крышку",
+   "size": [
+    38,
+    27,
+    12
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b74"
+  },
+  {
+   "id": "p183",
+   "name": "Защелка роликовая 3132NI — под крышку",
+   "size": [
+    38,
+    27,
+    12
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b74"
+  },
+  {
+   "id": "p184",
+   "name": "Защелка роликовая 3132NI — под крышку",
+   "size": [
+    38,
+    27,
+    12
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b74"
+  },
+  {
+   "id": "p185",
+   "name": "Защелка роликовая 3132NI — под крышку",
+   "size": [
+    38,
+    27,
+    12
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b74"
+  },
+  {
+   "id": "p186",
+   "name": "Защелка роликовая 3132NI — правая боковина",
+   "size": [
+    38,
+    27,
+    12
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b74"
+  },
+  {
+   "id": "p187",
+   "name": "Защелка роликовая 3132NI — правая боковина",
+   "size": [
+    38,
+    27,
+    12
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b74"
+  },
+  {
+   "id": "p188",
+   "name": "10.1 Стойка",
+   "size": [
+    701,
+    204,
+    18
+   ],
+   "kind": "panel",
+   "material": "NCS 3010-Y30R",
+   "block": "b88"
+  },
+  {
+   "id": "p189",
+   "name": "10.2 Боковина правая",
+   "size": [
+    700,
+    352,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b88"
+  },
+  {
+   "id": "p190",
+   "name": "10.3 Крыша",
+   "size": [
+    352,
+    134,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b88"
+  },
+  {
+   "id": "p191",
+   "name": "10.4 Дно",
+   "size": [
+    352,
+    134,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b88"
+  },
+  {
+   "id": "p192",
+   "name": "Профиль 4",
+   "size": [
+    52,
+    25,
+    1
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b91"
+  },
+  {
+   "id": "p193",
+   "name": "Профиль 5",
+   "size": [
+    63,
+    52,
+    11
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b92"
+  },
+  {
+   "id": "p194",
+   "name": "Профиль 7",
+   "size": [
+    62,
+    49,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b92"
+  },
+  {
+   "id": "p195",
+   "name": "Профиль 6",
+   "size": [
+    42,
+    10,
+    10
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b93"
+  },
+  {
+   "id": "p196",
+   "name": "Профиль 7",
+   "size": [
+    62,
+    49,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b93"
+  },
+  {
+   "id": "p197",
+   "name": "Профиль 2",
+   "size": [
+    18,
+    15,
+    10
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b94"
+  },
+  {
+   "id": "p198",
+   "name": "Профиль 8",
+   "size": [
+    10,
+    6,
+    5
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b94"
+  },
+  {
+   "id": "p199",
+   "name": "10.5 Боковина торцевая",
+   "size": [
+    700,
+    168,
+    166
+   ],
+   "kind": "panel",
+   "material": "NCS 3010-Y30R",
+   "block": "b88"
+  },
+  {
+   "id": "p200",
+   "name": "11.1 Крыша",
+   "size": [
+    352,
+    134,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b95"
+  },
+  {
+   "id": "p201",
+   "name": "11.2 Дно",
+   "size": [
+    352,
+    134,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b95"
+  },
+  {
+   "id": "p202",
+   "name": "11.3 Боковина левая",
+   "size": [
+    700,
+    352,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b95"
+  },
+  {
+   "id": "p203",
+   "name": "11.4 Стойка",
+   "size": [
+    701,
+    204,
+    18
+   ],
+   "kind": "panel",
+   "material": "NCS 3010-Y30R",
+   "block": "b95"
+  },
+  {
+   "id": "p204",
+   "name": "Профиль 4",
+   "size": [
+    52,
+    25,
+    1
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b98"
+  },
+  {
+   "id": "p205",
+   "name": "Профиль 5",
+   "size": [
+    63,
+    52,
+    11
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b99"
+  },
+  {
+   "id": "p206",
+   "name": "Профиль 7",
+   "size": [
+    62,
+    49,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b99"
+  },
+  {
+   "id": "p207",
+   "name": "Профиль 6",
+   "size": [
+    42,
+    10,
+    10
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b100"
+  },
+  {
+   "id": "p208",
+   "name": "Профиль 7",
+   "size": [
+    62,
+    49,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b100"
+  },
+  {
+   "id": "p209",
+   "name": "Профиль 2",
+   "size": [
+    18,
+    15,
+    10
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b101"
+  },
+  {
+   "id": "p210",
+   "name": "Профиль 8",
+   "size": [
+    10,
+    6,
+    5
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b101"
+  },
+  {
+   "id": "p211",
+   "name": "Профиль 3",
+   "size": [
+    2080,
+    37,
+    6
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b103"
+  },
+  {
+   "id": "p212",
+   "name": "Профиль 5",
+   "size": [
+    63,
+    52,
+    11
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b105"
+  },
+  {
+   "id": "p213",
+   "name": "Профиль 7",
+   "size": [
+    62,
+    49,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b105"
+  },
+  {
+   "id": "p214",
+   "name": "Профиль 4",
+   "size": [
+    52,
+    25,
+    1
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b104"
+  },
+  {
+   "id": "p215",
+   "name": "Профиль 2",
+   "size": [
+    18,
+    15,
+    10
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b107"
+  },
+  {
+   "id": "p216",
+   "name": "Профиль 8",
+   "size": [
+    10,
+    6,
+    5
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b107"
+  },
+  {
+   "id": "p217",
+   "name": "Профиль 7",
+   "size": [
+    62,
+    49,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b106"
+  },
+  {
+   "id": "p218",
+   "name": "Профиль 6",
+   "size": [
+    42,
+    10,
+    10
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b106"
+  },
+  {
+   "id": "p219",
+   "name": "11.5 Боковина торцевая",
+   "size": [
+    700,
+    168,
+    166
+   ],
+   "kind": "panel",
+   "material": "NCS 3010-Y30R",
+   "block": "b95"
+  },
+  {
+   "id": "p220",
+   "name": "GL3.131.729.3000. ...",
+   "size": [
+    1784,
+    43,
+    17
+   ],
+   "kind": "panel",
+   "material": "Металл",
+   "block": "b108"
+  },
+  {
+   "id": "p221",
+   "name": "Лента 8мм",
+   "size": [
+    1784,
+    8,
+    1
+   ],
+   "kind": "panel",
+   "material": "Металл",
+   "block": "b108"
+  },
+  {
+   "id": "p222",
+   "name": "Рассеиватель LSPA-DIF1.1/F...",
+   "size": [
+    1784,
+    13,
+    5
+   ],
+   "kind": "panel",
+   "material": "Металл",
+   "block": "b108"
+  },
+  {
+   "id": "p223",
+   "name": "12.1 Боковина левая",
+   "size": [
+    700,
+    352,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b109"
+  },
+  {
+   "id": "p224",
+   "name": "13.1 Фасад",
+   "size": [
+    700,
+    443,
+    18
+   ],
+   "kind": "facade",
+   "material": "NCS 3010-Y30R",
+   "block": "b110"
+  },
+  {
+   "id": "p225",
+   "name": "Петля ",
+   "size": [
+    569,
+    81,
+    37
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b110"
+  },
+  {
+   "id": "p226",
+   "name": "Ответная планка петли",
+   "size": [
+    565,
+    42,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b110"
+  },
+  {
+   "id": "p227",
+   "name": "12.2 Дно",
+   "size": [
+    860,
+    319,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b109"
+  },
+  {
+   "id": "p228",
+   "name": "12.3 Крыша",
+   "size": [
+    860,
+    332,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b109"
+  },
+  {
+   "id": "p229",
+   "name": "Профиль 4",
+   "size": [
+    52,
+    25,
+    1
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b113"
+  },
+  {
+   "id": "p230",
+   "name": "Профиль 5",
+   "size": [
+    63,
+    52,
+    11
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b114"
+  },
+  {
+   "id": "p231",
+   "name": "Профиль 7",
+   "size": [
+    62,
+    49,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b114"
+  },
+  {
+   "id": "p232",
+   "name": "Профиль 6",
+   "size": [
+    42,
+    10,
+    10
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b115"
+  },
+  {
+   "id": "p233",
+   "name": "Профиль 7",
+   "size": [
+    62,
+    49,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b115"
+  },
+  {
+   "id": "p234",
+   "name": "Профиль 2",
+   "size": [
+    18,
+    15,
+    10
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b116"
+  },
+  {
+   "id": "p235",
+   "name": "Профиль 8",
+   "size": [
+    10,
+    6,
+    5
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b116"
+  },
+  {
+   "id": "p236",
+   "name": "12.4 Задняя стенка",
+   "size": [
+    868,
+    687,
+    3
+   ],
+   "kind": "panel",
+   "material": "K101 Белый Фасадный",
+   "block": "b109"
+  },
+  {
+   "id": "p237",
+   "name": "12.5 Боковина правая",
+   "size": [
+    700,
+    352,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b109"
+  },
+  {
+   "id": "p238",
+   "name": "14.1 Фасад",
+   "size": [
+    700,
+    444,
+    18
+   ],
+   "kind": "facade",
+   "material": "NCS 3010-Y30R",
+   "block": "b117"
+  },
+  {
+   "id": "p239",
+   "name": "Петля ",
+   "size": [
+    569,
+    81,
+    37
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b117"
+  },
+  {
+   "id": "p240",
+   "name": "Ответная планка петли",
+   "size": [
+    565,
+    42,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b117"
+  },
+  {
+   "id": "p241",
+   "name": "Профиль 5",
+   "size": [
+    63,
+    52,
+    11
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b121"
+  },
+  {
+   "id": "p242",
+   "name": "Профиль 7",
+   "size": [
+    62,
+    49,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b121"
+  },
+  {
+   "id": "p243",
+   "name": "Профиль 4",
+   "size": [
+    52,
+    25,
+    1
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b120"
+  },
+  {
+   "id": "p244",
+   "name": "Профиль 2",
+   "size": [
+    18,
+    15,
+    10
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b123"
+  },
+  {
+   "id": "p245",
+   "name": "Профиль 8",
+   "size": [
+    10,
+    6,
+    5
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b123"
+  },
+  {
+   "id": "p246",
+   "name": "Профиль 7",
+   "size": [
+    62,
+    49,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b122"
+  },
+  {
+   "id": "p247",
+   "name": "Профиль 6",
+   "size": [
+    42,
+    10,
+    10
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b122"
+  },
+  {
+   "id": "p248",
+   "name": "Релинг профил",
+   "size": [
+    843,
+    272,
+    12
+   ],
+   "kind": "panel",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b125"
+  },
+  {
+   "id": "p249",
+   "name": "Пласмасса",
+   "size": [
+    272,
+    44,
+    24
+   ],
+   "kind": "panel",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b125"
+  },
+  {
+   "id": "p250",
+   "name": "Пласмасса",
+   "size": [
+    272,
+    44,
+    24
+   ],
+   "kind": "panel",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b125"
+  },
+  {
+   "id": "p251",
+   "name": "Пласмасса",
+   "size": [
+    272,
+    44,
+    24
+   ],
+   "kind": "panel",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b125"
+  },
+  {
+   "id": "p252",
+   "name": "Пласмасса",
+   "size": [
+    272,
+    44,
+    24
+   ],
+   "kind": "panel",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b125"
+  },
+  {
+   "id": "p253",
+   "name": "Сушка Для Посуды Двойная С Поддоном - 900 мм С-5162-А",
+   "size": [
+    843,
+    237,
+    63
+   ],
+   "kind": "panel",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b125"
+  },
+  {
+   "id": "p254",
+   "name": "Сетка",
+   "size": [
+    843,
+    239,
+    27
+   ],
+   "kind": "panel",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b125"
+  },
+  {
+   "id": "p255",
+   "name": "Профиль",
+   "size": [
+    838,
+    247,
+    2
+   ],
+   "kind": "hardware",
+   "material": "Стекло",
+   "block": "b126"
+  },
+  {
+   "id": "p256",
+   "name": "Тело по траектории",
+   "size": [
+    801,
+    190,
+    10
+   ],
+   "kind": "panel",
+   "material": "Стекло",
+   "block": "b126"
+  },
+  {
+   "id": "p257",
+   "name": "Профиль",
+   "size": [
+    788,
+    177,
+    3
+   ],
+   "kind": "hardware",
+   "material": "Стекло",
+   "block": "b126"
+  },
+  {
+   "id": "p258",
+   "name": "15.1 Стойка",
+   "size": [
+    600,
+    204,
+    18
+   ],
+   "kind": "panel",
+   "material": "NCS 3010-Y30R",
+   "block": "b128"
+  },
+  {
+   "id": "p259",
+   "name": "16.1 Фасад",
+   "size": [
+    599,
+    443,
+    18
+   ],
+   "kind": "facade",
+   "material": "NCS 3010-Y30R",
+   "block": "b129"
+  },
+  {
+   "id": "p260",
+   "name": "Петля Blum CLIP top BLUMOTION",
+   "size": [
+    441,
+    79,
+    42
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b129"
+  },
+  {
+   "id": "p261",
+   "name": "Ответная планка петли",
+   "size": [
+    437,
+    42,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b129"
+  },
+  {
+   "id": "p262",
+   "name": "15.2 Боковина правая",
+   "size": [
+    600,
+    352,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b128"
+  },
+  {
+   "id": "p263",
+   "name": "15.3 Дно",
+   "size": [
+    580,
+    352,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b128"
+  },
+  {
+   "id": "p264",
+   "name": "15.4 Крыша",
+   "size": [
+    580,
+    332,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b128"
+  },
+  {
+   "id": "p265",
+   "name": "15.5 Боковина левая",
+   "size": [
+    568,
+    352,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b128"
+  },
+  {
+   "id": "p266",
+   "name": "15.6 Задняя стенка",
+   "size": [
+    587,
+    438,
+    3
+   ],
+   "kind": "panel",
+   "material": "K101 Белый Фасадный",
+   "block": "b128"
+  },
+  {
+   "id": "p267",
+   "name": "Профиль 4",
+   "size": [
+    52,
+    25,
+    1
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b132"
+  },
+  {
+   "id": "p268",
+   "name": "Профиль 5",
+   "size": [
+    63,
+    52,
+    11
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b133"
+  },
+  {
+   "id": "p269",
+   "name": "Профиль 7",
+   "size": [
+    62,
+    49,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b133"
+  },
+  {
+   "id": "p270",
+   "name": "Профиль 6",
+   "size": [
+    42,
+    10,
+    10
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b134"
+  },
+  {
+   "id": "p271",
+   "name": "Профиль 7",
+   "size": [
+    62,
+    49,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b134"
+  },
+  {
+   "id": "p272",
+   "name": "Профиль 2",
+   "size": [
+    18,
+    15,
+    10
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b135"
+  },
+  {
+   "id": "p273",
+   "name": "Профиль 8",
+   "size": [
+    10,
+    6,
+    5
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b135"
+  },
+  {
+   "id": "p274",
+   "name": "Профиль 5",
+   "size": [
+    63,
+    52,
+    11
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b138"
+  },
+  {
+   "id": "p275",
+   "name": "Профиль 7",
+   "size": [
+    62,
+    49,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b138"
+  },
+  {
+   "id": "p276",
+   "name": "Профиль 4",
+   "size": [
+    52,
+    25,
+    1
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b137"
+  },
+  {
+   "id": "p277",
+   "name": "Профиль 2",
+   "size": [
+    18,
+    15,
+    10
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b140"
+  },
+  {
+   "id": "p278",
+   "name": "Профиль 8",
+   "size": [
+    10,
+    6,
+    5
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b140"
+  },
+  {
+   "id": "p279",
+   "name": "Профиль 7",
+   "size": [
+    62,
+    49,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b139"
+  },
+  {
+   "id": "p280",
+   "name": "Профиль 6",
+   "size": [
+    42,
+    10,
+    10
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b139"
+  },
+  {
+   "id": "p281",
+   "name": "15.7 Полка",
+   "size": [
+    430,
+    329,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b128"
+  },
+  {
+   "id": "p282",
+   "name": "15.8 Боковина торцевая",
+   "size": [
+    599,
+    168,
+    166
+   ],
+   "kind": "panel",
+   "material": "NCS 3010-Y30R",
+   "block": "b128"
+  },
+  {
+   "id": "p283",
+   "name": "17.1 Боковина левая",
+   "size": [
+    600,
+    352,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b141"
+  },
+  {
+   "id": "p284",
+   "name": "17.2 Боковина правая",
+   "size": [
+    600,
+    352,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b141"
+  },
+  {
+   "id": "p285",
+   "name": "17.3 Крыша",
+   "size": [
+    414,
+    332,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b141"
+  },
+  {
+   "id": "p286",
+   "name": "18.1 Фасад",
+   "size": [
+    599,
+    444,
+    18
+   ],
+   "kind": "facade",
+   "material": "NCS 3010-Y30R",
+   "block": "b142"
+  },
+  {
+   "id": "p287",
+   "name": "Петля ",
+   "size": [
+    473,
+    81,
+    37
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b142"
+  },
+  {
+   "id": "p288",
+   "name": "Ответная планка петли",
+   "size": [
+    469,
+    42,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b142"
+  },
+  {
+   "id": "p289",
+   "name": "17.4 Дно",
+   "size": [
+    414,
+    352,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b141"
+  },
+  {
+   "id": "p290",
+   "name": "17.5 Полка",
+   "size": [
+    414,
+    329,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b141"
+  },
+  {
+   "id": "p291",
+   "name": "17.6 Задняя стенка",
+   "size": [
+    587,
+    422,
+    3
+   ],
+   "kind": "panel",
+   "material": "K101 Белый Фасадный",
+   "block": "b141"
+  },
+  {
+   "id": "p292",
+   "name": "Профиль 4",
+   "size": [
+    52,
+    25,
+    1
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b145"
+  },
+  {
+   "id": "p293",
+   "name": "Профиль 5",
+   "size": [
+    63,
+    52,
+    11
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b146"
+  },
+  {
+   "id": "p294",
+   "name": "Профиль 7",
+   "size": [
+    62,
+    49,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b146"
+  },
+  {
+   "id": "p295",
+   "name": "Профиль 6",
+   "size": [
+    42,
+    10,
+    10
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b147"
+  },
+  {
+   "id": "p296",
+   "name": "Профиль 7",
+   "size": [
+    62,
+    49,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b147"
+  },
+  {
+   "id": "p297",
+   "name": "Профиль 2",
+   "size": [
+    18,
+    15,
+    10
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b148"
+  },
+  {
+   "id": "p298",
+   "name": "Профиль 8",
+   "size": [
+    10,
+    6,
+    5
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b148"
+  },
+  {
+   "id": "p299",
+   "name": "Профиль 5",
+   "size": [
+    63,
+    52,
+    11
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b151"
+  },
+  {
+   "id": "p300",
+   "name": "Профиль 7",
+   "size": [
+    62,
+    49,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b151"
+  },
+  {
+   "id": "p301",
+   "name": "Профиль 4",
+   "size": [
+    52,
+    25,
+    1
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b150"
+  },
+  {
+   "id": "p302",
+   "name": "Профиль 2",
+   "size": [
+    18,
+    15,
+    10
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b153"
+  },
+  {
+   "id": "p303",
+   "name": "Профиль 8",
+   "size": [
+    10,
+    6,
+    5
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b153"
+  },
+  {
+   "id": "p304",
+   "name": "Профиль 7",
+   "size": [
+    62,
+    49,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b152"
+  },
+  {
+   "id": "p305",
+   "name": "Профиль 6",
+   "size": [
+    42,
+    10,
+    10
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b152"
+  },
+  {
+   "id": "p306",
+   "name": "19.1 Стойка",
+   "size": [
+    600,
+    204,
+    18
+   ],
+   "kind": "panel",
+   "material": "NCS 3010-Y30R",
+   "block": "b154"
+  },
+  {
+   "id": "p307",
+   "name": "20.1 Фасад",
+   "size": [
+    599,
+    443,
+    18
+   ],
+   "kind": "facade",
+   "material": "NCS 3010-Y30R",
+   "block": "b155"
+  },
+  {
+   "id": "p308",
+   "name": "Петля Blum CLIP top BLUMOTION",
+   "size": [
+    441,
+    79,
+    42
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b155"
+  },
+  {
+   "id": "p309",
+   "name": "Ответная планка петли",
+   "size": [
+    437,
+    42,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b155"
+  },
+  {
+   "id": "p310",
+   "name": "19.2 Крыша",
+   "size": [
+    580,
+    332,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b154"
+  },
+  {
+   "id": "p311",
+   "name": "19.3 Боковина торцевая",
+   "size": [
+    599,
+    168,
+    166
+   ],
+   "kind": "panel",
+   "material": "NCS 3010-Y30R",
+   "block": "b154"
+  },
+  {
+   "id": "p312",
+   "name": "19.4 Боковина правая",
+   "size": [
+    568,
+    352,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b154"
+  },
+  {
+   "id": "p313",
+   "name": "19.5 Боковина левая",
+   "size": [
+    600,
+    352,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b154"
+  },
+  {
+   "id": "p314",
+   "name": "19.6 Дно",
+   "size": [
+    580,
+    352,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b154"
+  },
+  {
+   "id": "p315",
+   "name": "19.7 Полка",
+   "size": [
+    430,
+    329,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b154"
+  },
+  {
+   "id": "p316",
+   "name": "Профиль 4",
+   "size": [
+    52,
+    25,
+    1
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b158"
+  },
+  {
+   "id": "p317",
+   "name": "Профиль 5",
+   "size": [
+    63,
+    52,
+    11
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b159"
+  },
+  {
+   "id": "p318",
+   "name": "Профиль 7",
+   "size": [
+    62,
+    49,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b159"
+  },
+  {
+   "id": "p319",
+   "name": "Профиль 6",
+   "size": [
+    42,
+    10,
+    10
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b160"
+  },
+  {
+   "id": "p320",
+   "name": "Профиль 7",
+   "size": [
+    62,
+    49,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b160"
+  },
+  {
+   "id": "p321",
+   "name": "Профиль 2",
+   "size": [
+    18,
+    15,
+    10
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b161"
+  },
+  {
+   "id": "p322",
+   "name": "Профиль 8",
+   "size": [
+    10,
+    6,
+    5
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b161"
+  },
+  {
+   "id": "p323",
+   "name": "Профиль 3",
+   "size": [
+    1908,
+    37,
+    6
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b163"
+  },
+  {
+   "id": "p324",
+   "name": "Профиль 5",
+   "size": [
+    63,
+    52,
+    11
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b165"
+  },
+  {
+   "id": "p325",
+   "name": "Профиль 7",
+   "size": [
+    62,
+    49,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b165"
+  },
+  {
+   "id": "p326",
+   "name": "Профиль 4",
+   "size": [
+    52,
+    25,
+    1
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b164"
+  },
+  {
+   "id": "p327",
+   "name": "Профиль 2",
+   "size": [
+    18,
+    15,
+    10
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b167"
+  },
+  {
+   "id": "p328",
+   "name": "Профиль 8",
+   "size": [
+    10,
+    6,
+    5
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b167"
+  },
+  {
+   "id": "p329",
+   "name": "Профиль 7",
+   "size": [
+    62,
+    49,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b166"
+  },
+  {
+   "id": "p330",
+   "name": "Профиль 6",
+   "size": [
+    42,
+    10,
+    10
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b166"
+  },
+  {
+   "id": "p331",
+   "name": "19.8 Задняя стенка",
+   "size": [
+    587,
+    438,
+    3
+   ],
+   "kind": "panel",
+   "material": "K101 Белый Фасадный",
+   "block": "b154"
+  },
+  {
+   "id": "p332",
+   "name": "21.1 Боковина левая",
+   "size": [
+    600,
+    352,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b168"
+  },
+  {
+   "id": "p333",
+   "name": "21.2 Боковина правая",
+   "size": [
+    600,
+    352,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b168"
+  },
+  {
+   "id": "p334",
+   "name": "22.1 Фасад",
+   "size": [
+    599,
+    444,
+    18
+   ],
+   "kind": "facade",
+   "material": "NCS 3010-Y30R",
+   "block": "b169"
+  },
+  {
+   "id": "p335",
+   "name": "Петля ",
+   "size": [
+    473,
+    81,
+    37
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b169"
+  },
+  {
+   "id": "p336",
+   "name": "Ответная планка петли",
+   "size": [
+    469,
+    42,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b169"
+  },
+  {
+   "id": "p337",
+   "name": "21.3 Крыша",
+   "size": [
+    414,
+    332,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b168"
+  },
+  {
+   "id": "p338",
+   "name": "21.4 Перегородка",
+   "size": [
+    568,
+    235,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b168"
+  },
+  {
+   "id": "p339",
+   "name": "21.5 Царга передняя",
+   "size": [
+    568,
+    266,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b168"
+  },
+  {
+   "id": "p340",
+   "name": "21.6 Дно",
+   "size": [
+    414,
+    352,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b168"
+  },
+  {
+   "id": "p341",
+   "name": "21.7 Задняя стенка",
+   "size": [
+    587,
+    422,
+    3
+   ],
+   "kind": "panel",
+   "material": "K101 Белый Фасадный",
+   "block": "b168"
+  },
+  {
+   "id": "p342",
+   "name": "Профиль 4",
+   "size": [
+    52,
+    25,
+    1
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b172"
+  },
+  {
+   "id": "p343",
+   "name": "Профиль 5",
+   "size": [
+    63,
+    52,
+    11
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b173"
+  },
+  {
+   "id": "p344",
+   "name": "Профиль 7",
+   "size": [
+    62,
+    49,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b173"
+  },
+  {
+   "id": "p345",
+   "name": "Профиль 6",
+   "size": [
+    42,
+    10,
+    10
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b174"
+  },
+  {
+   "id": "p346",
+   "name": "Профиль 7",
+   "size": [
+    62,
+    49,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b174"
+  },
+  {
+   "id": "p347",
+   "name": "Профиль 2",
+   "size": [
+    18,
+    15,
+    10
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b175"
+  },
+  {
+   "id": "p348",
+   "name": "Профиль 8",
+   "size": [
+    10,
+    6,
+    5
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b175"
+  },
+  {
+   "id": "p349",
+   "name": "Профиль 5",
+   "size": [
+    63,
+    52,
+    11
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b178"
+  },
+  {
+   "id": "p350",
+   "name": "Профиль 7",
+   "size": [
+    62,
+    49,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b178"
+  },
+  {
+   "id": "p351",
+   "name": "Профиль 4",
+   "size": [
+    52,
+    25,
+    1
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b177"
+  },
+  {
+   "id": "p352",
+   "name": "Профиль 2",
+   "size": [
+    18,
+    15,
+    10
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b180"
+  },
+  {
+   "id": "p353",
+   "name": "Профиль 8",
+   "size": [
+    10,
+    6,
+    5
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b180"
+  },
+  {
+   "id": "p354",
+   "name": "Профиль 7",
+   "size": [
+    62,
+    49,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b179"
+  },
+  {
+   "id": "p355",
+   "name": "Профиль 6",
+   "size": [
+    42,
+    10,
+    10
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b179"
+  },
+  {
+   "id": "p356",
+   "name": "23.1 Боковина правая",
+   "size": [
+    1507,
+    100,
+    18
+   ],
+   "kind": "panel",
+   "material": "NCS 3010-Y30R",
+   "block": "b181"
+  },
+  {
+   "id": "p357",
+   "name": "23.2 Фальш-планка",
+   "size": [
+    348,
+    100,
+    18
+   ],
+   "kind": "panel",
+   "material": "NCS 3010-Y30R",
+   "block": "b181"
+  },
+  {
+   "id": "p358",
+   "name": "Решётка вентиляционная VG-2030 SL 350×68 алюминий серый VG-2030 SL",
+   "size": [
+    350,
+    67,
+    10
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b183"
+  },
+  {
+   "id": "p359",
+   "name": "Решётка вентиляционная VG-2030 SL 350×68 алюминий серый VG-2030 SL",
+   "size": [
+    350,
+    67,
+    10
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b185"
+  },
+  {
+   "id": "p360",
+   "name": "23.3 Царга задняя",
+   "size": [
+    1200,
+    100,
+    18
+   ],
+   "kind": "panel",
+   "material": "NCS 3010-Y30R",
+   "block": "b181"
+  },
+  {
+   "id": "p361",
+   "name": "23.4 Царга задняя",
+   "size": [
+    1632,
+    100,
+    18
+   ],
+   "kind": "panel",
+   "material": "NCS 3010-Y30R",
+   "block": "b181"
+  },
+  {
+   "id": "p362",
+   "name": "24.1 Полка",
+   "size": [
+    568,
+    560,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b187"
+  },
+  {
+   "id": "p363",
+   "name": "24.2 Боковина левая",
+   "size": [
+    1302,
+    580,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b187"
+  },
+  {
+   "id": "p364",
+   "name": "24.3 Стойка",
+   "size": [
+    1902,
+    80,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b187"
+  },
+  {
+   "id": "p365",
+   "name": "24.4 Боковина правая",
+   "size": [
+    1302,
+    580,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b187"
+  },
+  {
+   "id": "p366",
+   "name": "24.5 Фальш-планка",
+   "size": [
+    1902,
+    50,
+    18
+   ],
+   "kind": "panel",
+   "material": "NCS 3010-Y30R",
+   "block": "b187"
+  },
+  {
+   "id": "p367",
+   "name": "24.1 Полка",
+   "size": [
+    568,
+    560,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b187"
+  },
+  {
+   "id": "p368",
+   "name": "24.6 Дно",
+   "size": [
+    580,
+    568,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b187"
+  },
+  {
+   "id": "p369",
+   "name": "Об экт 1",
+   "size": [
+    50,
+    16,
+    5
+   ],
+   "kind": "panel",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b190"
+  },
+  {
+   "id": "p370",
+   "name": "Бау0190416704-меш",
+   "size": [
+    260,
+    91,
+    30
+   ],
+   "kind": "panel",
+   "material": "Пластик серый RAL 7037",
+   "block": "b190"
+  },
+  {
+   "id": "p371",
+   "name": "Об экт 1",
+   "size": [
+    50,
+    16,
+    5
+   ],
+   "kind": "panel",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b191"
+  },
+  {
+   "id": "p372",
+   "name": "Бау0190416704-меш",
+   "size": [
+    260,
+    91,
+    30
+   ],
+   "kind": "panel",
+   "material": "Пластик серый RAL 7037",
+   "block": "b191"
+  },
+  {
+   "id": "p373",
+   "name": "Об экт 1",
+   "size": [
+    50,
+    16,
+    5
+   ],
+   "kind": "panel",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b194"
+  },
+  {
+   "id": "p374",
+   "name": "Бау0190416704-меш",
+   "size": [
+    260,
+    91,
+    30
+   ],
+   "kind": "panel",
+   "material": "Пластик серый RAL 7037",
+   "block": "b194"
+  },
+  {
+   "id": "p375",
+   "name": "Об экт 1",
+   "size": [
+    50,
+    16,
+    5
+   ],
+   "kind": "panel",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b195"
+  },
+  {
+   "id": "p376",
+   "name": "Бау0190416704-меш",
+   "size": [
+    260,
+    91,
+    30
+   ],
+   "kind": "panel",
+   "material": "Пластик серый RAL 7037",
+   "block": "b195"
+  },
+  {
+   "id": "p377",
+   "name": "Бау0190724029-1-меш",
+   "size": [
+    78,
+    20,
+    20
+   ],
+   "kind": "panel",
+   "material": "Металл",
+   "block": "b197"
+  },
+  {
+   "id": "p378",
+   "name": "Бау0190747260-1-меш",
+   "size": [
+    20,
+    20,
+    17
+   ],
+   "kind": "panel",
+   "material": "Металл",
+   "block": "b198"
+  },
+  {
+   "id": "p379",
+   "name": "Бау0190749426-1-меш",
+   "size": [
+    90,
+    24,
+    24
+   ],
+   "kind": "panel",
+   "material": "Металл",
+   "block": "b199"
+  },
+  {
+   "id": "p380",
+   "name": "Бау0190749426-1-меш",
+   "size": [
+    90,
+    24,
+    24
+   ],
+   "kind": "panel",
+   "material": "Металл",
+   "block": "b200"
+  },
+  {
+   "id": "p381",
+   "name": "Бау0185245953-1-меш",
+   "size": [
+    115,
+    16,
+    10
+   ],
+   "kind": "panel",
+   "material": "Металл",
+   "block": "b201"
+  },
+  {
+   "id": "p382",
+   "name": "Бау0185245953-1-меш",
+   "size": [
+    144,
+    43,
+    17
+   ],
+   "kind": "panel",
+   "material": "Металл",
+   "block": "b201"
+  },
+  {
+   "id": "p383",
+   "name": "Бау0185153722-1-меш",
+   "size": [
+    22,
+    16,
+    13
+   ],
+   "kind": "panel",
+   "material": "Металл",
+   "block": "b201"
+  },
+  {
+   "id": "p384",
+   "name": "Бау0185153722-1-меш",
+   "size": [
+    243,
+    32,
+    18
+   ],
+   "kind": "panel",
+   "material": "Металл",
+   "block": "b201"
+  },
+  {
+   "id": "p385",
+   "name": "Бау0185238652-1-меш",
+   "size": [
+    266,
+    38,
+    8
+   ],
+   "kind": "panel",
+   "material": "Металл",
+   "block": "b201"
+  },
+  {
+   "id": "p386",
+   "name": "Бау0185238652-1-меш",
+   "size": [
+    236,
+    33,
+    11
+   ],
+   "kind": "panel",
+   "material": "Металл",
+   "block": "b201"
+  },
+  {
+   "id": "p387",
+   "name": "Бау0185245953-1-меш",
+   "size": [
+    115,
+    16,
+    10
+   ],
+   "kind": "panel",
+   "material": "Металл",
+   "block": "b202"
+  },
+  {
+   "id": "p388",
+   "name": "Бау0185245953-1-меш",
+   "size": [
+    144,
+    43,
+    17
+   ],
+   "kind": "panel",
+   "material": "Металл",
+   "block": "b202"
+  },
+  {
+   "id": "p389",
+   "name": "Бау0185153722-1-меш",
+   "size": [
+    22,
+    16,
+    13
+   ],
+   "kind": "panel",
+   "material": "Металл",
+   "block": "b202"
+  },
+  {
+   "id": "p390",
+   "name": "Бау0185153722-1-меш",
+   "size": [
+    243,
+    32,
+    18
+   ],
+   "kind": "panel",
+   "material": "Металл",
+   "block": "b202"
+  },
+  {
+   "id": "p391",
+   "name": "Бау0185238652-1-меш",
+   "size": [
+    266,
+    38,
+    8
+   ],
+   "kind": "panel",
+   "material": "Металл",
+   "block": "b202"
+  },
+  {
+   "id": "p392",
+   "name": "Бау0185238652-1-меш",
+   "size": [
+    236,
+    33,
+    11
+   ],
+   "kind": "panel",
+   "material": "Металл",
+   "block": "b202"
+  },
+  {
+   "id": "p393",
+   "name": "Бау0192814627-1-меш",
+   "size": [
+    22,
+    17,
+    17
+   ],
+   "kind": "panel",
+   "material": "Пластик серый RAL 7037",
+   "block": "b204"
+  },
+  {
+   "id": "p394",
+   "name": "Бау0185133232-1-меш",
+   "size": [
+    255,
+    127,
+    25
+   ],
+   "kind": "panel",
+   "material": "Пластик серый RAL 7037",
+   "block": "b204"
+  },
+  {
+   "id": "p395",
+   "name": "Бау0185133232-1-меш",
+   "size": [
+    257,
+    133,
+    25
+   ],
+   "kind": "panel",
+   "material": "Пластик серый RAL 7037",
+   "block": "b204"
+  },
+  {
+   "id": "p396",
+   "name": "Бау0192814627-1-меш",
+   "size": [
+    22,
+    17,
+    17
+   ],
+   "kind": "panel",
+   "material": "Пластик серый RAL 7037",
+   "block": "b205"
+  },
+  {
+   "id": "p397",
+   "name": "Бау0185133232-1-меш",
+   "size": [
+    255,
+    127,
+    25
+   ],
+   "kind": "panel",
+   "material": "Пластик серый RAL 7037",
+   "block": "b205"
+  },
+  {
+   "id": "p398",
+   "name": "Бау0185133232-1-меш",
+   "size": [
+    257,
+    133,
+    25
+   ],
+   "kind": "panel",
+   "material": "Пластик серый RAL 7037",
+   "block": "b205"
+  },
+  {
+   "id": "p399",
+   "name": "Бау0192814627-1-меш",
+   "size": [
+    22,
+    17,
+    17
+   ],
+   "kind": "panel",
+   "material": "Пластик серый RAL 7037",
+   "block": "b207"
+  },
+  {
+   "id": "p400",
+   "name": "Бау0185133232-1-меш",
+   "size": [
+    255,
+    127,
+    25
+   ],
+   "kind": "panel",
+   "material": "Пластик серый RAL 7037",
+   "block": "b207"
+  },
+  {
+   "id": "p401",
+   "name": "Бау0185133232-1-меш",
+   "size": [
+    257,
+    133,
+    25
+   ],
+   "kind": "panel",
+   "material": "Пластик серый RAL 7037",
+   "block": "b207"
+  },
+  {
+   "id": "p402",
+   "name": "Бау0192814627-1-меш",
+   "size": [
+    22,
+    17,
+    17
+   ],
+   "kind": "panel",
+   "material": "Пластик серый RAL 7037",
+   "block": "b208"
+  },
+  {
+   "id": "p403",
+   "name": "Бау0185133232-1-меш",
+   "size": [
+    255,
+    127,
+    25
+   ],
+   "kind": "panel",
+   "material": "Пластик серый RAL 7037",
+   "block": "b208"
+  },
+  {
+   "id": "p404",
+   "name": "Бау0185133232-1-меш",
+   "size": [
+    257,
+    133,
+    25
+   ],
+   "kind": "panel",
+   "material": "Пластик серый RAL 7037",
+   "block": "b208"
+  },
+  {
+   "id": "p405",
+   "name": "Штанга попереч. стабилизации AVENTOS HL top",
+   "size": [
+    455,
+    20,
+    19
+   ],
+   "kind": "hardware",
+   "material": "Металл",
+   "block": "b187"
+  },
+  {
+   "id": "p406",
+   "name": "Штанга попереч. стабилизации AVENTOS HL top",
+   "size": [
+    455,
+    20,
+    19
+   ],
+   "kind": "hardware",
+   "material": "Металл",
+   "block": "b187"
+  },
+  {
+   "id": "p407",
+   "name": "Бау0190724029-1-меш",
+   "size": [
+    78,
+    20,
+    20
+   ],
+   "kind": "panel",
+   "material": "Металл",
+   "block": "b210"
+  },
+  {
+   "id": "p408",
+   "name": "Бау0190747260-1-меш",
+   "size": [
+    20,
+    20,
+    17
+   ],
+   "kind": "panel",
+   "material": "Металл",
+   "block": "b211"
+  },
+  {
+   "id": "p409",
+   "name": "Бау0190749426-1-меш",
+   "size": [
+    90,
+    24,
+    24
+   ],
+   "kind": "panel",
+   "material": "Металл",
+   "block": "b212"
+  },
+  {
+   "id": "p410",
+   "name": "Бау0190749426-1-меш",
+   "size": [
+    90,
+    24,
+    24
+   ],
+   "kind": "panel",
+   "material": "Металл",
+   "block": "b213"
+  },
+  {
+   "id": "p411",
+   "name": "Бау0185245953-1-меш",
+   "size": [
+    115,
+    16,
+    10
+   ],
+   "kind": "panel",
+   "material": "Металл",
+   "block": "b214"
+  },
+  {
+   "id": "p412",
+   "name": "Бау0185245953-1-меш",
+   "size": [
+    144,
+    43,
+    17
+   ],
+   "kind": "panel",
+   "material": "Металл",
+   "block": "b214"
+  },
+  {
+   "id": "p413",
+   "name": "Бау0185153722-1-меш",
+   "size": [
+    22,
+    16,
+    13
+   ],
+   "kind": "panel",
+   "material": "Металл",
+   "block": "b214"
+  },
+  {
+   "id": "p414",
+   "name": "Бау0185153722-1-меш",
+   "size": [
+    243,
+    32,
+    18
+   ],
+   "kind": "panel",
+   "material": "Металл",
+   "block": "b214"
+  },
+  {
+   "id": "p415",
+   "name": "Бау0185238652-1-меш",
+   "size": [
+    266,
+    38,
+    8
+   ],
+   "kind": "panel",
+   "material": "Металл",
+   "block": "b214"
+  },
+  {
+   "id": "p416",
+   "name": "Бау0185238652-1-меш",
+   "size": [
+    236,
+    33,
+    11
+   ],
+   "kind": "panel",
+   "material": "Металл",
+   "block": "b214"
+  },
+  {
+   "id": "p417",
+   "name": "Бау0185245953-1-меш",
+   "size": [
+    115,
+    16,
+    10
+   ],
+   "kind": "panel",
+   "material": "Металл",
+   "block": "b215"
+  },
+  {
+   "id": "p418",
+   "name": "Бау0185245953-1-меш",
+   "size": [
+    144,
+    43,
+    17
+   ],
+   "kind": "panel",
+   "material": "Металл",
+   "block": "b215"
+  },
+  {
+   "id": "p419",
+   "name": "Бау0185153722-1-меш",
+   "size": [
+    22,
+    16,
+    13
+   ],
+   "kind": "panel",
+   "material": "Металл",
+   "block": "b215"
+  },
+  {
+   "id": "p420",
+   "name": "Бау0185153722-1-меш",
+   "size": [
+    243,
+    32,
+    18
+   ],
+   "kind": "panel",
+   "material": "Металл",
+   "block": "b215"
+  },
+  {
+   "id": "p421",
+   "name": "Бау0185238652-1-меш",
+   "size": [
+    266,
+    38,
+    8
+   ],
+   "kind": "panel",
+   "material": "Металл",
+   "block": "b215"
+  },
+  {
+   "id": "p422",
+   "name": "Бау0185238652-1-меш",
+   "size": [
+    236,
+    33,
+    11
+   ],
+   "kind": "panel",
+   "material": "Металл",
+   "block": "b215"
+  },
+  {
+   "id": "p423",
+   "name": "24.7 Задняя стенка",
+   "size": [
+    1289,
+    576,
+    3
+   ],
+   "kind": "panel",
+   "material": "K101 Белый Фасадный",
+   "block": "b187"
+  },
+  {
+   "id": "p424",
+   "name": "Профиль 3",
+   "size": [
+    50,
+    37,
+    6
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b218"
+  },
+  {
+   "id": "p425",
+   "name": "Профиль 4",
+   "size": [
+    52,
+    25,
+    1
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b219"
+  },
+  {
+   "id": "p426",
+   "name": "Профиль 5",
+   "size": [
+    63,
+    52,
+    11
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b220"
+  },
+  {
+   "id": "p427",
+   "name": "Профиль 7",
+   "size": [
+    62,
+    49,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b220"
+  },
+  {
+   "id": "p428",
+   "name": "Профиль 6",
+   "size": [
+    42,
+    10,
+    10
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b221"
+  },
+  {
+   "id": "p429",
+   "name": "Профиль 7",
+   "size": [
+    62,
+    49,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b221"
+  },
+  {
+   "id": "p430",
+   "name": "Профиль 2",
+   "size": [
+    18,
+    15,
+    10
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b222"
+  },
+  {
+   "id": "p431",
+   "name": "Профиль 8",
+   "size": [
+    10,
+    6,
+    5
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b222"
+  },
+  {
+   "id": "p432",
+   "name": "Профиль 3",
+   "size": [
+    50,
+    37,
+    6
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b224"
+  },
+  {
+   "id": "p433",
+   "name": "Профиль 5",
+   "size": [
+    63,
+    52,
+    11
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b226"
+  },
+  {
+   "id": "p434",
+   "name": "Профиль 7",
+   "size": [
+    62,
+    49,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b226"
+  },
+  {
+   "id": "p435",
+   "name": "Профиль 4",
+   "size": [
+    52,
+    25,
+    1
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b225"
+  },
+  {
+   "id": "p436",
+   "name": "Профиль 2",
+   "size": [
+    18,
+    15,
+    10
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b228"
+  },
+  {
+   "id": "p437",
+   "name": "Профиль 8",
+   "size": [
+    10,
+    6,
+    5
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b228"
+  },
+  {
+   "id": "p438",
+   "name": "Профиль 7",
+   "size": [
+    62,
+    49,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b227"
+  },
+  {
+   "id": "p439",
+   "name": "Профиль 6",
+   "size": [
+    42,
+    10,
+    10
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b227"
+  },
+  {
+   "id": "p440",
+   "name": "25.1 Боковина левая",
+   "size": [
+    728,
+    601,
+    18
+   ],
+   "kind": "facade",
+   "material": "NCS 3010-Y30R",
+   "block": "b229"
+  },
+  {
+   "id": "p441",
+   "name": "Нонаме",
+   "size": [
+    108,
+    16,
+    13
+   ],
+   "kind": "facade",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b229"
+  },
+  {
+   "id": "p442",
+   "name": "Нонаме",
+   "size": [
+    108,
+    17,
+    13
+   ],
+   "kind": "facade",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b229"
+  },
+  {
+   "id": "p443",
+   "name": "26.1 Боковина левая",
+   "size": [
+    601,
+    569,
+    18
+   ],
+   "kind": "facade",
+   "material": "NCS 3010-Y30R",
+   "block": "b230"
+  },
+  {
+   "id": "p444",
+   "name": "Нонаме",
+   "size": [
+    108,
+    16,
+    13
+   ],
+   "kind": "facade",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b230"
+  },
+  {
+   "id": "p445",
+   "name": "Нонаме",
+   "size": [
+    108,
+    17,
+    13
+   ],
+   "kind": "facade",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b230"
+  },
+  {
+   "id": "p446",
+   "name": "24.8 Полка",
+   "size": [
+    566,
+    556,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b187"
+  },
+  {
+   "id": "p447",
+   "name": "К-LINE Полкодерж. с доп. упором для дер. полок без фикс. никель 1 02080 20 YA",
+   "size": [
+    13,
+    12,
+    6
+   ],
+   "kind": "panel",
+   "material": "Никель глянцевый",
+   "block": "b187"
+  },
+  {
+   "id": "p448",
+   "name": "К-LINE Полкодерж. с доп. упором для дер. полок без фикс. никель 1 02080 20 YA",
+   "size": [
+    13,
+    12,
+    6
+   ],
+   "kind": "panel",
+   "material": "Никель глянцевый",
+   "block": "b187"
+  },
+  {
+   "id": "p449",
+   "name": "К-LINE Полкодерж. с доп. упором для дер. полок без фикс. никель 1 02080 20 YA",
+   "size": [
+    13,
+    12,
+    6
+   ],
+   "kind": "panel",
+   "material": "Никель глянцевый",
+   "block": "b187"
+  },
+  {
+   "id": "p450",
+   "name": "К-LINE Полкодерж. с доп. упором для дер. полок без фикс. никель 1 02080 20 YA",
+   "size": [
+    13,
+    12,
+    6
+   ],
+   "kind": "panel",
+   "material": "Никель глянцевый",
+   "block": "b187"
+  },
+  {
+   "id": "p451",
+   "name": "27.1 Боковина левая",
+   "size": [
+    2700,
+    188,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b232"
+  },
+  {
+   "id": "p452",
+   "name": "Опора кухонная CAMAR Х 100 мм. клипса DSP правая",
+   "size": [
+    100,
+    65,
+    58
+   ],
+   "kind": "hardware",
+   "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
+   "block": "b233"
+  },
+  {
+   "id": "p453",
+   "name": "Опора кухонная CAMAR Х 100 мм. клипса DSP правая",
+   "size": [
+    100,
+    65,
+    58
+   ],
+   "kind": "hardware",
+   "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
+   "block": "b233"
+  },
+  {
+   "id": "p454",
+   "name": "INTEGRO Уголок для сборки URP IN304ZN",
+   "size": [
+    45,
+    45,
+    3
+   ],
+   "kind": "facade",
+   "material": "Пластик чёрный",
+   "block": "b236"
+  },
+  {
+   "id": "p455",
+   "name": "INTEGRO Уголок для сборки URP IN304ZN",
+   "size": [
+    45,
+    45,
+    3
+   ],
+   "kind": "facade",
+   "material": "Пластик чёрный",
+   "block": "b236"
+  },
+  {
+   "id": "p456",
+   "name": "INTEGRO Уголок для сборки URP IN304ZN",
+   "size": [
+    45,
+    45,
+    3
+   ],
+   "kind": "facade",
+   "material": "Пластик чёрный",
+   "block": "b236"
+  },
+  {
+   "id": "p457",
+   "name": "INTEGRO Уголок для сборки URP IN304ZN",
+   "size": [
+    45,
+    45,
+    3
+   ],
+   "kind": "facade",
+   "material": "Пластик чёрный",
+   "block": "b236"
+  },
+  {
+   "id": "p458",
+   "name": "Профиль ︱врезка",
+   "size": [
+    599,
+    20,
+    19
+   ],
+   "kind": "hardware",
+   "material": "Металл",
+   "block": "b235"
+  },
+  {
+   "id": "p459",
+   "name": "Профиль ︱",
+   "size": [
+    599,
+    20,
+    19
+   ],
+   "kind": "hardware",
+   "material": "Металл",
+   "block": "b235"
+  },
+  {
+   "id": "p460",
+   "name": "Профиль ―",
+   "size": [
+    426,
+    20,
+    19
+   ],
+   "kind": "hardware",
+   "material": "Металл",
+   "block": "b235"
+  },
+  {
+   "id": "p461",
+   "name": "Профиль ―",
+   "size": [
+    426,
+    20,
+    19
+   ],
+   "kind": "hardware",
+   "material": "Металл",
+   "block": "b235"
+  },
+  {
+   "id": "p462",
+   "name": "Уплотнитель ︱",
+   "size": [
+    572,
+    6,
+    4
+   ],
+   "kind": "facade",
+   "material": "Металл",
+   "block": "b235"
+  },
+  {
+   "id": "p463",
+   "name": "Уплотнитель ︱",
+   "size": [
+    572,
+    6,
+    4
+   ],
+   "kind": "facade",
+   "material": "Металл",
+   "block": "b235"
+  },
+  {
+   "id": "p464",
+   "name": "Уплотнитель ―",
+   "size": [
+    413,
+    6,
+    4
+   ],
+   "kind": "facade",
+   "material": "Металл",
+   "block": "b235"
+  },
+  {
+   "id": "p465",
+   "name": "Уплотнитель ―",
+   "size": [
+    413,
+    6,
+    4
+   ],
+   "kind": "facade",
+   "material": "Металл",
+   "block": "b235"
+  },
+  {
+   "id": "p466",
+   "name": "Вставка стекло",
+   "size": [
+    570,
+    397,
+    4
+   ],
+   "kind": "facade",
+   "material": "Стекло",
+   "block": "b235"
+  },
+  {
+   "id": "p467",
+   "name": "INTEGRO Уголок для сборки URP IN304ZN",
+   "size": [
+    45,
+    45,
+    3
+   ],
+   "kind": "facade",
+   "material": "Пластик чёрный",
+   "block": "b239"
+  },
+  {
+   "id": "p468",
+   "name": "INTEGRO Уголок для сборки URP IN304ZN",
+   "size": [
+    45,
+    45,
+    3
+   ],
+   "kind": "facade",
+   "material": "Пластик чёрный",
+   "block": "b239"
+  },
+  {
+   "id": "p469",
+   "name": "INTEGRO Уголок для сборки URP IN304ZN",
+   "size": [
+    45,
+    45,
+    3
+   ],
+   "kind": "facade",
+   "material": "Пластик чёрный",
+   "block": "b239"
+  },
+  {
+   "id": "p470",
+   "name": "INTEGRO Уголок для сборки URP IN304ZN",
+   "size": [
+    45,
+    45,
+    3
+   ],
+   "kind": "facade",
+   "material": "Пластик чёрный",
+   "block": "b239"
+  },
+  {
+   "id": "p471",
+   "name": "Профиль ︱врезка",
+   "size": [
+    1258,
+    20,
+    19
+   ],
+   "kind": "hardware",
+   "material": "Металл",
+   "block": "b238"
+  },
+  {
+   "id": "p472",
+   "name": "Профиль ︱",
+   "size": [
+    1258,
+    20,
+    19
+   ],
+   "kind": "hardware",
+   "material": "Металл",
+   "block": "b238"
+  },
+  {
+   "id": "p473",
+   "name": "Профиль ―",
+   "size": [
+    426,
+    20,
+    19
+   ],
+   "kind": "hardware",
+   "material": "Металл",
+   "block": "b238"
+  },
+  {
+   "id": "p474",
+   "name": "Профиль ―",
+   "size": [
+    426,
+    20,
+    19
+   ],
+   "kind": "hardware",
+   "material": "Металл",
+   "block": "b238"
+  },
+  {
+   "id": "p475",
+   "name": "Уплотнитель ︱",
+   "size": [
+    1231,
+    6,
+    4
+   ],
+   "kind": "facade",
+   "material": "Металл",
+   "block": "b238"
+  },
+  {
+   "id": "p476",
+   "name": "Уплотнитель ︱",
+   "size": [
+    1231,
+    6,
+    4
+   ],
+   "kind": "facade",
+   "material": "Металл",
+   "block": "b238"
+  },
+  {
+   "id": "p477",
+   "name": "Уплотнитель ―",
+   "size": [
+    413,
+    6,
+    4
+   ],
+   "kind": "facade",
+   "material": "Металл",
+   "block": "b238"
+  },
+  {
+   "id": "p478",
+   "name": "Уплотнитель ―",
+   "size": [
+    413,
+    6,
+    4
+   ],
+   "kind": "facade",
+   "material": "Металл",
+   "block": "b238"
+  },
+  {
+   "id": "p479",
+   "name": "Вставка стекло",
+   "size": [
+    1229,
+    397,
+    4
+   ],
+   "kind": "facade",
+   "material": "Стекло",
+   "block": "b238"
+  },
+  {
+   "id": "p480",
+   "name": "27.2 Задняя стенка",
+   "size": [
+    2700,
+    564,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b232"
+  },
+  {
+   "id": "p481",
+   "name": "INTEGRO Уголок для сборки URP IN304ZN",
+   "size": [
+    45,
+    45,
+    3
+   ],
+   "kind": "facade",
+   "material": "Пластик чёрный",
+   "block": "b242"
+  },
+  {
+   "id": "p482",
+   "name": "INTEGRO Уголок для сборки URP IN304ZN",
+   "size": [
+    45,
+    45,
+    3
+   ],
+   "kind": "facade",
+   "material": "Пластик чёрный",
+   "block": "b242"
+  },
+  {
+   "id": "p483",
+   "name": "INTEGRO Уголок для сборки URP IN304ZN",
+   "size": [
+    45,
+    45,
+    3
+   ],
+   "kind": "facade",
+   "material": "Пластик чёрный",
+   "block": "b242"
+  },
+  {
+   "id": "p484",
+   "name": "INTEGRO Уголок для сборки URP IN304ZN",
+   "size": [
+    45,
+    45,
+    3
+   ],
+   "kind": "facade",
+   "material": "Пластик чёрный",
+   "block": "b242"
+  },
+  {
+   "id": "p485",
+   "name": "Профиль ︱врезка",
+   "size": [
+    839,
+    20,
+    19
+   ],
+   "kind": "hardware",
+   "material": "Металл",
+   "block": "b241"
+  },
+  {
+   "id": "p486",
+   "name": "Профиль ︱",
+   "size": [
+    839,
+    20,
+    19
+   ],
+   "kind": "hardware",
+   "material": "Металл",
+   "block": "b241"
+  },
+  {
+   "id": "p487",
+   "name": "Профиль ―",
+   "size": [
+    426,
+    20,
+    19
+   ],
+   "kind": "hardware",
+   "material": "Металл",
+   "block": "b241"
+  },
+  {
+   "id": "p488",
+   "name": "Профиль ―",
+   "size": [
+    426,
+    20,
+    19
+   ],
+   "kind": "hardware",
+   "material": "Металл",
+   "block": "b241"
+  },
+  {
+   "id": "p489",
+   "name": "Уплотнитель ︱",
+   "size": [
+    812,
+    6,
+    4
+   ],
+   "kind": "facade",
+   "material": "Металл",
+   "block": "b241"
+  },
+  {
+   "id": "p490",
+   "name": "Уплотнитель ︱",
+   "size": [
+    812,
+    6,
+    4
+   ],
+   "kind": "facade",
+   "material": "Металл",
+   "block": "b241"
+  },
+  {
+   "id": "p491",
+   "name": "Уплотнитель ―",
+   "size": [
+    413,
+    6,
+    4
+   ],
+   "kind": "facade",
+   "material": "Металл",
+   "block": "b241"
+  },
+  {
+   "id": "p492",
+   "name": "Уплотнитель ―",
+   "size": [
+    413,
+    6,
+    4
+   ],
+   "kind": "facade",
+   "material": "Металл",
+   "block": "b241"
+  },
+  {
+   "id": "p493",
+   "name": "Вставка стекло",
+   "size": [
+    810,
+    397,
+    4
+   ],
+   "kind": "facade",
+   "material": "Стекло",
+   "block": "b241"
+  },
+  {
+   "id": "p494",
+   "name": "27.3 Перегородка",
+   "size": [
+    2666,
+    172,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b232"
+  },
+  {
+   "id": "p495",
+   "name": "27.4 Крыша",
+   "size": [
+    564,
+    172,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b232"
+  },
+  {
+   "id": "p496",
+   "name": "27.5 Дно",
+   "size": [
+    564,
+    172,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b232"
+  },
+  {
+   "id": "p497",
+   "name": "Петля ",
+   "size": [
+    457,
+    79,
+    36
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b232"
+  },
+  {
+   "id": "p498",
+   "name": "Ответная планка петли",
+   "size": [
+    435,
+    44,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b232"
+  },
+  {
+   "id": "p499",
+   "name": "Петля ",
+   "size": [
+    1129,
+    79,
+    36
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b232"
+  },
+  {
+   "id": "p500",
+   "name": "Ответная планка петли",
+   "size": [
+    1107,
+    44,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b232"
+  },
+  {
+   "id": "p501",
+   "name": "Петля ",
+   "size": [
+    681,
+    79,
+    36
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b232"
+  },
+  {
+   "id": "p502",
+   "name": "Ответная планка петли",
+   "size": [
+    659,
+    44,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b232"
+  },
+  {
+   "id": "p503",
+   "name": "27.7 Стойка",
+   "size": [
+    1100,
+    206,
+    168
+   ],
+   "kind": "panel",
+   "material": "NCS 3010-Y30R",
+   "block": "b232"
+  },
+  {
+   "id": "p504",
+   "name": "27.8 Стойка",
+   "size": [
+    500,
+    206,
+    168
+   ],
+   "kind": "panel",
+   "material": "NCS 3010-Y30R",
+   "block": "b232"
+  },
+  {
+   "id": "p505",
+   "name": "27.9 Боковина правая",
+   "size": [
+    1100,
+    206,
+    168
+   ],
+   "kind": "panel",
+   "material": "NCS 3010-Y30R",
+   "block": "b232"
+  },
+  {
+   "id": "p506",
+   "name": "28.1 Полка",
+   "size": [
+    568,
+    381,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b243"
+  },
+  {
+   "id": "p507",
+   "name": "28.2 Полка",
+   "size": [
+    568,
+    540,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b243"
+  },
+  {
+   "id": "p508",
+   "name": "28.3 Полка",
+   "size": [
+    568,
+    520,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b243"
+  },
+  {
+   "id": "p509",
+   "name": "28.4 Дно",
+   "size": [
+    568,
+    540,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b243"
+  },
+  {
+   "id": "p510",
+   "name": "28.3 Полка",
+   "size": [
+    568,
+    520,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b243"
+  },
+  {
+   "id": "p511",
+   "name": "28.5 Боковина правая",
+   "size": [
+    2100,
+    540,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b243"
+  },
+  {
+   "id": "p512",
+   "name": "28.6 Боковина левая",
+   "size": [
+    2100,
+    540,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b243"
+  },
+  {
+   "id": "p513",
+   "name": "28.7 Фальш-планка",
+   "size": [
+    778,
+    80,
+    18
+   ],
+   "kind": "panel",
+   "material": "NCS 3010-Y30R",
+   "block": "b243"
+  },
+  {
+   "id": "p514",
+   "name": "28.8 Царга передняя",
+   "size": [
+    760,
+    74,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b243"
+  },
+  {
+   "id": "p515",
+   "name": "Опора кухонная CAMAR Х 100 мм. клипса DSP левая",
+   "size": [
+    100,
+    65,
+    58
+   ],
+   "kind": "hardware",
+   "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
+   "block": "b244"
+  },
+  {
+   "id": "p516",
+   "name": "Опора кухонная CAMAR Х 100 мм. клипса DSP правая",
+   "size": [
+    100,
+    65,
+    58
+   ],
+   "kind": "hardware",
+   "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
+   "block": "b244"
+  },
+  {
+   "id": "p517",
+   "name": "Опора кухонная CAMAR Х 100 мм. левая",
+   "size": [
+    100,
+    65,
+    58
+   ],
+   "kind": "hardware",
+   "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
+   "block": "b243"
+  },
+  {
+   "id": "p518",
+   "name": "Опора кухонная CAMAR Х 100 мм. правая",
+   "size": [
+    100,
+    65,
+    58
+   ],
+   "kind": "hardware",
+   "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
+   "block": "b243"
+  },
+  {
+   "id": "p519",
+   "name": "28.9 Стойка",
+   "size": [
+    2700,
+    78,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b243"
+  },
+  {
+   "id": "p520",
+   "name": "Нонаме",
+   "size": [
+    444,
+    242,
+    65
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b247"
+  },
+  {
+   "id": "p521",
+   "name": "Нонаме",
+   "size": [
+    444,
+    242,
+    65
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b248"
+  },
+  {
+   "id": "p522",
+   "name": "Направляющая LEGRABOX Л 450 40 кг.",
+   "size": [
+    568,
+    448,
+    49
+   ],
+   "kind": "hardware",
+   "material": "Металл, Пластик серый RAL 7037",
+   "block": "b245"
+  },
+  {
+   "id": "p523",
+   "name": "Полик",
+   "size": [
+    533,
+    440,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b245"
+  },
+  {
+   "id": "p524",
+   "name": "Задняя ст.",
+   "size": [
+    530,
+    212,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b245"
+  },
+  {
+   "id": "p525",
+   "name": "Нонаме",
+   "size": [
+    210,
+    17,
+    17
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b250"
+  },
+  {
+   "id": "p526",
+   "name": "Нонаме",
+   "size": [
+    210,
+    17,
+    17
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b251"
+  },
+  {
+   "id": "p527",
+   "name": "Крепление фасада LEGRABOX Ф EXPANDO",
+   "size": [
+    200,
+    18,
+    7
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b245"
+  },
+  {
+   "id": "p528",
+   "name": "Крепление фасада LEGRABOX Ф EXPANDO",
+   "size": [
+    200,
+    18,
+    7
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b245"
+  },
+  {
+   "id": "p529",
+   "name": "13 Боковина правая",
+   "size": [
+    596,
+    385,
+    18
+   ],
+   "kind": "panel",
+   "material": "NCS 3010-Y30R",
+   "block": "b245"
+  },
+  {
+   "id": "p530",
+   "name": "28.10 Царга передняя",
+   "size": [
+    2700,
+    50,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b243"
+  },
+  {
+   "id": "p531",
+   "name": "28.11 Царга передняя",
+   "size": [
+    2700,
+    50,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b243"
+  },
+  {
+   "id": "p532",
+   "name": "28.11 Царга передняя",
+   "size": [
+    2700,
+    50,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b243"
+  },
+  {
+   "id": "p533",
+   "name": "28.10 Царга передняя",
+   "size": [
+    2700,
+    50,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b243"
+  },
+  {
+   "id": "p534",
+   "name": "TIP-ON усиленный +планка на клей белый",
+   "size": [
+    77,
+    18,
+    13
+   ],
+   "kind": "hardware",
+   "material": "Пластик белый RAL 9003, Сталь нержавеющая полированная (хром)",
+   "block": "b243"
+  },
+  {
+   "id": "p535",
+   "name": "29.1 Боковина левая",
+   "size": [
+    728,
+    597,
+    18
+   ],
+   "kind": "facade",
+   "material": "NCS 3010-Y30R",
+   "block": "b252"
+  },
+  {
+   "id": "p536",
+   "name": "Петля Blum CLIP top BLUMOTION",
+   "size": [
+    569,
+    79,
+    36
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b252"
+  },
+  {
+   "id": "p537",
+   "name": "Ответная планка петли",
+   "size": [
+    565,
+    42,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b252"
+  },
+  {
+   "id": "p538",
+   "name": "28.12 Задняя стенка",
+   "size": [
+    719,
+    576,
+    3
+   ],
+   "kind": "panel",
+   "material": "K101 Белый Фасадный",
+   "block": "b243"
+  },
+  {
+   "id": "p539",
+   "name": "28.13 Задняя стенка",
+   "size": [
+    576,
+    380,
+    3
+   ],
+   "kind": "panel",
+   "material": "K101 Белый Фасадный",
+   "block": "b243"
+  },
+  {
+   "id": "p540",
+   "name": "28.14 Полка",
+   "size": [
+    566,
+    516,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b243"
+  },
+  {
+   "id": "p541",
+   "name": "К-LINE Полкодерж. с доп. упором для дер. полок без фикс. никель 1 02080 20 YA",
+   "size": [
+    13,
+    12,
+    6
+   ],
+   "kind": "panel",
+   "material": "Никель глянцевый",
+   "block": "b243"
+  },
+  {
+   "id": "p542",
+   "name": "К-LINE Полкодерж. с доп. упором для дер. полок без фикс. никель 1 02080 20 YA",
+   "size": [
+    13,
+    12,
+    6
+   ],
+   "kind": "panel",
+   "material": "Никель глянцевый",
+   "block": "b243"
+  },
+  {
+   "id": "p543",
+   "name": "К-LINE Полкодерж. с доп. упором для дер. полок без фикс. никель 1 02080 20 YA",
+   "size": [
+    13,
+    12,
+    6
+   ],
+   "kind": "panel",
+   "material": "Никель глянцевый",
+   "block": "b243"
+  },
+  {
+   "id": "p544",
+   "name": "К-LINE Полкодерж. с доп. упором для дер. полок без фикс. никель 1 02080 20 YA",
+   "size": [
+    13,
+    12,
+    6
+   ],
+   "kind": "panel",
+   "material": "Никель глянцевый",
+   "block": "b243"
+  },
+  {
+   "id": "p545",
+   "name": "Корпус",
+   "size": [
+    575,
+    558,
+    527
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b254"
+  },
+  {
+   "id": "p546",
+   "name": "Дверца чёрное стекло",
+   "size": [
+    594,
+    493,
+    21
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b254"
+  },
+  {
+   "id": "p547",
+   "name": "Панель управления",
+   "size": [
+    594,
+    102,
+    21
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b254"
+  },
+  {
+   "id": "p548",
+   "name": "Окно дверцы",
+   "size": [
+    454,
+    340,
+    0
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b254"
+  },
+  {
+   "id": "p549",
+   "name": "Ручка дверцы",
+   "size": [
+    474,
+    18,
+    14
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b254"
+  },
+  {
+   "id": "p550",
+   "name": "Держатель ручки",
+   "size": [
+    25,
+    18,
+    16
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b254"
+  },
+  {
+   "id": "p551",
+   "name": "Держатель ручки",
+   "size": [
+    25,
+    18,
+    16
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b254"
+  },
+  {
+   "id": "p552",
+   "name": "Дисплей",
+   "size": [
+    130,
+    50,
+    0
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b254"
+  },
+  {
+   "id": "p553",
+   "name": "Зона вентиляции сзади служебная",
+   "size": [
+    585,
+    560,
+    23
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b254"
+  },
+  {
+   "id": "p554",
+   "name": "Переключатель",
+   "size": [
+    40,
+    40,
+    3
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b255"
+  },
+  {
+   "id": "p555",
+   "name": "Переключатель",
+   "size": [
+    40,
+    40,
+    3
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b255"
+  },
+  {
+   "id": "p556",
+   "name": "Корпус",
+   "size": [
+    558,
+    380,
+    368
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b257"
+  },
+  {
+   "id": "p557",
+   "name": "Дверца чёрное стекло",
+   "size": [
+    448,
+    382,
+    20
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b257"
+  },
+  {
+   "id": "p558",
+   "name": "Панель управления",
+   "size": [
+    382,
+    146,
+    20
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b257"
+  },
+  {
+   "id": "p559",
+   "name": "Окно дверцы",
+   "size": [
+    364,
+    258,
+    1
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b257"
+  },
+  {
+   "id": "p560",
+   "name": "Дисплей",
+   "size": [
+    104,
+    46,
+    1
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b257"
+  },
+  {
+   "id": "p561",
+   "name": "Кнопка открывания дверцы",
+   "size": [
+    60,
+    18,
+    1
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b257"
+  },
+  {
+   "id": "p562",
+   "name": "Зона вентиляции сзади служебная",
+   "size": [
+    560,
+    380,
+    182
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b257"
+  },
+  {
+   "id": "p563",
+   "name": "30.1 Фасад",
+   "size": [
+    2090,
+    540,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b258"
+  },
+  {
+   "id": "p564",
+   "name": "30.2 Фасад",
+   "size": [
+    2090,
+    521,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b258"
+  },
+  {
+   "id": "p565",
+   "name": "30.3 Полка",
+   "size": [
+    718,
+    540,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b258"
+  },
+  {
+   "id": "p566",
+   "name": "Опора кухонная CAMAR Х 100 мм. левая",
+   "size": [
+    100,
+    65,
+    58
+   ],
+   "kind": "hardware",
+   "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
+   "block": "b259"
+  },
+  {
+   "id": "p567",
+   "name": "Опора кухонная CAMAR Х 100 мм. правая",
+   "size": [
+    100,
+    65,
+    58
+   ],
+   "kind": "hardware",
+   "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
+   "block": "b259"
+  },
+  {
+   "id": "p568",
+   "name": "Опора кухонная CAMAR Х 100 мм. клипса DSP левая",
+   "size": [
+    100,
+    65,
+    58
+   ],
+   "kind": "hardware",
+   "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
+   "block": "b259"
+  },
+  {
+   "id": "p569",
+   "name": "Опора кухонная CAMAR Х 100 мм. клипса DSP правая",
+   "size": [
+    100,
+    65,
+    58
+   ],
+   "kind": "hardware",
+   "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
+   "block": "b259"
+  },
+  {
+   "id": "p570",
+   "name": "30.4 Дно",
+   "size": [
+    718,
+    540,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b258"
+  },
+  {
+   "id": "p571",
+   "name": "Нонаме",
+   "size": [
+    1934,
+    689,
+    515
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b261"
+  },
+  {
+   "id": "p572",
+   "name": "Нонаме",
+   "size": [
+    1157,
+    689,
+    30
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b261"
+  },
+  {
+   "id": "p573",
+   "name": "Нонаме",
+   "size": [
+    689,
+    636,
+    30
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b261"
+  },
+  {
+   "id": "p574",
+   "name": "Нонаме",
+   "size": [
+    689,
+    74,
+    22
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b261"
+  },
+  {
+   "id": "p575",
+   "name": "Нонаме",
+   "size": [
+    689,
+    30,
+    22
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b261"
+  },
+  {
+   "id": "p576",
+   "name": "Нонаме",
+   "size": [
+    689,
+    37,
+    22
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b261"
+  },
+  {
+   "id": "p577",
+   "name": "Нонаме",
+   "size": [
+    37,
+    28,
+    26
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b261"
+  },
+  {
+   "id": "p578",
+   "name": "Нонаме",
+   "size": [
+    48,
+    41,
+    28
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b261"
+  },
+  {
+   "id": "p579",
+   "name": "Нонаме",
+   "size": [
+    37,
+    31,
+    28
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b261"
+  },
+  {
+   "id": "p580",
+   "name": "Нонаме",
+   "size": [
+    714,
+    74,
+    18
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b261"
+  },
+  {
+   "id": "p581",
+   "name": "Нонаме",
+   "size": [
+    1944,
+    714,
+    18
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b261"
+  },
+  {
+   "id": "p582",
+   "name": "Нонаме",
+   "size": [
+    714,
+    100,
+    100
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b261"
+  },
+  {
+   "id": "p583",
+   "name": "Нонаме",
+   "size": [
+    714,
+    100,
+    100
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b261"
+  },
+  {
+   "id": "p584",
+   "name": "Нонаме",
+   "size": [
+    444,
+    67,
+    65
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b264"
+  },
+  {
+   "id": "p585",
+   "name": "Нонаме",
+   "size": [
+    444,
+    67,
+    65
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b265"
+  },
+  {
+   "id": "p586",
+   "name": "Направляющая LEGRABOX Л 450 40 кг.",
+   "size": [
+    718,
+    448,
+    49
+   ],
+   "kind": "hardware",
+   "material": "Металл, Пластик серый RAL 7037",
+   "block": "b262"
+  },
+  {
+   "id": "p587",
+   "name": "Полик",
+   "size": [
+    683,
+    440,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b262"
+  },
+  {
+   "id": "p588",
+   "name": "Задняя ст.",
+   "size": [
+    680,
+    39,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b262"
+  },
+  {
+   "id": "p589",
+   "name": "Нонаме",
+   "size": [
+    36,
+    17,
+    17
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b267"
+  },
+  {
+   "id": "p590",
+   "name": "Нонаме",
+   "size": [
+    36,
+    17,
+    17
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b268"
+  },
+  {
+   "id": "p591",
+   "name": "Крепление фасада LEGRABOX Н EXPANDO",
+   "size": [
+    24,
+    20,
+    7
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b262"
+  },
+  {
+   "id": "p592",
+   "name": "Крепление фасада LEGRABOX Н EXPANDO",
+   "size": [
+    24,
+    20,
+    7
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b262"
+  },
+  {
+   "id": "p593",
+   "name": "4 Боковина правая",
+   "size": [
+    748,
+    113,
+    18
+   ],
+   "kind": "panel",
+   "material": "NCS 3010-Y30R",
+   "block": "b262"
+  },
+  {
+   "id": "p594",
+   "name": "30.3 Полка",
+   "size": [
+    718,
+    540,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b258"
+  },
+  {
+   "id": "p595",
+   "name": "30.5 Крыша",
+   "size": [
+    718,
+    480,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b258"
+  },
+  {
+   "id": "p596",
+   "name": "31.1 Боковина левая",
+   "size": [
+    1258,
+    748,
+    18
+   ],
+   "kind": "facade",
+   "material": "NCS 3010-Y30R",
+   "block": "b269"
+  },
+  {
+   "id": "p597",
+   "name": "Петля ",
+   "size": [
+    1145,
+    64,
+    39
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b269"
+  },
+  {
+   "id": "p598",
+   "name": "Ответная планка петли",
+   "size": [
+    1141,
+    51,
+    25
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b269"
+  },
+  {
+   "id": "p599",
+   "name": "32.1 Боковина левая",
+   "size": [
+    748,
+    724,
+    18
+   ],
+   "kind": "facade",
+   "material": "NCS 3010-Y30R",
+   "block": "b270"
+  },
+  {
+   "id": "p600",
+   "name": "Петля ",
+   "size": [
+    569,
+    64,
+    39
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b270"
+  },
+  {
+   "id": "p601",
+   "name": "Ответная планка петли",
+   "size": [
+    565,
+    51,
+    25
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b270"
+  },
+  {
+   "id": "p602",
+   "name": "33.1 Боковина левая",
+   "size": [
+    610,
+    480,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b272"
+  },
+  {
+   "id": "p603",
+   "name": "33.2 Боковина правая",
+   "size": [
+    610,
+    461,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b272"
+  },
+  {
+   "id": "p604",
+   "name": "33.3 Дно",
+   "size": [
+    718,
+    480,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b272"
+  },
+  {
+   "id": "p605",
+   "name": "33.4 Крыша",
+   "size": [
+    718,
+    460,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b272"
+  },
+  {
+   "id": "p606",
+   "name": "Нонаме",
+   "size": [
+    43,
+    17,
+    17
+   ],
+   "kind": "panel",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b275"
+  },
+  {
+   "id": "p607",
+   "name": "Нонаме",
+   "size": [
+    69,
+    26,
+    21
+   ],
+   "kind": "panel",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b276"
+  },
+  {
+   "id": "p608",
+   "name": "Нонаме",
+   "size": [
+    127,
+    104,
+    13
+   ],
+   "kind": "panel",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b277"
+  },
+  {
+   "id": "p609",
+   "name": "Нонаме",
+   "size": [
+    173,
+    91,
+    20
+   ],
+   "kind": "panel",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b277"
+  },
+  {
+   "id": "p610",
+   "name": "Нонаме",
+   "size": [
+    43,
+    17,
+    17
+   ],
+   "kind": "panel",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b280"
+  },
+  {
+   "id": "p611",
+   "name": "Нонаме",
+   "size": [
+    69,
+    26,
+    21
+   ],
+   "kind": "panel",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b281"
+  },
+  {
+   "id": "p612",
+   "name": "Нонаме",
+   "size": [
+    173,
+    91,
+    20
+   ],
+   "kind": "panel",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b282"
+  },
+  {
+   "id": "p613",
+   "name": "Нонаме",
+   "size": [
+    127,
+    104,
+    13
+   ],
+   "kind": "panel",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b282"
+  },
+  {
+   "id": "p614",
+   "name": "Петля ",
+   "size": [
+    569,
+    78,
+    37
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b283"
+  },
+  {
+   "id": "p615",
+   "name": "Ответная планка петли",
+   "size": [
+    565,
+    42,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b283"
+  },
+  {
+   "id": "p616",
+   "name": "34.1 Боковина левая",
+   "size": [
+    748,
+    599,
+    18
+   ],
+   "kind": "facade",
+   "material": "NCS 3010-Y30R",
+   "block": "b283"
+  },
+  {
+   "id": "p617",
+   "name": "33.5 Задняя стенка",
+   "size": [
+    726,
+    597,
+    3
+   ],
+   "kind": "panel",
+   "material": "K101 Белый Фасадный",
+   "block": "b272"
+  },
+  {
+   "id": "p618",
+   "name": "TIP-ON усиленный +планка на клей белый",
+   "size": [
+    77,
+    18,
+    13
+   ],
+   "kind": "hardware",
+   "material": "Пластик белый RAL 9003, Сталь нержавеющая полированная (хром)",
+   "block": "b272"
+  },
+  {
+   "id": "p619",
+   "name": "35.1 Крыша",
+   "size": [
+    1168,
+    560,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b284"
+  },
+  {
+   "id": "p620",
+   "name": "35.2 Боковина правая",
+   "size": [
+    600,
+    580,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b284"
+  },
+  {
+   "id": "p621",
+   "name": "35.3 Боковина левая",
+   "size": [
+    600,
+    580,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b284"
+  },
+  {
+   "id": "p622",
+   "name": "35.4 Фасад",
+   "size": [
+    601,
+    600,
+    18
+   ],
+   "kind": "panel",
+   "material": "NCS 3010-Y30R",
+   "block": "b284"
+  },
+  {
+   "id": "p623",
+   "name": "35.5 Дно",
+   "size": [
+    1168,
+    580,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b284"
+  },
+  {
+   "id": "p624",
+   "name": "Профиль 3",
+   "size": [
+    50,
+    37,
+    6
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b287"
+  },
+  {
+   "id": "p625",
+   "name": "Профиль 4",
+   "size": [
+    52,
+    25,
+    1
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b288"
+  },
+  {
+   "id": "p626",
+   "name": "Профиль 5",
+   "size": [
+    63,
+    52,
+    11
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b289"
+  },
+  {
+   "id": "p627",
+   "name": "Профиль 7",
+   "size": [
+    62,
+    49,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b289"
+  },
+  {
+   "id": "p628",
+   "name": "Профиль 6",
+   "size": [
+    42,
+    10,
+    10
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b290"
+  },
+  {
+   "id": "p629",
+   "name": "Профиль 7",
+   "size": [
+    62,
+    49,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b290"
+  },
+  {
+   "id": "p630",
+   "name": "Профиль 2",
+   "size": [
+    18,
+    15,
+    10
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b291"
+  },
+  {
+   "id": "p631",
+   "name": "Профиль 8",
+   "size": [
+    10,
+    6,
+    5
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b291"
+  },
+  {
+   "id": "p632",
+   "name": "Профиль 3",
+   "size": [
+    50,
+    37,
+    6
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b293"
+  },
+  {
+   "id": "p633",
+   "name": "Профиль 5",
+   "size": [
+    63,
+    52,
+    11
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b295"
+  },
+  {
+   "id": "p634",
+   "name": "Профиль 7",
+   "size": [
+    62,
+    49,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b295"
+  },
+  {
+   "id": "p635",
+   "name": "Профиль 4",
+   "size": [
+    52,
+    25,
+    1
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b294"
+  },
+  {
+   "id": "p636",
+   "name": "Профиль 2",
+   "size": [
+    18,
+    15,
+    10
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b297"
+  },
+  {
+   "id": "p637",
+   "name": "Профиль 8",
+   "size": [
+    10,
+    6,
+    5
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b297"
+  },
+  {
+   "id": "p638",
+   "name": "Профиль 7",
+   "size": [
+    62,
+    49,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b296"
+  },
+  {
+   "id": "p639",
+   "name": "Профиль 6",
+   "size": [
+    42,
+    10,
+    10
+   ],
+   "kind": "hardware",
+   "material": null,
+   "block": "b296"
+  },
+  {
+   "id": "p640",
+   "name": "TIP-ON усиленный +планка на клей белый",
+   "size": [
+    77,
+    18,
+    13
+   ],
+   "kind": "hardware",
+   "material": "Пластик белый RAL 9003, Сталь нержавеющая полированная (хром)",
+   "block": "b284"
+  },
+  {
+   "id": "p641",
+   "name": "35.6 Задняя стенка",
+   "size": [
+    1176,
+    587,
+    3
+   ],
+   "kind": "panel",
+   "material": "K101 Белый Фасадный",
+   "block": "b284"
+  },
+  {
+   "id": "p642",
+   "name": "Петля Blum CLIP top BLUMOTION",
+   "size": [
+    473,
+    97,
+    36
+   ],
+   "kind": "hardware",
+   "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
+   "block": "b298"
+  },
+  {
+   "id": "p643",
+   "name": "Ответная планка петли",
+   "size": [
+    472,
+    42,
+    9
+   ],
+   "kind": "hardware",
+   "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
+   "block": "b298"
+  },
+  {
+   "id": "p644",
+   "name": "36.1 Боковина левая",
+   "size": [
+    599,
+    597,
+    18
+   ],
+   "kind": "facade",
+   "material": "NCS 3010-Y30R",
+   "block": "b298"
+  },
+  {
+   "id": "p645",
+   "name": "GL2.549A.4200.XXX RU",
+   "size": [
+    2697,
+    66,
+    24
+   ],
+   "kind": "panel",
+   "material": "Металл",
+   "block": "b300"
+  },
+  {
+   "id": "p646",
+   "name": "GL.6201.545A.XXX",
+   "size": [
+    66,
+    24,
+    2
+   ],
+   "kind": "panel",
+   "material": "Металл",
+   "block": "b302"
+  },
+  {
+   "id": "p647",
+   "name": "GL.6201.545A.XXX",
+   "size": [
+    66,
+    24,
+    2
+   ],
+   "kind": "panel",
+   "material": "Металл",
+   "block": "b304"
+  },
+  {
+   "id": "p648",
+   "name": "GOLATIME Универ. крепл. профилей 548А 549А GL.6197.0000.00",
+   "size": [
+    74,
+    50,
+    30
+   ],
+   "kind": "panel",
+   "material": "Пластик белый RAL 9003",
+   "block": "b305"
+  },
+  {
+   "id": "p649",
+   "name": "Клипса",
+   "size": [
+    10,
+    4,
+    4
+   ],
+   "kind": "panel",
+   "material": "Сталь",
+   "block": "b307"
+  },
+  {
+   "id": "p650",
+   "name": "Буртики",
+   "size": [
+    51,
+    27,
+    2
+   ],
+   "kind": "panel",
+   "material": "Пластик белый RAL 9003",
+   "block": "b307"
+  },
+  {
+   "id": "p651",
+   "name": "Т-площадка",
+   "size": [
+    60,
+    51,
+    2
+   ],
+   "kind": "panel",
+   "material": "Пластик белый RAL 9003",
+   "block": "b307"
+  },
+  {
+   "id": "p652",
+   "name": "Профиль 1",
+   "size": [
+    60,
+    22,
+    4
+   ],
+   "kind": "hardware",
+   "material": "Пластик белый RAL 9003",
+   "block": "b309"
+  },
+  {
+   "id": "p653",
+   "name": "Профиль 2",
+   "size": [
+    61,
+    20,
+    2
+   ],
+   "kind": "hardware",
+   "material": "Пластик белый RAL 9003",
+   "block": "b309"
+  },
+  {
+   "id": "p654",
+   "name": "Клипса",
+   "size": [
+    10,
+    4,
+    4
+   ],
+   "kind": "panel",
+   "material": "Сталь",
+   "block": "b308"
+  },
+  {
+   "id": "p655",
+   "name": "GOLATIME Универ. крепл. профилей 548А 549А GL.6197.0000.00",
+   "size": [
+    74,
+    50,
+    30
+   ],
+   "kind": "panel",
+   "material": "Пластик белый RAL 9003",
+   "block": "b310"
+  },
+  {
+   "id": "p656",
+   "name": "Клипса",
+   "size": [
+    10,
+    4,
+    4
+   ],
+   "kind": "panel",
+   "material": "Сталь",
+   "block": "b312"
+  },
+  {
+   "id": "p657",
+   "name": "Буртики",
+   "size": [
+    51,
+    27,
+    2
+   ],
+   "kind": "panel",
+   "material": "Пластик белый RAL 9003",
+   "block": "b312"
+  },
+  {
+   "id": "p658",
+   "name": "Т-площадка",
+   "size": [
+    60,
+    51,
+    2
+   ],
+   "kind": "panel",
+   "material": "Пластик белый RAL 9003",
+   "block": "b312"
+  },
+  {
+   "id": "p659",
+   "name": "Профиль 1",
+   "size": [
+    60,
+    22,
+    4
+   ],
+   "kind": "hardware",
+   "material": "Пластик белый RAL 9003",
+   "block": "b314"
+  },
+  {
+   "id": "p660",
+   "name": "Профиль 2",
+   "size": [
+    61,
+    20,
+    2
+   ],
+   "kind": "hardware",
+   "material": "Пластик белый RAL 9003",
+   "block": "b314"
+  },
+  {
+   "id": "p661",
+   "name": "Клипса",
+   "size": [
+    10,
+    4,
+    4
+   ],
+   "kind": "panel",
+   "material": "Сталь",
+   "block": "b313"
+  },
+  {
+   "id": "p662",
+   "name": "GOLATIME Универ. крепл. профилей 548А 549А GL.6197.0000.00",
+   "size": [
+    74,
+    50,
+    30
+   ],
+   "kind": "panel",
+   "material": "Пластик белый RAL 9003",
+   "block": "b315"
+  },
+  {
+   "id": "p663",
+   "name": "Клипса",
+   "size": [
+    10,
+    4,
+    4
+   ],
+   "kind": "panel",
+   "material": "Сталь",
+   "block": "b317"
+  },
+  {
+   "id": "p664",
+   "name": "Буртики",
+   "size": [
+    51,
+    27,
+    2
+   ],
+   "kind": "panel",
+   "material": "Пластик белый RAL 9003",
+   "block": "b317"
+  },
+  {
+   "id": "p665",
+   "name": "Т-площадка",
+   "size": [
+    60,
+    51,
+    2
+   ],
+   "kind": "panel",
+   "material": "Пластик белый RAL 9003",
+   "block": "b317"
+  },
+  {
+   "id": "p666",
+   "name": "Профиль 1",
+   "size": [
+    60,
+    22,
+    4
+   ],
+   "kind": "hardware",
+   "material": "Пластик белый RAL 9003",
+   "block": "b319"
+  },
+  {
+   "id": "p667",
+   "name": "Профиль 2",
+   "size": [
+    61,
+    20,
+    2
+   ],
+   "kind": "hardware",
+   "material": "Пластик белый RAL 9003",
+   "block": "b319"
+  },
+  {
+   "id": "p668",
+   "name": "Клипса",
+   "size": [
+    10,
+    4,
+    4
+   ],
+   "kind": "panel",
+   "material": "Сталь",
+   "block": "b318"
+  },
+  {
+   "id": "p669",
+   "name": "Гнутая",
+   "size": [
+    168,
+    168,
+    100
+   ],
+   "kind": "panel",
+   "material": "NCS 3010-Y30R",
+   "block": "b186"
+  },
+  {
+   "id": "p670",
+   "name": "Горизонтальная",
+   "size": [
+    430,
+    80,
+    16
+   ],
+   "kind": "panel",
+   "material": "EGGER F416 «Текстиль бежевый»",
+   "block": "b320"
+  },
+  {
+   "id": "p671",
+   "name": "Горизонтальная",
+   "size": [
+    2016,
+    80,
+    16
+   ],
+   "kind": "panel",
+   "material": "EGGER F416 «Текстиль бежевый»",
+   "block": "b320"
+  },
+  {
+   "id": "p672",
+   "name": "Горизонтальная",
+   "size": [
+    184,
+    80,
+    16
+   ],
+   "kind": "panel",
+   "material": "EGGER F416 «Текстиль бежевый»",
+   "block": "b320"
+  },
+  {
+   "id": "p673",
+   "name": "Горизонтальная",
+   "size": [
+    1816,
+    80,
+    16
+   ],
+   "kind": "panel",
+   "material": "EGGER F416 «Текстиль бежевый»",
+   "block": "b320"
+  },
+  {
+   "id": "p674",
+   "name": "Горизонтальная",
+   "size": [
+    184,
+    80,
+    16
+   ],
+   "kind": "panel",
+   "material": "EGGER F416 «Текстиль бежевый»",
+   "block": "b320"
+  },
+  {
+   "id": "p675",
+   "name": "Фронтальная",
+   "size": [
+    430,
+    70,
+    18
+   ],
+   "kind": "panel",
+   "material": "NCS 3010-Y30R",
+   "block": "b320"
+  },
+  {
+   "id": "p676",
+   "name": "Вертикальная",
+   "size": [
+    2080,
+    70,
+    18
+   ],
+   "kind": "panel",
+   "material": "NCS 3010-Y30R",
+   "block": "b320"
+  },
+  {
+   "id": "p677",
+   "name": "Вертикальная",
+   "size": [
+    204,
+    70,
+    18
+   ],
+   "kind": "panel",
+   "material": "NCS 3010-Y30R",
+   "block": "b320"
+  },
+  {
+   "id": "p678",
+   "name": "Фронтальная",
+   "size": [
+    1784,
+    70,
+    18
+   ],
+   "kind": "panel",
+   "material": "NCS 3010-Y30R",
+   "block": "b320"
+  },
+  {
+   "id": "p679",
+   "name": "Вертикальная",
+   "size": [
+    204,
+    70,
+    18
+   ],
+   "kind": "panel",
+   "material": "NCS 3010-Y30R",
+   "block": "b320"
+  },
+  {
+   "id": "p680",
+   "name": "15.8 Боковина торцевая",
+   "size": [
+    168,
+    166,
+    70
+   ],
+   "kind": "panel",
+   "material": "NCS 3010-Y30R",
+   "block": "b320"
+  },
+  {
+   "id": "p681",
+   "name": "19.3 Боковина торцевая",
+   "size": [
+    168,
+    166,
+    70
+   ],
+   "kind": "panel",
+   "material": "NCS 3010-Y30R",
+   "block": "b320"
+  },
+  {
+   "id": "p682",
+   "name": "27.9 Боковина правая",
+   "size": [
+    206,
+    168,
+    70
+   ],
+   "kind": "panel",
+   "material": "NCS 3010-Y30R",
+   "block": "b320"
   }
  ],
  "blocks": [
   {
    "id": "b1",
-   "name": "2 Правая стена А",
+   "name": "1 Помещение",
    "parent": null
   },
   {
    "id": "b2",
-   "name": "1 Нижний GAONITUR Правая STENA А",
+   "name": "1.1 1.1",
    "parent": "b1"
   },
   {
    "id": "b3",
-   "name": "2 Шкаф с внутр. ящиками",
-   "parent": "b2"
+   "name": "2 Правая стена А",
+   "parent": null
   },
   {
    "id": "b4",
-   "name": "4 Опоры кухонные CAMAR Х 100 мм.+ клипса DSP",
+   "name": "1 Нижний GAONITUR Правая STENA А",
    "parent": "b3"
   },
   {
    "id": "b5",
-   "name": "Секция-LEGRABOX пуре Ф Л 500 белый",
-   "parent": "b3"
+   "name": "1 Угловой шкаф под мойку",
+   "parent": "b4"
   },
   {
    "id": "b6",
-   "name": "LEGRABOX пуре Ф Л 500 белый",
+   "name": "4 Опоры кухонные CAMAR Х 100 мм.+ клипса DSP",
    "parent": "b5"
   },
   {
    "id": "b7",
-   "name": "LEGRABOX пуре царга высота Ф 241 0 мм ND 500 мм левая и правая белый шелк 770F5002С З Р+Л V1 SW-М",
-   "parent": "b6"
+   "name": "Дверь",
+   "parent": "b5"
   },
   {
    "id": "b8",
-   "name": "Сборка49",
-   "parent": "b7"
+   "name": "2 Шкаф с внутр. ящиками",
+   "parent": "b4"
   },
   {
    "id": "b9",
-   "name": "Сборка50",
-   "parent": "b7"
+   "name": "4 Опоры кухонные CAMAR Х 100 мм.+ клипса DSP",
+   "parent": "b8"
   },
   {
    "id": "b10",
-   "name": "LEGRABOX держатель задней стенки из DSP высота Ф 257 мм левый и правый белый шелк ZB7F000С HO-RW MP SW-М",
-   "parent": "b6"
+   "name": "Секция-LEGRABOX пуре Ф Л 500 белый",
+   "parent": "b8"
   },
   {
    "id": "b11",
-   "name": "Сборка12",
+   "name": "LEGRABOX пуре Ф Л 500 белый",
    "parent": "b10"
   },
   {
    "id": "b12",
-   "name": "Сборка13",
-   "parent": "b10"
+   "name": "LEGRABOX пуре царга высота Ф 241 0 мм ND 500 мм левая и правая белый шелк 770F5002С З Р+Л V1 SW-М",
+   "parent": "b11"
   },
   {
    "id": "b13",
-   "name": "LEGRABOX пуре Ф Л 500 белый",
-   "parent": "b5"
+   "name": "Сборка49",
+   "parent": "b12"
   },
   {
    "id": "b14",
-   "name": "LEGRABOX пуре царга высота Ф 241 0 мм ND 500 мм левая и правая белый шелк 770F5002С З Р+Л V1 SW-М",
-   "parent": "b13"
+   "name": "Сборка50",
+   "parent": "b12"
   },
   {
    "id": "b15",
-   "name": "Сборка49",
-   "parent": "b14"
+   "name": "LEGRABOX держатель задней стенки из DSP высота Ф 257 мм левый и правый белый шелк ZB7F000С HO-RW MP SW-М",
+   "parent": "b11"
   },
   {
    "id": "b16",
-   "name": "Сборка50",
-   "parent": "b14"
+   "name": "Сборка12",
+   "parent": "b15"
   },
   {
    "id": "b17",
-   "name": "LEGRABOX держатель задней стенки из DSP высота Ф 257 мм левый и правый белый шелк ZB7F000С HO-RW MP SW-М",
-   "parent": "b13"
+   "name": "Сборка13",
+   "parent": "b15"
   },
   {
    "id": "b18",
-   "name": "Сборка12",
-   "parent": "b17"
+   "name": "LEGRABOX пуре Ф Л 500 белый",
+   "parent": "b10"
   },
   {
    "id": "b19",
+   "name": "LEGRABOX пуре царга высота Ф 241 0 мм ND 500 мм левая и правая белый шелк 770F5002С З Р+Л V1 SW-М",
+   "parent": "b18"
+  },
+  {
+   "id": "b20",
+   "name": "Сборка49",
+   "parent": "b19"
+  },
+  {
+   "id": "b21",
+   "name": "Сборка50",
+   "parent": "b19"
+  },
+  {
+   "id": "b22",
+   "name": "LEGRABOX держатель задней стенки из DSP высота Ф 257 мм левый и правый белый шелк ZB7F000С HO-RW MP SW-М",
+   "parent": "b18"
+  },
+  {
+   "id": "b23",
+   "name": "Сборка12",
+   "parent": "b22"
+  },
+  {
+   "id": "b24",
    "name": "Сборка13",
-   "parent": "b17"
+   "parent": "b22"
+  },
+  {
+   "id": "b25",
+   "name": "3 Ящики под варочной",
+   "parent": "b4"
+  },
+  {
+   "id": "b26",
+   "name": "4 Опоры кухонные CAMAR Х 100 мм.+ клипса DSP",
+   "parent": "b25"
+  },
+  {
+   "id": "b27",
+   "name": "LEGRABOX пуре C Л 500 белый PROM. UPAKOVKA",
+   "parent": "b25"
+  },
+  {
+   "id": "b28",
+   "name": "LEGRABOX держатель задней стенки из DSP высота C 193 мм левый и правый белый шелк ZB7C000С HO-RW MP SW-М",
+   "parent": "b27"
+  },
+  {
+   "id": "b29",
+   "name": "Сборка10",
+   "parent": "b28"
+  },
+  {
+   "id": "b30",
+   "name": "Сборка11",
+   "parent": "b28"
+  },
+  {
+   "id": "b31",
+   "name": "LEGRABOX заглушка внутри симметричная высота М/C/Ф/К белый шелк ZA7.5700.BTABD V1000SEIW",
+   "parent": "b27"
+  },
+  {
+   "id": "b32",
+   "name": "LEGRABOX заглушка внутри симметричная высота М/C/Ф/К белый шелк ZA7.5700.BTABD V1000SEIW",
+   "parent": "b27"
+  },
+  {
+   "id": "b33",
+   "name": "LEGRABOX заглушка cnaruzhi симметричная с надписью blum белый шелк ZA7.0700.BLABD V1000SEIW",
+   "parent": "b27"
+  },
+  {
+   "id": "b34",
+   "name": "LEGRABOX заглушка cnaruzhi симметричная с надписью blum белый шелк ZA7.0700.BLABD V1000SEIW",
+   "parent": "b27"
+  },
+  {
+   "id": "b35",
+   "name": "LEGRABOX пуре царга высота C 177 мм ND 500 мм PROM. упаковка белый шелк левая 770C5002С З LI V10SW-М",
+   "parent": "b27"
+  },
+  {
+   "id": "b36",
+   "name": "Сборка41",
+   "parent": "b35"
+  },
+  {
+   "id": "b37",
+   "name": "LEGRABOX пуре царга высота C 177 мм ND 500 мм PROM. упаковка белый шелк правая 770C5002С З RE V10SW-М",
+   "parent": "b27"
+  },
+  {
+   "id": "b38",
+   "name": "Сборка42",
+   "parent": "b37"
+  },
+  {
+   "id": "b39",
+   "name": "Ручка c поводком LEGRABOX антаро белый",
+   "parent": "b27"
+  },
+  {
+   "id": "b40",
+   "name": "LEGRABOX пуре Ф Л 500 белый",
+   "parent": "b25"
+  },
+  {
+   "id": "b41",
+   "name": "LEGRABOX пуре царга высота Ф 241 0 мм ND 500 мм левая и правая белый шелк 770F5002С З Р+Л V1 SW-М",
+   "parent": "b40"
+  },
+  {
+   "id": "b42",
+   "name": "Сборка49",
+   "parent": "b41"
+  },
+  {
+   "id": "b43",
+   "name": "Сборка50",
+   "parent": "b41"
+  },
+  {
+   "id": "b44",
+   "name": "LEGRABOX держатель задней стенки из DSP высота Ф 257 мм левый и правый белый шелк ZB7F000С HO-RW MP SW-М",
+   "parent": "b40"
+  },
+  {
+   "id": "b45",
+   "name": "Сборка12",
+   "parent": "b44"
+  },
+  {
+   "id": "b46",
+   "name": "Сборка13",
+   "parent": "b44"
+  },
+  {
+   "id": "b47",
+   "name": "LEGRABOX пуре М внутр. ящик Л 500 белый",
+   "parent": "b25"
+  },
+  {
+   "id": "b48",
+   "name": "LEGRABOX держатель задней стенки из DSP высота М 106 мм левый и правый белый шелк ZB7M000С HO-RW MP SW-М",
+   "parent": "b47"
+  },
+  {
+   "id": "b49",
+   "name": "Сборка6",
+   "parent": "b48"
+  },
+  {
+   "id": "b50",
+   "name": "Сборка3",
+   "parent": "b49"
+  },
+  {
+   "id": "b51",
+   "name": "Сборка7",
+   "parent": "b48"
+  },
+  {
+   "id": "b52",
+   "name": "LEGRABOX держатель фасада высота М для VNUTR. ящика левый и правый белый шелк ZI7.0MS0 FRO Р+Л V1SW-М",
+   "parent": "b47"
+  },
+  {
+   "id": "b53",
+   "name": "Сборка1",
+   "parent": "b52"
+  },
+  {
+   "id": "b54",
+   "name": "Сборка2",
+   "parent": "b52"
+  },
+  {
+   "id": "b55",
+   "name": "LEGRABOX пуре царга высота М 90 5 мм ND 500 мм PROM. упаковка белый шелк левая 770M5002С З LI V20SW-М",
+   "parent": "b47"
+  },
+  {
+   "id": "b56",
+   "name": "LEGRABOX пуре царга высота М 90 5 мм ND 500 мм PROM. упаковка белый шелк правая 770M5002С З RE V20SW-М",
+   "parent": "b47"
+  },
+  {
+   "id": "b57",
+   "name": "4 Карго",
+   "parent": "b4"
+  },
+  {
+   "id": "b58",
+   "name": "4 Опоры кухонные CAMAR Х 100 мм.+ клипса DSP",
+   "parent": "b57"
+  },
+  {
+   "id": "b59",
+   "name": "5 Ниша PMM",
+   "parent": "b4"
+  },
+  {
+   "id": "b60",
+   "name": "PMM Bosch SMV8YCX03Э",
+   "parent": "b59"
+  },
+  {
+   "id": "b61",
+   "name": "Нонаме",
+   "parent": "b60"
+  },
+  {
+   "id": "b62",
+   "name": "Дверь PM",
+   "parent": "b59"
+  },
+  {
+   "id": "b63",
+   "name": "GL2.548A.4200.7Ф RU GL2.548A.4200.7Ф RU",
+   "parent": "b4"
+  },
+  {
+   "id": "b64",
+   "name": "GL2.548A.4200.7Ф RU",
+   "parent": "b63"
+  },
+  {
+   "id": "b65",
+   "name": "GOLATIME крепл. вар.-В",
+   "parent": "b64"
+  },
+  {
+   "id": "b66",
+   "name": "GOLATIME крепл. вар.-В",
+   "parent": "b64"
+  },
+  {
+   "id": "b67",
+   "name": "GOLATIME крепл. вар.-В",
+   "parent": "b63"
+  },
+  {
+   "id": "b68",
+   "name": "GOLATIME крепл. вар.-В",
+   "parent": "b63"
+  },
+  {
+   "id": "b69",
+   "name": "GOLATIME крепл. вар.-В",
+   "parent": "b63"
+  },
+  {
+   "id": "b70",
+   "name": "GOLATIME крепл. вар.-В",
+   "parent": "b63"
+  },
+  {
+   "id": "b71",
+   "name": "GOLATIME крепл. вар.-В",
+   "parent": "b63"
+  },
+  {
+   "id": "b72",
+   "name": "GOLATIME крепл. вар.-В",
+   "parent": "b63"
+  },
+  {
+   "id": "b73",
+   "name": "2 Правая STENA А · Централ NYY GARNITUR 1-й ярус навесных",
+   "parent": "b3"
+  },
+  {
+   "id": "b74",
+   "name": "2.1 Шкаф Вытяжка",
+   "parent": "b73"
+  },
+  {
+   "id": "b75",
+   "name": "1 Дверь",
+   "parent": "b74"
+  },
+  {
+   "id": "b76",
+   "name": "2 Дверь",
+   "parent": "b74"
+  },
+  {
+   "id": "b77",
+   "name": "Комплект завес 801 усиленная под пресс накладка планка 2000×37",
+   "parent": "b74"
+  },
+  {
+   "id": "b78",
+   "name": "Завеса 801 стальная усиленная под пресс накладка планка 2000×37 левая 806 14 P2 VI SX",
+   "parent": "b77"
+  },
+  {
+   "id": "b79",
+   "name": "Пластиковая накладка для завесы 801 белая левая 801 00 01SX",
+   "parent": "b78"
+  },
+  {
+   "id": "b80",
+   "name": "Вычитание тел1",
+   "parent": "b79"
+  },
+  {
+   "id": "b81",
+   "name": "Завеса 801 стальная усиленная под пресс левая 801 22 Z1 INSX",
+   "parent": "b78"
+  },
+  {
+   "id": "b82",
+   "name": "Вычитание тел2",
+   "parent": "b81"
+  },
+  {
+   "id": "b83",
+   "name": "Завеса 801 стальная усиленная под пресс накладка планка 2000×37 правая 806 14 P2 VI SX",
+   "parent": "b77"
+  },
+  {
+   "id": "b84",
+   "name": "Пластиковая накладка для завесы 801 белая правая 801 00 01DX",
+   "parent": "b83"
+  },
+  {
+   "id": "b85",
+   "name": "Вычитание тел1",
+   "parent": "b84"
+  },
+  {
+   "id": "b86",
+   "name": "Завеса 801 стальная усиленная под пресс правая 801 22 Z1 INDX",
+   "parent": "b83"
+  },
+  {
+   "id": "b87",
+   "name": "Вычитание тел2",
+   "parent": "b86"
+  },
+  {
+   "id": "b88",
+   "name": "4 Радиусный",
+   "parent": "b73"
+  },
+  {
+   "id": "b89",
+   "name": "Комплект завес 801 усиленная под пресс накладка планка 2000×37",
+   "parent": "b88"
+  },
+  {
+   "id": "b90",
+   "name": "Завеса 801 стальная усиленная под пресс накладка планка 2000×37 левая 806 14 P2 VI SX",
+   "parent": "b89"
+  },
+  {
+   "id": "b91",
+   "name": "Пластиковая накладка для завесы 801 белая левая 801 00 01SX",
+   "parent": "b90"
+  },
+  {
+   "id": "b92",
+   "name": "Вычитание тел1",
+   "parent": "b91"
+  },
+  {
+   "id": "b93",
+   "name": "Завеса 801 стальная усиленная под пресс левая 801 22 Z1 INSX",
+   "parent": "b90"
+  },
+  {
+   "id": "b94",
+   "name": "Вычитание тел2",
+   "parent": "b93"
+  },
+  {
+   "id": "b95",
+   "name": "5 Шкаф радиусный",
+   "parent": "b73"
+  },
+  {
+   "id": "b96",
+   "name": "Комплект завес 801 усиленная под пресс накладка планка 2000×37",
+   "parent": "b95"
+  },
+  {
+   "id": "b97",
+   "name": "Завеса 801 стальная усиленная под пресс накладка планка 2000×37 левая 806 14 P2 VI SX",
+   "parent": "b96"
+  },
+  {
+   "id": "b98",
+   "name": "Пластиковая накладка для завесы 801 белая левая 801 00 01SX",
+   "parent": "b97"
+  },
+  {
+   "id": "b99",
+   "name": "Вычитание тел1",
+   "parent": "b98"
+  },
+  {
+   "id": "b100",
+   "name": "Завеса 801 стальная усиленная под пресс левая 801 22 Z1 INSX",
+   "parent": "b97"
+  },
+  {
+   "id": "b101",
+   "name": "Вычитание тел2",
+   "parent": "b100"
+  },
+  {
+   "id": "b102",
+   "name": "Завеса 801 стальная усиленная под пресс накладка планка 2000×37 правая 806 14 P2 VI SX",
+   "parent": "b96"
+  },
+  {
+   "id": "b103",
+   "name": "Планка для завес стальная 37×2000 мм",
+   "parent": "b102"
+  },
+  {
+   "id": "b104",
+   "name": "Пластиковая накладка для завесы 801 белая правая 801 00 01DX",
+   "parent": "b102"
+  },
+  {
+   "id": "b105",
+   "name": "Вычитание тел1",
+   "parent": "b104"
+  },
+  {
+   "id": "b106",
+   "name": "Завеса 801 стальная усиленная под пресс правая 801 22 Z1 INDX",
+   "parent": "b102"
+  },
+  {
+   "id": "b107",
+   "name": "Вычитание тел2",
+   "parent": "b106"
+  },
+  {
+   "id": "b108",
+   "name": "GL3.131.729.3000.AL",
+   "parent": "b73"
+  },
+  {
+   "id": "b109",
+   "name": "Сушка",
+   "parent": "b73"
+  },
+  {
+   "id": "b110",
+   "name": "2 Дверь",
+   "parent": "b109"
+  },
+  {
+   "id": "b111",
+   "name": "Комплект завес 801 усиленная под пресс накладка планка 2000×37",
+   "parent": "b109"
+  },
+  {
+   "id": "b112",
+   "name": "Завеса 801 стальная усиленная под пресс накладка планка 2000×37 левая 806 14 P2 VI SX",
+   "parent": "b111"
+  },
+  {
+   "id": "b113",
+   "name": "Пластиковая накладка для завесы 801 белая левая 801 00 01SX",
+   "parent": "b112"
+  },
+  {
+   "id": "b114",
+   "name": "Вычитание тел1",
+   "parent": "b113"
+  },
+  {
+   "id": "b115",
+   "name": "Завеса 801 стальная усиленная под пресс левая 801 22 Z1 INSX",
+   "parent": "b112"
+  },
+  {
+   "id": "b116",
+   "name": "Вычитание тел2",
+   "parent": "b115"
+  },
+  {
+   "id": "b117",
+   "name": "1 Дверь",
+   "parent": "b109"
+  },
+  {
+   "id": "b118",
+   "name": "Комплект завес 801 усиленная под пресс накладка планка 2000×37",
+   "parent": "b109"
+  },
+  {
+   "id": "b119",
+   "name": "Завеса 801 стальная усиленная под пресс накладка планка 2000×37 правая 806 14 P2 VI SX",
+   "parent": "b118"
+  },
+  {
+   "id": "b120",
+   "name": "Пластиковая накладка для завесы 801 белая правая 801 00 01DX",
+   "parent": "b119"
+  },
+  {
+   "id": "b121",
+   "name": "Вычитание тел1",
+   "parent": "b120"
+  },
+  {
+   "id": "b122",
+   "name": "Завеса 801 стальная усиленная под пресс правая 801 22 Z1 INDX",
+   "parent": "b119"
+  },
+  {
+   "id": "b123",
+   "name": "Вычитание тел2",
+   "parent": "b122"
+  },
+  {
+   "id": "b124",
+   "name": "Сушка Для Посуды Двойная С Поддоном - 900 мм С-5162-А",
+   "parent": "b109"
+  },
+  {
+   "id": "b125",
+   "name": "Сушка Для Посуды Двойная С Поддоном",
+   "parent": "b124"
+  },
+  {
+   "id": "b126",
+   "name": "Паддон для сушилка",
+   "parent": "b125"
+  },
+  {
+   "id": "b127",
+   "name": "3 Правая STENA А · Верхний GARNITUR 2-й ярус навесных",
+   "parent": "b3"
+  },
+  {
+   "id": "b128",
+   "name": "4 Радиусный шкаф",
+   "parent": "b127"
+  },
+  {
+   "id": "b129",
+   "name": "1 Дверь",
+   "parent": "b128"
+  },
+  {
+   "id": "b130",
+   "name": "Комплект завес 801 усиленная под пресс накладка планка 2000×37",
+   "parent": "b128"
+  },
+  {
+   "id": "b131",
+   "name": "Завеса 801 стальная усиленная под пресс накладка планка 2000×37 левая 806 14 P2 VI SX",
+   "parent": "b130"
+  },
+  {
+   "id": "b132",
+   "name": "Пластиковая накладка для завесы 801 белая левая 801 00 01SX",
+   "parent": "b131"
+  },
+  {
+   "id": "b133",
+   "name": "Вычитание тел1",
+   "parent": "b132"
+  },
+  {
+   "id": "b134",
+   "name": "Завеса 801 стальная усиленная под пресс левая 801 22 Z1 INSX",
+   "parent": "b131"
+  },
+  {
+   "id": "b135",
+   "name": "Вычитание тел2",
+   "parent": "b134"
+  },
+  {
+   "id": "b136",
+   "name": "Завеса 801 стальная усиленная под пресс накладка планка 2000×37 правая 806 14 P2 VI SX",
+   "parent": "b130"
+  },
+  {
+   "id": "b137",
+   "name": "Пластиковая накладка для завесы 801 белая правая 801 00 01DX",
+   "parent": "b136"
+  },
+  {
+   "id": "b138",
+   "name": "Вычитание тел1",
+   "parent": "b137"
+  },
+  {
+   "id": "b139",
+   "name": "Завеса 801 стальная усиленная под пресс правая 801 22 Z1 INDX",
+   "parent": "b136"
+  },
+  {
+   "id": "b140",
+   "name": "Вычитание тел2",
+   "parent": "b139"
+  },
+  {
+   "id": "b141",
+   "name": "3 Шкаф",
+   "parent": "b127"
+  },
+  {
+   "id": "b142",
+   "name": "1 Дверь",
+   "parent": "b141"
+  },
+  {
+   "id": "b143",
+   "name": "Комплект завес 801 усиленная под пресс накладка планка 2000×37",
+   "parent": "b141"
+  },
+  {
+   "id": "b144",
+   "name": "Завеса 801 стальная усиленная под пресс накладка планка 2000×37 левая 806 14 P2 VI SX",
+   "parent": "b143"
+  },
+  {
+   "id": "b145",
+   "name": "Пластиковая накладка для завесы 801 белая левая 801 00 01SX",
+   "parent": "b144"
+  },
+  {
+   "id": "b146",
+   "name": "Вычитание тел1",
+   "parent": "b145"
+  },
+  {
+   "id": "b147",
+   "name": "Завеса 801 стальная усиленная под пресс левая 801 22 Z1 INSX",
+   "parent": "b144"
+  },
+  {
+   "id": "b148",
+   "name": "Вычитание тел2",
+   "parent": "b147"
+  },
+  {
+   "id": "b149",
+   "name": "Завеса 801 стальная усиленная под пресс накладка планка 2000×37 правая 806 14 P2 VI SX",
+   "parent": "b143"
+  },
+  {
+   "id": "b150",
+   "name": "Пластиковая накладка для завесы 801 белая правая 801 00 01DX",
+   "parent": "b149"
+  },
+  {
+   "id": "b151",
+   "name": "Вычитание тел1",
+   "parent": "b150"
+  },
+  {
+   "id": "b152",
+   "name": "Завеса 801 стальная усиленная под пресс правая 801 22 Z1 INDX",
+   "parent": "b149"
+  },
+  {
+   "id": "b153",
+   "name": "Вычитание тел2",
+   "parent": "b152"
+  },
+  {
+   "id": "b154",
+   "name": "1 Шкаф радиусный",
+   "parent": "b127"
+  },
+  {
+   "id": "b155",
+   "name": "1 Дверь",
+   "parent": "b154"
+  },
+  {
+   "id": "b156",
+   "name": "Комплект завес 801 усиленная под пресс накладка планка 2000×37",
+   "parent": "b154"
+  },
+  {
+   "id": "b157",
+   "name": "Завеса 801 стальная усиленная под пресс накладка планка 2000×37 левая 806 14 P2 VI SX",
+   "parent": "b156"
+  },
+  {
+   "id": "b158",
+   "name": "Пластиковая накладка для завесы 801 белая левая 801 00 01SX",
+   "parent": "b157"
+  },
+  {
+   "id": "b159",
+   "name": "Вычитание тел1",
+   "parent": "b158"
+  },
+  {
+   "id": "b160",
+   "name": "Завеса 801 стальная усиленная под пресс левая 801 22 Z1 INSX",
+   "parent": "b157"
+  },
+  {
+   "id": "b161",
+   "name": "Вычитание тел2",
+   "parent": "b160"
+  },
+  {
+   "id": "b162",
+   "name": "Завеса 801 стальная усиленная под пресс накладка планка 2000×37 правая 806 14 P2 VI SX",
+   "parent": "b156"
+  },
+  {
+   "id": "b163",
+   "name": "Планка для завес стальная 37×2000 мм",
+   "parent": "b162"
+  },
+  {
+   "id": "b164",
+   "name": "Пластиковая накладка для завесы 801 белая правая 801 00 01DX",
+   "parent": "b162"
+  },
+  {
+   "id": "b165",
+   "name": "Вычитание тел1",
+   "parent": "b164"
+  },
+  {
+   "id": "b166",
+   "name": "Завеса 801 стальная усиленная под пресс правая 801 22 Z1 INDX",
+   "parent": "b162"
+  },
+  {
+   "id": "b167",
+   "name": "Вычитание тел2",
+   "parent": "b166"
+  },
+  {
+   "id": "b168",
+   "name": "3.2 Шкаф",
+   "parent": "b127"
+  },
+  {
+   "id": "b169",
+   "name": "2 Дверь",
+   "parent": "b168"
+  },
+  {
+   "id": "b170",
+   "name": "Комплект завес 801 усиленная под пресс накладка планка 2000×37",
+   "parent": "b168"
+  },
+  {
+   "id": "b171",
+   "name": "Завеса 801 стальная усиленная под пресс накладка планка 2000×37 левая 806 14 P2 VI SX",
+   "parent": "b170"
+  },
+  {
+   "id": "b172",
+   "name": "Пластиковая накладка для завесы 801 белая левая 801 00 01SX",
+   "parent": "b171"
+  },
+  {
+   "id": "b173",
+   "name": "Вычитание тел1",
+   "parent": "b172"
+  },
+  {
+   "id": "b174",
+   "name": "Завеса 801 стальная усиленная под пресс левая 801 22 Z1 INSX",
+   "parent": "b171"
+  },
+  {
+   "id": "b175",
+   "name": "Вычитание тел2",
+   "parent": "b174"
+  },
+  {
+   "id": "b176",
+   "name": "Завеса 801 стальная усиленная под пресс накладка планка 2000×37 правая 806 14 P2 VI SX",
+   "parent": "b170"
+  },
+  {
+   "id": "b177",
+   "name": "Пластиковая накладка для завесы 801 белая правая 801 00 01DX",
+   "parent": "b176"
+  },
+  {
+   "id": "b178",
+   "name": "Вычитание тел1",
+   "parent": "b177"
+  },
+  {
+   "id": "b179",
+   "name": "Завеса 801 стальная усиленная под пресс правая 801 22 Z1 INDX",
+   "parent": "b176"
+  },
+  {
+   "id": "b180",
+   "name": "Вычитание тел2",
+   "parent": "b179"
+  },
+  {
+   "id": "b181",
+   "name": "Цоколь",
+   "parent": "b3"
+  },
+  {
+   "id": "b182",
+   "name": "Решётка вентиляционная VG-2030 SL 350×68 алюминий серый VG-2030 SL",
+   "parent": "b181"
+  },
+  {
+   "id": "b183",
+   "name": "Решётка вентиляционная VG-2030 SL 350×68 алюминий серый VG-2030 SL",
+   "parent": "b182"
+  },
+  {
+   "id": "b184",
+   "name": "Решётка вентиляционная VG-2030 SL 350×68 алюминий серый VG-2030 SL",
+   "parent": "b181"
+  },
+  {
+   "id": "b185",
+   "name": "Решётка вентиляционная VG-2030 SL 350×68 алюминий серый VG-2030 SL",
+   "parent": "b184"
+  },
+  {
+   "id": "b186",
+   "name": "3 Левая стена Б",
+   "parent": null
+  },
+  {
+   "id": "b187",
+   "name": "4 шкаф",
+   "parent": "b186"
+  },
+  {
+   "id": "b188",
+   "name": "Комплект заглушек AVENTOS HL top серый",
+   "parent": "b187"
+  },
+  {
+   "id": "b189",
+   "name": "AVENTOS HF/HS/HL top комплект заглушек серый с малой нерж прав.+лев. 22.8000 ABD Р+Л V1HGIG",
+   "parent": "b188"
+  },
+  {
+   "id": "b190",
+   "name": "Покупное изделие1",
+   "parent": "b189"
+  },
+  {
+   "id": "b191",
+   "name": "Покупное изделие2",
+   "parent": "b189"
+  },
+  {
+   "id": "b192",
+   "name": "Комплект заглушек AVENTOS HL top серый",
+   "parent": "b187"
+  },
+  {
+   "id": "b193",
+   "name": "AVENTOS HF/HS/HL top комплект заглушек серый с малой нерж прав.+лев. 22.8000 ABD Р+Л V1HGIG",
+   "parent": "b192"
+  },
+  {
+   "id": "b194",
+   "name": "Покупное изделие1",
+   "parent": "b193"
+  },
+  {
+   "id": "b195",
+   "name": "Покупное изделие2",
+   "parent": "b193"
+  },
+  {
+   "id": "b196",
+   "name": "Комплект рычагов AVENTOS HL top KH 390-540",
+   "parent": "b187"
+  },
+  {
+   "id": "b197",
+   "name": "AVENTOS HL top компенсатор длины поперечного стабилизатора 22Q0004 ADAPT V200 BL",
+   "parent": "b196"
+  },
+  {
+   "id": "b198",
+   "name": "AVENTOS HL top держатель для поперечного стабилизатора цинк 22Q0002 AUFNAHM200 BL",
+   "parent": "b196"
+  },
+  {
+   "id": "b199",
+   "name": "AVENTOS HL top заглушка на поперечный стабилизатор круглая симметричная 22Q0003 ABDECK 200 TGR",
+   "parent": "b196"
+  },
+  {
+   "id": "b200",
+   "name": "AVENTOS HL top заглушка на поперечный стабилизатор круглая симметричная 22Q0003 ABDECK 200 TGR",
+   "parent": "b196"
+  },
+  {
+   "id": "b201",
+   "name": "AVENTOS HL top рычаг 38 VK 390-540 мм симметричный 22L3801 HEBEL V12 NI",
+   "parent": "b196"
+  },
+  {
+   "id": "b202",
+   "name": "AVENTOS HL top рычаг 38 VK 390-540 мм симметричный 22L3801 HEBEL V12 NI",
+   "parent": "b196"
+  },
+  {
+   "id": "b203",
+   "name": "Комплект силового механизма AVENTOS HL top KH 390-580 25",
+   "parent": "b187"
+  },
+  {
+   "id": "b204",
+   "name": "AVENTOS HL top силовой механизм 25 22L2501 KRAFTSP 16 ZN",
+   "parent": "b203"
+  },
+  {
+   "id": "b205",
+   "name": "AVENTOS HL top силовой механизм 25 22L2501 KRAFTSP 16 ZN",
+   "parent": "b203"
+  },
+  {
+   "id": "b206",
+   "name": "Комплект силового механизма AVENTOS HL top KH 390-580 25",
+   "parent": "b187"
+  },
+  {
+   "id": "b207",
+   "name": "AVENTOS HL top силовой механизм 25 22L2501 KRAFTSP 16 ZN",
+   "parent": "b206"
+  },
+  {
+   "id": "b208",
+   "name": "AVENTOS HL top силовой механизм 25 22L2501 KRAFTSP 16 ZN",
+   "parent": "b206"
+  },
+  {
+   "id": "b209",
+   "name": "Комплект рычагов AVENTOS HL top KH 390-540",
+   "parent": "b187"
+  },
+  {
+   "id": "b210",
+   "name": "AVENTOS HL top компенсатор длины поперечного стабилизатора 22Q0004 ADAPT V200 BL",
+   "parent": "b209"
+  },
+  {
+   "id": "b211",
+   "name": "AVENTOS HL top держатель для поперечного стабилизатора цинк 22Q0002 AUFNAHM200 BL",
+   "parent": "b209"
+  },
+  {
+   "id": "b212",
+   "name": "AVENTOS HL top заглушка на поперечный стабилизатор круглая симметричная 22Q0003 ABDECK 200 TGR",
+   "parent": "b209"
+  },
+  {
+   "id": "b213",
+   "name": "AVENTOS HL top заглушка на поперечный стабилизатор круглая симметричная 22Q0003 ABDECK 200 TGR",
+   "parent": "b209"
+  },
+  {
+   "id": "b214",
+   "name": "AVENTOS HL top рычаг 38 VK 390-540 мм симметричный 22L3801 HEBEL V12 NI",
+   "parent": "b209"
+  },
+  {
+   "id": "b215",
+   "name": "AVENTOS HL top рычаг 38 VK 390-540 мм симметричный 22L3801 HEBEL V12 NI",
+   "parent": "b209"
+  },
+  {
+   "id": "b216",
+   "name": "Комплект завес 801 усиленная под пресс накладка планка 2000×37",
+   "parent": "b187"
+  },
+  {
+   "id": "b217",
+   "name": "Завеса 801 стальная усиленная под пресс накладка планка 2000×37 левая 806 14 P2 VI SX",
+   "parent": "b216"
+  },
+  {
+   "id": "b218",
+   "name": "Планка для завес стальная 37×2000 мм",
+   "parent": "b217"
+  },
+  {
+   "id": "b219",
+   "name": "Пластиковая накладка для завесы 801 белая левая 801 00 01SX",
+   "parent": "b217"
+  },
+  {
+   "id": "b220",
+   "name": "Вычитание тел1",
+   "parent": "b219"
+  },
+  {
+   "id": "b221",
+   "name": "Завеса 801 стальная усиленная под пресс левая 801 22 Z1 INSX",
+   "parent": "b217"
+  },
+  {
+   "id": "b222",
+   "name": "Вычитание тел2",
+   "parent": "b221"
+  },
+  {
+   "id": "b223",
+   "name": "Завеса 801 стальная усиленная под пресс накладка планка 2000×37 правая 806 14 P2 VI SX",
+   "parent": "b216"
+  },
+  {
+   "id": "b224",
+   "name": "Планка для завес стальная 37×2000 мм",
+   "parent": "b223"
+  },
+  {
+   "id": "b225",
+   "name": "Пластиковая накладка для завесы 801 белая правая 801 00 01DX",
+   "parent": "b223"
+  },
+  {
+   "id": "b226",
+   "name": "Вычитание тел1",
+   "parent": "b225"
+  },
+  {
+   "id": "b227",
+   "name": "Завеса 801 стальная усиленная под пресс правая 801 22 Z1 INDX",
+   "parent": "b223"
+  },
+  {
+   "id": "b228",
+   "name": "Вычитание тел2",
+   "parent": "b227"
+  },
+  {
+   "id": "b229",
+   "name": "Дверь",
+   "parent": "b187"
+  },
+  {
+   "id": "b230",
+   "name": "Дверь",
+   "parent": "b187"
+  },
+  {
+   "id": "b231",
+   "name": "3.2 Левая STENA Б · Нижний GARNITUR пеналы на полу",
+   "parent": "b186"
+  },
+  {
+   "id": "b232",
+   "name": "5 1 2 Витрина",
+   "parent": "b231"
+  },
+  {
+   "id": "b233",
+   "name": "4 Опоры кухонные CAMAR Х 100 мм.+ клипса DSP",
+   "parent": "b232"
+  },
+  {
+   "id": "b234",
+   "name": "Фасад Л IN01117А-S3",
+   "parent": "b232"
+  },
+  {
+   "id": "b235",
+   "name": "Фасад из URP",
+   "parent": "b234"
+  },
+  {
+   "id": "b236",
+   "name": "Уголки для URP IN304ZN",
+   "parent": "b235"
+  },
+  {
+   "id": "b237",
+   "name": "Фасад Л IN01117А-S3",
+   "parent": "b232"
+  },
+  {
+   "id": "b238",
+   "name": "Фасад из URP",
+   "parent": "b237"
+  },
+  {
+   "id": "b239",
+   "name": "Уголки для URP IN304ZN",
+   "parent": "b238"
+  },
+  {
+   "id": "b240",
+   "name": "Фасад Л IN01117А-S3",
+   "parent": "b232"
+  },
+  {
+   "id": "b241",
+   "name": "Фасад из URP",
+   "parent": "b240"
+  },
+  {
+   "id": "b242",
+   "name": "Уголки для URP IN304ZN",
+   "parent": "b241"
+  },
+  {
+   "id": "b243",
+   "name": "3.2.2 Пенал техники",
+   "parent": "b231"
+  },
+  {
+   "id": "b244",
+   "name": "4 Опоры кухонные CAMAR Х 100 мм.+ клипса DSP",
+   "parent": "b243"
+  },
+  {
+   "id": "b245",
+   "name": "LEGRABOX пуре Ф Л 450 белый",
+   "parent": "b243"
+  },
+  {
+   "id": "b246",
+   "name": "LEGRABOX пуре царга высота Ф 241 0 мм ND 450 мм левая и правая белый шелк 770F4502С З Р+Л V1 SW-М",
+   "parent": "b245"
+  },
+  {
+   "id": "b247",
+   "name": "Сборка51",
+   "parent": "b246"
+  },
+  {
+   "id": "b248",
+   "name": "Сборка52",
+   "parent": "b246"
+  },
+  {
+   "id": "b249",
+   "name": "LEGRABOX держатель задней стенки из DSP высота Ф 257 мм левый и правый белый шелк ZB7F000С HO-RW MP SW-М",
+   "parent": "b245"
+  },
+  {
+   "id": "b250",
+   "name": "Сборка12",
+   "parent": "b249"
+  },
+  {
+   "id": "b251",
+   "name": "Сборка13",
+   "parent": "b249"
+  },
+  {
+   "id": "b252",
+   "name": "Дверь",
+   "parent": "b243"
+  },
+  {
+   "id": "b253",
+   "name": "Духовой шкаф Bosch HBG536EB4 HBG536EB4",
+   "parent": "b243"
+  },
+  {
+   "id": "b254",
+   "name": "Духовой шкаф Bosch HBG536EB4 HBG536EB4",
+   "parent": "b253"
+  },
+  {
+   "id": "b255",
+   "name": "Переключатели утапливаемые",
+   "parent": "b253"
+  },
+  {
+   "id": "b256",
+   "name": "Микроволновая печ Bosch BEL554MB2 BEL554MB2",
+   "parent": "b243"
+  },
+  {
+   "id": "b257",
+   "name": "Микроволновая печ Bosch BEL554MB2 BEL554MB2",
+   "parent": "b256"
+  },
+  {
+   "id": "b258",
+   "name": "6 Пенал холодил ника",
+   "parent": "b231"
+  },
+  {
+   "id": "b259",
+   "name": "4 Опоры кухонные CAMAR Х 100 мм.+ клипса DSP",
+   "parent": "b258"
+  },
+  {
+   "id": "b260",
+   "name": "Холодильник Beko BCNE400I35ZS",
+   "parent": "b258"
+  },
+  {
+   "id": "b261",
+   "name": "Нонаме",
+   "parent": "b260"
+  },
+  {
+   "id": "b262",
+   "name": "LEGRABOX пуре Н Л 450 белый",
+   "parent": "b258"
+  },
+  {
+   "id": "b263",
+   "name": "LEGRABOX пуре царга высота Н 66 5 мм ND 450 мм левая и правая белый шелк 770N4502С З Р+Л V1 SW-М",
+   "parent": "b262"
+  },
+  {
+   "id": "b264",
+   "name": "Сборка1",
+   "parent": "b263"
+  },
+  {
+   "id": "b265",
+   "name": "Сборка2",
+   "parent": "b263"
+  },
+  {
+   "id": "b266",
+   "name": "LEGRABOX держатель задней стенки из DSP высота Н 80 мм левый и правый белый шелк ZB7N000С HO-RW MP SW-М",
+   "parent": "b262"
+  },
+  {
+   "id": "b267",
+   "name": "Сборка1",
+   "parent": "b266"
+  },
+  {
+   "id": "b268",
+   "name": "Сборка2",
+   "parent": "b266"
+  },
+  {
+   "id": "b269",
+   "name": "Дверь холодил ника",
+   "parent": "b258"
+  },
+  {
+   "id": "b270",
+   "name": "Дверь морозилка",
+   "parent": "b258"
+  },
+  {
+   "id": "b271",
+   "name": "7 Левая STENA Б · Верхний GARNITUR антресоли",
+   "parent": "b186"
+  },
+  {
+   "id": "b272",
+   "name": "1 А-3 Антрессоль над Хол",
+   "parent": "b271"
+  },
+  {
+   "id": "b273",
+   "name": "Симетричный силовой механизм AVENTOS HK-XS LF 800-1800 левый 20K1101Т",
+   "parent": "b272"
+  },
+  {
+   "id": "b274",
+   "name": "AVENTOS HK-XS крепление фасада для деревянных фасадов на саморезы 20K1101Т",
+   "parent": "b273"
+  },
+  {
+   "id": "b275",
+   "name": "AVENTOS HK-XS крепление фасада для деревянных фасадов на саморезы 20K4101 FRO-Б V200 NI",
+   "parent": "b274"
+  },
+  {
+   "id": "b276",
+   "name": "AVENTOS HK-XS крепление корпуса на саморезы 20K5101 KOR-Б V200 NI",
+   "parent": "b273"
+  },
+  {
+   "id": "b277",
+   "name": "AVENTOS HK-XS силовой механизм 15 20K1501 KRAFTSP 40 NI",
+   "parent": "b273"
+  },
+  {
+   "id": "b278",
+   "name": "Симетричный силовой механизм AVENTOS HK-XS LF 800-1800 правый 20K1101Т",
+   "parent": "b272"
+  },
+  {
+   "id": "b279",
+   "name": "AVENTOS HK-XS крепление фасада для деревянных фасадов на саморезы 20K1101Т",
+   "parent": "b278"
+  },
+  {
+   "id": "b280",
+   "name": "AVENTOS HK-XS крепление фасада для деревянных фасадов на саморезы 20K4101 FRO-Б V200 NI",
+   "parent": "b279"
+  },
+  {
+   "id": "b281",
+   "name": "AVENTOS HK-XS крепление корпуса на саморезы 20K5101 KOR-Б V200 NI",
+   "parent": "b278"
+  },
+  {
+   "id": "b282",
+   "name": "AVENTOS HK-XS силовой механизм 15 20K1501 KRAFTSP 40 NI",
+   "parent": "b278"
+  },
+  {
+   "id": "b283",
+   "name": "Дверь",
+   "parent": "b272"
+  },
+  {
+   "id": "b284",
+   "name": "3 Антресоль",
+   "parent": "b271"
+  },
+  {
+   "id": "b285",
+   "name": "Комплект завес 801 усиленная под пресс накладка планка 2000×37",
+   "parent": "b284"
+  },
+  {
+   "id": "b286",
+   "name": "Завеса 801 стальная усиленная под пресс накладка планка 2000×37 левая 806 14 P2 VI SX",
+   "parent": "b285"
+  },
+  {
+   "id": "b287",
+   "name": "Планка для завес стальная 37×2000 мм",
+   "parent": "b286"
+  },
+  {
+   "id": "b288",
+   "name": "Пластиковая накладка для завесы 801 белая левая 801 00 01SX",
+   "parent": "b286"
+  },
+  {
+   "id": "b289",
+   "name": "Вычитание тел1",
+   "parent": "b288"
+  },
+  {
+   "id": "b290",
+   "name": "Завеса 801 стальная усиленная под пресс левая 801 22 Z1 INSX",
+   "parent": "b286"
+  },
+  {
+   "id": "b291",
+   "name": "Вычитание тел2",
+   "parent": "b290"
+  },
+  {
+   "id": "b292",
+   "name": "Завеса 801 стальная усиленная под пресс накладка планка 2000×37 правая 806 14 P2 VI SX",
+   "parent": "b285"
+  },
+  {
+   "id": "b293",
+   "name": "Планка для завес стальная 37×2000 мм",
+   "parent": "b292"
+  },
+  {
+   "id": "b294",
+   "name": "Пластиковая накладка для завесы 801 белая правая 801 00 01DX",
+   "parent": "b292"
+  },
+  {
+   "id": "b295",
+   "name": "Вычитание тел1",
+   "parent": "b294"
+  },
+  {
+   "id": "b296",
+   "name": "Завеса 801 стальная усиленная под пресс правая 801 22 Z1 INDX",
+   "parent": "b292"
+  },
+  {
+   "id": "b297",
+   "name": "Вычитание тел2",
+   "parent": "b296"
+  },
+  {
+   "id": "b298",
+   "name": "Дверь",
+   "parent": "b284"
+  },
+  {
+   "id": "b299",
+   "name": "GL2.548A.4200.7Ф RU",
+   "parent": "b186"
+  },
+  {
+   "id": "b300",
+   "name": "GL2.549A.4200.7Ф RU + GL.6201.545A.7Ф",
+   "parent": "b299"
+  },
+  {
+   "id": "b301",
+   "name": "GOLATIME Заглуш. для проф. 549А алюм. мат. GL.6201.545A.7Ф",
+   "parent": "b300"
+  },
+  {
+   "id": "b302",
+   "name": "GOLATIME Заглушка GL.6201.545A.7Ф",
+   "parent": "b301"
+  },
+  {
+   "id": "b303",
+   "name": "GOLATIME Заглуш. для проф. 549А алюм. мат. GL.6201.545A.7Ф",
+   "parent": "b300"
+  },
+  {
+   "id": "b304",
+   "name": "GOLATIME Заглушка GL.6201.545A.7Ф",
+   "parent": "b303"
+  },
+  {
+   "id": "b305",
+   "name": "GOLATIME крепл. вар.-А для 16 мм плиты с проставками",
+   "parent": "b299"
+  },
+  {
+   "id": "b306",
+   "name": "GOLATIME Проставка для фасадов 16мм GL.6272.0000.00",
+   "parent": "b305"
+  },
+  {
+   "id": "b307",
+   "name": "Т-подкладка",
+   "parent": "b306"
+  },
+  {
+   "id": "b308",
+   "name": "Подкладка",
+   "parent": "b306"
+  },
+  {
+   "id": "b309",
+   "name": "Площадка",
+   "parent": "b308"
+  },
+  {
+   "id": "b310",
+   "name": "GOLATIME крепл. вар.-А для 16 мм плиты с проставками",
+   "parent": "b299"
+  },
+  {
+   "id": "b311",
+   "name": "GOLATIME Проставка для фасадов 16мм GL.6272.0000.00",
+   "parent": "b310"
+  },
+  {
+   "id": "b312",
+   "name": "Т-подкладка",
+   "parent": "b311"
+  },
+  {
+   "id": "b313",
+   "name": "Подкладка",
+   "parent": "b311"
+  },
+  {
+   "id": "b314",
+   "name": "Площадка",
+   "parent": "b313"
+  },
+  {
+   "id": "b315",
+   "name": "GOLATIME крепл. вар.-А для 16 мм плиты с проставками",
+   "parent": "b299"
+  },
+  {
+   "id": "b316",
+   "name": "GOLATIME Проставка для фасадов 16мм GL.6272.0000.00",
+   "parent": "b315"
+  },
+  {
+   "id": "b317",
+   "name": "Т-подкладка",
+   "parent": "b316"
+  },
+  {
+   "id": "b318",
+   "name": "Подкладка",
+   "parent": "b316"
+  },
+  {
+   "id": "b319",
+   "name": "Площадка",
+   "parent": "b318"
+  },
+  {
+   "id": "b320",
+   "name": "Доборы",
+   "parent": null
   }
  ],
- "movers": [],
+ "movers": [
+  {
+   "id": "m1",
+   "type": "slide",
+   "name": "LEGRABOX пуре М внутр. ящик Л 500 белый",
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dist": 402,
+   "parts": [
+    "p101",
+    "p102",
+    "p103",
+    "p104",
+    "p105",
+    "p106",
+    "p107",
+    "p108",
+    "p109",
+    "p110"
+   ],
+   "parent": null
+  },
+  {
+   "id": "m2",
+   "type": "door",
+   "name": "Дверь",
+   "a": [
+    650.0,
+    853.0,
+    576.0
+   ],
+   "b": [
+    650.0,
+    100.0,
+    576.0
+   ],
+   "angle": 75,
+   "by": "петли",
+   "parts": [
+    "p36",
+    "p37"
+   ],
+   "parent": null
+  },
+  {
+   "id": "m3",
+   "type": "door",
+   "name": "Дверь PM",
+   "a": [
+    1845.0,
+    100.0,
+    576.0
+   ],
+   "b": [
+    1845.0,
+    853.0,
+    576.0
+   ],
+   "angle": 75,
+   "by": "край фасада",
+   "parts": [
+    "p134",
+    "p135"
+   ],
+   "parent": null
+  },
+  {
+   "id": "m4",
+   "type": "door",
+   "name": "Дверь",
+   "a": [
+    580.0,
+    1471.0,
+    36.5
+   ],
+   "b": [
+    580.0,
+    2199.0,
+    36.5
+   ],
+   "angle": 75,
+   "by": "край фасада",
+   "parts": [
+    "p440",
+    "p441",
+    "p442"
+   ],
+   "parent": null
+  },
+  {
+   "id": "m5",
+   "type": "door",
+   "name": "Дверь",
+   "a": [
+    580.0,
+    900.0,
+    36.5
+   ],
+   "b": [
+    580.0,
+    1469.0,
+    36.5
+   ],
+   "angle": 75,
+   "by": "край фасада",
+   "parts": [
+    "p443",
+    "p444",
+    "p445"
+   ],
+   "parent": null
+  },
+  {
+   "id": "m6",
+   "type": "door",
+   "name": "Фасад Л IN01117А-S3",
+   "a": [
+    16.5,
+    2785.5,
+    2237.8
+   ],
+   "b": [
+    16.5,
+    2215.5,
+    2237.8
+   ],
+   "angle": 75,
+   "by": "петли",
+   "parts": [
+    "p454",
+    "p455",
+    "p456",
+    "p457",
+    "p458",
+    "p459",
+    "p460",
+    "p461",
+    "p462",
+    "p463",
+    "p464",
+    "p465",
+    "p466"
+   ],
+   "parent": null
+  },
+  {
+   "id": "m7",
+   "type": "door",
+   "name": "Фасад Л IN01117А-S3",
+   "a": [
+    16.5,
+    2184.5,
+    2237.8
+   ],
+   "b": [
+    16.5,
+    955.5,
+    2237.8
+   ],
+   "angle": 75,
+   "by": "петли",
+   "parts": [
+    "p467",
+    "p468",
+    "p469",
+    "p470",
+    "p471",
+    "p472",
+    "p473",
+    "p474",
+    "p475",
+    "p476",
+    "p477",
+    "p478",
+    "p479"
+   ],
+   "parent": null
+  },
+  {
+   "id": "m8",
+   "type": "door",
+   "name": "Фасад Л IN01117А-S3",
+   "a": [
+    16.5,
+    924.5,
+    2237.8
+   ],
+   "b": [
+    16.5,
+    114.5,
+    2237.8
+   ],
+   "angle": 75,
+   "by": "петли",
+   "parts": [
+    "p481",
+    "p482",
+    "p483",
+    "p484",
+    "p485",
+    "p486",
+    "p487",
+    "p488",
+    "p489",
+    "p490",
+    "p491",
+    "p492",
+    "p493"
+   ],
+   "parent": null
+  },
+  {
+   "id": "m9",
+   "type": "door",
+   "name": "Дверь",
+   "a": [
+    580.0,
+    1471.0,
+    639.5
+   ],
+   "b": [
+    580.0,
+    2199.0,
+    639.5
+   ],
+   "angle": 75,
+   "by": "петли",
+   "parts": [
+    "p535",
+    "p536"
+   ],
+   "parent": null
+  },
+  {
+   "id": "m10",
+   "type": "door",
+   "name": "Дверь холодил ника",
+   "a": [
+    580.0,
+    2199.0,
+    2032.0
+   ],
+   "b": [
+    580.0,
+    941.0,
+    2032.0
+   ],
+   "angle": 75,
+   "by": "петли",
+   "parts": [
+    "p596",
+    "p597"
+   ],
+   "parent": null
+  },
+  {
+   "id": "m11",
+   "type": "door",
+   "name": "Дверь морозилка",
+   "a": [
+    580.0,
+    939.0,
+    2032.0
+   ],
+   "b": [
+    580.0,
+    215.0,
+    2032.0
+   ],
+   "angle": 75,
+   "by": "петли",
+   "parts": [
+    "p599",
+    "p600"
+   ],
+   "parent": null
+  },
+  {
+   "id": "m12",
+   "type": "door",
+   "name": "Дверь",
+   "a": [
+    580.0,
+    2800.0,
+    1284.0
+   ],
+   "b": [
+    580.0,
+    2800.0,
+    2032.0
+   ],
+   "angle": 75,
+   "by": "петли",
+   "parts": [
+    "p614",
+    "p616"
+   ],
+   "parent": null
+  },
+  {
+   "id": "m13",
+   "type": "door",
+   "name": "Дверь",
+   "a": [
+    580.0,
+    2201.0,
+    639.5
+   ],
+   "b": [
+    580.0,
+    2800.0,
+    639.5
+   ],
+   "angle": 75,
+   "by": "петли",
+   "parts": [
+    "p642",
+    "p644"
+   ],
+   "parent": null
+  },
+  {
+   "id": "m14",
+   "type": "door",
+   "name": "8.1 Фасад",
+   "a": [
+    2896.0,
+    1499.0,
+    352.0
+   ],
+   "b": [
+    2896.0,
+    2199.0,
+    352.0
+   ],
+   "angle": 75,
+   "by": "петли",
+   "parts": [
+    "p155",
+    "p153"
+   ],
+   "parent": null
+  },
+  {
+   "id": "m15",
+   "type": "door",
+   "name": "9.1 Фасад",
+   "a": [
+    2007.0,
+    2199.0,
+    352.0
+   ],
+   "b": [
+    2007.0,
+    1499.0,
+    352.0
+   ],
+   "angle": 75,
+   "by": "петли",
+   "parts": [
+    "p156",
+    "p157"
+   ],
+   "parent": null
+  },
+  {
+   "id": "m16",
+   "type": "door",
+   "name": "13.1 Фасад",
+   "a": [
+    1116.0,
+    2199.0,
+    352.0
+   ],
+   "b": [
+    1116.0,
+    1499.0,
+    352.0
+   ],
+   "angle": 75,
+   "by": "петли",
+   "parts": [
+    "p224",
+    "p225"
+   ],
+   "parent": null
+  },
+  {
+   "id": "m17",
+   "type": "door",
+   "name": "14.1 Фасад",
+   "a": [
+    2005.0,
+    1499.0,
+    352.0
+   ],
+   "b": [
+    2005.0,
+    2199.0,
+    352.0
+   ],
+   "angle": 75,
+   "by": "петли",
+   "parts": [
+    "p238",
+    "p239"
+   ],
+   "parent": null
+  },
+  {
+   "id": "m18",
+   "type": "door",
+   "name": "16.1 Фасад",
+   "a": [
+    1116.0,
+    2800.0,
+    352.0
+   ],
+   "b": [
+    1116.0,
+    2201.0,
+    352.0
+   ],
+   "angle": 75,
+   "by": "петли",
+   "parts": [
+    "p259",
+    "p260"
+   ],
+   "parent": null
+  },
+  {
+   "id": "m19",
+   "type": "door",
+   "name": "18.1 Фасад",
+   "a": [
+    2005.0,
+    2201.0,
+    352.0
+   ],
+   "b": [
+    2005.0,
+    2800.0,
+    352.0
+   ],
+   "angle": 75,
+   "by": "петли",
+   "parts": [
+    "p286",
+    "p287"
+   ],
+   "parent": null
+  },
+  {
+   "id": "m20",
+   "type": "door",
+   "name": "20.1 Фасад",
+   "a": [
+    2896.0,
+    2201.0,
+    352.0
+   ],
+   "b": [
+    2896.0,
+    2800.0,
+    352.0
+   ],
+   "angle": 75,
+   "by": "петли",
+   "parts": [
+    "p307",
+    "p308"
+   ],
+   "parent": null
+  },
+  {
+   "id": "m21",
+   "type": "door",
+   "name": "22.1 Фасад",
+   "a": [
+    2007.0,
+    2800.0,
+    352.0
+   ],
+   "b": [
+    2007.0,
+    2201.0,
+    352.0
+   ],
+   "angle": 75,
+   "by": "петли",
+   "parts": [
+    "p334",
+    "p335"
+   ],
+   "parent": null
+  }
+ ],
  "room": [],
  "eye": {
   "pos": [
-   3057,
+   1836,
    1600,
-   2796
+   4443
   ],
   "target": [
-   3057,
-   439,
-   298
+   1836,
+   1250,
+   1099
   ]
  },
  "materials": {
+  "col:#000000:t1.00": {
+   "name": "col:#000000:t1.00",
+   "texture": null
+  },
   "steel": {
    "name": "Металл",
    "texture": null
@@ -521,24 +10366,112 @@
   "tex:K101 Белый Фасадный": {
    "name": "K101 Белый Фасадный",
    "texture": "K101 Белый Фасадный.jpg"
+  },
+  "col:#bec1c5": {
+   "name": "col:#bec1c5",
+   "texture": null
+  },
+  "col:#96989c": {
+   "name": "col:#96989c",
+   "texture": null
+  },
+  "col:#1e1e20": {
+   "name": "col:#1e1e20",
+   "texture": null
+  },
+  "col:#59a6ff:t0.70": {
+   "name": "col:#59a6ff:t0.70",
+   "texture": null
+  },
+  "col:#ff8c26:t0.60": {
+   "name": "col:#ff8c26:t0.60",
+   "texture": null
+  },
+  "tex:Пластик белый RAL 9003": {
+   "name": "Пластик белый RAL 9003",
+   "texture": "Пластик белый RAL 9003.jpg"
+  },
+  "col:#ff0000": {
+   "name": "col:#ff0000",
+   "texture": null
+  },
+  "col:#cccfd4": {
+   "name": "col:#cccfd4",
+   "texture": null
+  },
+  "tex:Стекло Белое": {
+   "name": "Стекло",
+   "texture": null
+  },
+  "col:#b2b5ba": {
+   "name": "col:#b2b5ba",
+   "texture": null
+  },
+  "tex:Никель глянцевый": {
+   "name": "Никель глянцевый",
+   "texture": "Никель глянцевый.jpg"
+  },
+  "black": {
+   "name": "Пластик чёрный",
+   "texture": null
+  },
+  "tex:Стекло": {
+   "name": "Стекло",
+   "texture": null
+  },
+  "col:#121214": {
+   "name": "col:#121214",
+   "texture": null
+  },
+  "col:#08080a": {
+   "name": "col:#08080a",
+   "texture": null
+  },
+  "col:#aaacb0": {
+   "name": "col:#aaacb0",
+   "texture": null
+  },
+  "col:#0e0e10": {
+   "name": "col:#0e0e10",
+   "texture": null
+  },
+  "col:#cccfd1": {
+   "name": "col:#cccfd1",
+   "texture": null
+  },
+  "col:#ededeb": {
+   "name": "col:#ededeb",
+   "texture": null
+  },
+  "col:#292929": {
+   "name": "col:#292929",
+   "texture": null
+  },
+  "col:#abadb2": {
+   "name": "col:#abadb2",
+   "texture": null
+  },
+  "tex:Сталь": {
+   "name": "Сталь",
+   "texture": null
   }
  },
  "facade": {
-  "material": "tex:F416",
+  "material": "tex:NCS 3010-Y30R",
   "options": [
-   {
-    "name": "Дуб Бардолино натуральный (H1145)",
-    "texture": "textures/H1145.jpg"
-   },
    {
     "name": "Белый Альпийский (W1100)",
     "texture": "textures/W1100.jpg"
    },
    {
-    "name": "Кашемир серый (U702)",
-    "texture": "textures/U702.jpg"
+    "name": "Дуб Бардолино натуральный (H1145)",
+    "texture": "textures/H1145.jpg"
+   },
+   {
+    "name": "Чёрный (U999)",
+    "texture": "textures/U999.jpg"
    }
   ]
  },
- "glbVersion": "31d8adfe"
+ "glbVersion": "a7fc27d3"
 }
