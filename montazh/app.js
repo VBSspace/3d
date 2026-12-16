@@ -1013,7 +1013,7 @@ function ordDims(vals, pos, minGap) {
   for (const v of u) {
     const s = pos(v);
     let lvl = 0;
-    while (lastAt[lvl] !== undefined && s - lastAt[lvl] < minGap && lvl < 5) lvl++;
+    while (lastAt[lvl] !== undefined && Math.abs(s - lastAt[lvl]) < minGap && lvl < 5) lvl++;
     lastAt[lvl] = s; out.push({ v, s, lvl });
   }
   return out;
@@ -1025,7 +1025,7 @@ function faceSvg(D, side, narrow) {
   const X = (x) => mir ? W - x : x;
   const entry = (q) => /вход с наружной/.test(q.h.w) ? 'B' : /вход с внутренней/.test(q.h.w) ? 'A' : null;
   const hs = HL.filter((q) => (side === 'A' ? q.f === 'n' : q.f === 'f') || (q.f === 't' && (entry(q) || side) === side));
-  const VW = narrow ? 560 : 1200, padL = narrow ? 70 : 110, padR = narrow ? 86 : 130, padT = narrow ? 96 : 110, padB = narrow ? 92 : 96;
+  const VW = narrow ? 560 : 1200, padL = narrow ? 70 : 110, padR = narrow ? 120 : 130, padT = narrow ? 96 : 110, padB = narrow ? 92 : 96;
   const VH = narrow ? Math.min(900, Math.max(380, padT + padB + (VW - padL - padR) * H / W)) : 700;
   const sc = Math.min((VW - padL - padR) / W, (VH - padT - padB) / H);
   const ox = padL + ((VW - padL - padR) - W * sc) / 2, oy = padT + ((VH - padT - padB) - H * sc) / 2;
@@ -1038,7 +1038,7 @@ function faceSvg(D, side, narrow) {
   // размерные линии
   const x0 = ox, y0 = oy + H * sc, x1 = ox + W * sc;
   const xd = ordDims(hs.map((q) => X(q.x)), (v) => ox + v * sc, narrow ? 34 : 38);
-  const yd = ordDims(hs.map((q) => q.y), (v) => oy + (H - v) * sc, 17);
+  const yd = ordDims(hs.map((q) => q.y), (v) => oy + (H - v) * sc, 16);
   const top = oy - 14, right = x1 + 14, lvW = 22;
   for (const t of xd) {
     const ty = top - t.lvl * lvW, minY = Math.min(...hs.filter((q) => r05(X(q.x)) === t.v).map((q) => py(q.y)));
