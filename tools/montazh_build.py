@@ -220,7 +220,8 @@ def drawing(pan, rec, cc, front, right):
             face = 't'
         else:
             face = 'n' if (l[2] > zmid) == (mir > 0) else 'f'
-        hl.append([k, round(float(v[0]), 1), round(float(v[1]), 1), face])
+        za = (pan.lmax[2] - l[2]) if mir > 0 else (l[2] - pan.lmin[2])   # от стороны А (вид изнутри)
+        hl.append([k, round(float(v[0]), 1), round(float(v[1]), 1), face, round(float(za), 1)])
     return {'W': round(float(W), 1), 'H': round(float(H), 1), 'T': round(T, 1), 'segs': segs_out, 'hl': hl,
             'sides': sides, 'view': 'вид изнутри корпуса' if cc is not None else 'вид с лица'}
 

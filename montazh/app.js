@@ -976,109 +976,166 @@ load().catch((e) => { console.error(e); $('#load small').textContent = 'Не у�
 
 
 // ---------------------------------------------------------------- чертёж детали (для присадки на месте)
-const DW = { id: null, mir: false };
+const DW = { id: null, tab: 'A' };
 const SIDE_GEN = { 'верх': 'верхнего', 'низ': 'нижнего', 'перед': 'переднего', 'зад': 'заднего', 'право': 'правого', 'лево': 'левого' };
+const GCOL = ['#e8650f', '#1f6fe0', '#2e9e3a', '#d32f2f', '#263238', '#00897b', '#8d6e63', '#c0ca33'];
 const r05 = (x) => Math.round(x * 2) / 2;
+function dwData(id) {
+  const p = INFO.parts[id], d = p.dw, holes = p.holes || [];
+  const groups = new Map();
+  const HL = d.hl.map(([k, x, y, f, z]) => {
+    const h = holes[k]; if (!h) return null;
+    const what = h.hw && INFO.parts[h.hw] ? shortHw(INFO.parts[h.hw]) : /^Сборка\d+$/.test(h.t) ? 'держатель/царга LEGRABOX' : h.t.replace(/х/g, '×');
+    const key = `${h.d}|${h.h}|${f === 't' ? 't' : ''}|${what}`;
+    if (!groups.has(key)) groups.set(key, { key, d: h.d, h: h.h, thr: f === 't', what, bad: false, n: 0 });
+    const g = groups.get(key); g.n++; if (h.bad) g.bad = true;
+    if (!h.hw) (h.with || []).forEach((w) => { if (!/^Сборка/.test(w)) (g.to || (g.to = new Set())).add(w); });
+    let e = null;
+    if (f === 'e') { const dd = { l: x, r: d.W - x, b: y, t: d.H - y }; e = Object.keys(dd).reduce((a, c) => dd[c] < dd[a] ? c : a, 'l'); }
+    return { k, x, y, f, z, e, h, g };
+  }).filter(Boolean);
+  [...groups.values()].forEach((g, i) => { g.L = String.fromCharCode(65 + i); g.c = GCOL[i % GCOL.length]; });
+  return { p, d, HL, groups: [...groups.values()] };
+}
 function openDrawing(id) {
-  DW.id = id; DW.mir = false;
+  DW.id = id;
+  const { HL } = dwData(id);
+  const ent = (q) => /вход с наружной/.test(q.h.w) ? 'B' : /вход с внутренней/.test(q.h.w) ? 'A' : null;
+  const nA = HL.filter((q) => q.f === 'n' || (q.f === 't' && ent(q) !== 'B')).length, nB = HL.filter((q) => q.f === 'f' || (q.f === 't' && ent(q) !== 'A')).length, nE = HL.filter((q) => q.f === 'e').length;
+  DW.tab = nA ? 'A' : nB ? 'B' : nE ? 'E' : 'A';
   $('#dw').classList.add('show');
   renderDrawing();
 }
-function renderDrawing() {
-  const p = INFO.parts[DW.id], d = p.dw;
-  const holes = p.holes || [];
-  const W = d.W, H = d.H, mir = DW.mir;
+// умные координатные размеры: значения, уровни без наложений
+function ordDims(vals, pos, minGap) {
+  const u = [...new Set(vals.map(r05))].sort((a, b) => a - b);
+  const out = [], lastAt = [];
+  for (const v of u) {
+    const s = pos(v);
+    let lvl = 0;
+    while (lastAt[lvl] !== undefined && s - lastAt[lvl] < minGap && lvl < 5) lvl++;
+    lastAt[lvl] = s; out.push({ v, s, lvl });
+  }
+  return out;
+}
+function faceSvg(D, side, narrow) {
+  const { d, HL } = D, W = d.W, H = d.H;
+  const mir = side === 'B';
   const sides = mir ? { ...d.sides, l: d.sides.r, r: d.sides.l } : d.sides;
   const X = (x) => mir ? W - x : x;
-  const faceOf = (f) => mir ? ({ n: 'f', f: 'n' }[f] || f) : f;
-  // габарит листа
-  const narrow = innerWidth < 700;
-  const VW = narrow ? 560 : 1200, padL = narrow ? 96 : 120, padR = narrow ? 92 : 150, padT = narrow ? 140 : 150, padB = 110;
-  const VH = narrow ? Math.min(1000, Math.max(420, padT + padB + (VW - padL - padR) * H / W)) : 760;
+  const entry = (q) => /вход с наружной/.test(q.h.w) ? 'B' : /вход с внутренней/.test(q.h.w) ? 'A' : null;
+  const hs = HL.filter((q) => (side === 'A' ? q.f === 'n' : q.f === 'f') || (q.f === 't' && (entry(q) || side) === side));
+  const VW = narrow ? 560 : 1200, padL = narrow ? 70 : 110, padR = narrow ? 86 : 130, padT = narrow ? 96 : 110, padB = narrow ? 92 : 96;
+  const VH = narrow ? Math.min(900, Math.max(380, padT + padB + (VW - padL - padR) * H / W)) : 700;
   const sc = Math.min((VW - padL - padR) / W, (VH - padT - padB) / H);
   const ox = padL + ((VW - padL - padR) - W * sc) / 2, oy = padT + ((VH - padT - padB) - H * sc) / 2;
   const px = (x) => ox + X(x) * sc, py = (y) => oy + (H - y) * sc;
   const o = [];
-  o.push(`<rect x="${ox}" y="${oy}" width="${W * sc}" height="${H * sc}" fill="#fbf9f5" stroke="none"/>`);
-  // контур и кромка
-  for (const sg of d.segs) {
-    const pts = []; for (let i = 0; i < sg.p.length; i += 2) pts.push(`${px(sg.p[i]).toFixed(1)},${py(sg.p[i + 1]).toFixed(1)}`);
-    if (sg.e) o.push(`<polyline points="${pts.join(' ')}" fill="none" stroke="#2e9e3a" stroke-width="${sg.e >= 1.5 ? 9 : 6}" stroke-opacity=".35" stroke-linecap="round"/>`);
-    o.push(`<polyline points="${pts.join(' ')}" fill="none" stroke="#1f1d1a" stroke-width="2.2" stroke-linejoin="round"/>`);
+  const path = d.segs.map((sg) => { const pts = []; for (let i = 0; i < sg.p.length; i += 2) pts.push(`${px(sg.p[i]).toFixed(1)},${py(sg.p[i + 1]).toFixed(1)}`); return pts; });
+  o.push(`<rect x="${ox}" y="${oy}" width="${W * sc}" height="${H * sc}" fill="#fbf9f5"/>`);
+  d.segs.forEach((sg, i) => { if (sg.e) o.push(`<polyline points="${path[i].join(' ')}" fill="none" stroke="#2e9e3a" stroke-width="${sg.e >= 1.5 ? 10 : 7}" stroke-opacity=".3"/>`); });
+  path.forEach((pts) => o.push(`<polyline points="${pts.join(' ')}" fill="none" stroke="#1f1d1a" stroke-width="2.4" stroke-linejoin="round"/>`));
+  // размерные линии
+  const x0 = ox, y0 = oy + H * sc, x1 = ox + W * sc;
+  const xd = ordDims(hs.map((q) => X(q.x)), (v) => ox + v * sc, narrow ? 34 : 38);
+  const yd = ordDims(hs.map((q) => q.y), (v) => oy + (H - v) * sc, 17);
+  const top = oy - 14, right = x1 + 14, lvW = 22;
+  for (const t of xd) {
+    const ty = top - t.lvl * lvW, minY = Math.min(...hs.filter((q) => r05(X(q.x)) === t.v).map((q) => py(q.y)));
+    o.push(`<path d="M${t.s} ${minY - 7}V${ty}" class="dl"/><text x="${t.s}" y="${ty - 4}" class="dv" text-anchor="middle">${fmt(t.v)}</text>`);
+  }
+  for (const t of yd) {
+    const tx = right + t.lvl * (narrow ? 34 : 44), maxX = Math.max(...hs.filter((q) => r05(q.y) === t.v).map((q) => px(q.x)));
+    o.push(`<path d="M${maxX + 7} ${t.s}H${tx}" class="dl"/><text x="${tx + 3}" y="${t.s + 5}" class="dv">${fmt(t.v)}</text>`);
   }
   // отверстия
-  const HL = d.hl.map(([k, x, y, f], n) => ({ k, n: n + 1, x, y, f: faceOf(f), h: holes[k] })).filter((q) => q.h);
-  const xs = new Map(), ys = new Map();
-  for (const q of HL) {
-    const cx = px(q.x), cy = py(q.y), rr = Math.max(4, q.h.d / 2 * sc);
-    const col = q.h.hw ? '#e8650f' : '#d32f2f';
-    if (q.f === 'e') {
-      o.push(`<circle cx="${cx}" cy="${cy}" r="5" fill="#fff" stroke="${col}" stroke-width="2.4"/><circle cx="${cx}" cy="${cy}" r="1.6" fill="${col}"/>`);
-    } else if (q.f === 't') {
-      o.push(`<circle cx="${cx}" cy="${cy}" r="${rr}" fill="${col}" stroke="#1f1d1a" stroke-width="1.4"/>`);
-    } else if (q.f === 'n') {
-      o.push(`<circle cx="${cx}" cy="${cy}" r="${rr}" fill="${col}" fill-opacity=".55" stroke="${col}" stroke-width="2"/><path d="M${cx - rr - 4} ${cy}h${2 * rr + 8}M${cx} ${cy - rr - 4}v${2 * rr + 8}" stroke="#1f1d1a" stroke-width=".8"/>`);
-    } else {
-      o.push(`<circle cx="${cx}" cy="${cy}" r="${rr}" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="4 3"/>`);
+  const one = new Set(hs.map((q) => q.g)).size < 2;
+  for (const q of hs) {
+    const cx = px(q.x), cy = py(q.y), rr = Math.max(narrow ? 6 : 7, q.h.d / 2 * sc);
+    const thr = q.f === 't';
+    o.push(`<circle cx="${cx}" cy="${cy}" r="${rr}" fill="${q.g.c}"${thr ? ' stroke="#1f1d1a" stroke-width="2.5"' : ''}/>` + (thr ? `<circle cx="${cx}" cy="${cy}" r="2.2" fill="#fff"/>` : ''));
+    if (one) continue;
+    if (rr >= 9) o.push(`<text x="${cx}" y="${cy + 4.5}" class="dl2" text-anchor="middle">${q.g.L}</text>`);
+    else o.push(`<text x="${cx + rr + 2}" y="${cy - rr + 1}" class="dl3" fill="${q.g.c}">${q.g.L}</text>`);
+  }
+  // ноль, габариты, стороны
+  o.push(`<circle cx="${x0}" cy="${y0}" r="7" fill="#1f1d1a"/><text x="${x0 - 8}" y="${y0 + 24}" class="dz" text-anchor="end">0</text>`);
+  o.push(`<path d="M${x0} ${y0 + 14}V${y0 + 46}M${x1} ${y0 + 14}V${y0 + 46}M${x0} ${y0 + 38}H${x1}" class="dd"/><text x="${(x0 + x1) / 2}" y="${y0 + 32}" class="dw" text-anchor="middle">${fmt(W)}</text>`);
+  o.push(`<path d="M${x0 - 14} ${oy}H${x0 - 46}M${x0 - 14} ${y0}H${x0 - 46}M${x0 - 38} ${oy}V${y0}" class="dd"/><text x="${x0 - 44}" y="${(oy + y0) / 2}" class="dw" text-anchor="middle" transform="rotate(-90 ${x0 - 44} ${(oy + y0) / 2})">${fmt(H)}</text>`);
+  o.push(`<text x="${(x0 + x1) / 2}" y="${y0 + 66}" class="ds" text-anchor="middle">${sides.b}</text>`);
+  o.push(`<text x="${x0 - 62}" y="${(oy + y0) / 2}" class="ds" text-anchor="middle" transform="rotate(-90 ${x0 - 62} ${(oy + y0) / 2})">${sides.l}</text>`);
+  o.push(`<text x="${x1}" y="${y0 + 66}" class="ds" text-anchor="end">${sides.r} →</text>`);
+  o.push(`<text x="${x0 - 14}" y="${oy + 5}" class="ds" text-anchor="end">${sides.t} ↑</text>`);
+  return { svg: `<svg viewBox="0 0 ${VW} ${VH}" xmlns="http://www.w3.org/2000/svg">${o.join('')}</svg>`, hs, sides };
+}
+function edgeSvg(D, narrow) {
+  const { d, HL } = D, sd = d.sides;
+  const es = ['t', 'b', 'l', 'r'].map((e) => ({ e, hs: HL.filter((q) => q.f === 'e' && q.e === e) })).filter((x) => x.hs.length);
+  const VW = narrow ? 560 : 1200, padL = narrow ? 40 : 70, padR = narrow ? 40 : 70;
+  const T = d.T, kT = (narrow ? 44 : 56) / T;
+  const out = [];
+  for (const { e, hs } of es) {
+    const len = e === 'l' || e === 'r' ? d.H : d.W;
+    const along = (q) => e === 'l' || e === 'r' ? q.y : q.x;
+    const fromS = e === 'l' || e === 'r' ? sd.b : sd.l, toS = e === 'l' || e === 'r' ? sd.t : sd.r;
+    const sc = (VW - padL - padR) / len, th = T * kT, oy = 70, ox = padL;
+    const o = [];
+    o.push(`<rect x="${ox}" y="${oy}" width="${len * sc}" height="${th}" fill="#fbf9f5" stroke="#1f1d1a" stroke-width="2.2"/>`);
+    o.push(`<text x="${ox}" y="${oy - 8 - 40}" class="ds">торец «${sd[e]}» · смотрим на торец</text>`);
+    o.push(`<text x="${ox - 8}" y="${oy + 12}" class="dn" text-anchor="end">А</text><text x="${ox - 8}" y="${oy + th}" class="dn" text-anchor="end">Б</text>`);
+    const dims = ordDims(hs.map(along), (v) => ox + v * sc, narrow ? 22 : 18);
+    for (const t of dims) o.push(`<path d="M${t.s} ${oy - 4}V${oy - 18 - t.lvl * 16}" class="dl"/><text x="${t.s}" y="${oy - 22 - t.lvl * 16}" class="dv" text-anchor="middle">${fmt(t.v)}</text>`);
+    const zs = [...new Set(hs.map((q) => r05(q.z)))];
+    for (const q of hs) {
+      const cx = ox + along(q) * sc, cy = oy + q.z * kT, rr = Math.min(th / 2 - 2, Math.max(6, q.h.d / 2 * kT));
+      o.push(`<circle cx="${cx}" cy="${cy}" r="${rr}" fill="${q.g.c}"/><text x="${cx}" y="${cy + 4.5}" class="dl2" text-anchor="middle">${rr >= 8 ? q.g.L : ''}</text>`);
     }
-    o.push(`<text x="${cx + rr + 3}" y="${cy - rr - 2}" class="dn">${q.n}</text>`);
-    const xk = r05(X(q.x)), yk = r05(q.y);
-    if (!xs.has(xk)) xs.set(xk, []); xs.get(xk).push(q);
-    if (!ys.has(yk)) ys.set(yk, []); ys.get(yk).push(q);
+    const zt = zs.map((z) => `${fmt(z)} от стороны А`).join(', ');
+    o.push(`<path d="M${ox} ${oy + th + 14}V${oy + th + 30}M${ox + len * sc} ${oy + th + 14}V${oy + th + 30}M${ox} ${oy + th + 24}H${ox + len * sc}" class="dd"/>`);
+    o.push(`<text x="${ox + len * sc / 2}" y="${oy + th + 20}" class="dv" text-anchor="middle">${fmt(len)}</text>`);
+    o.push(`<text x="${ox}" y="${oy + th + 50}" class="dn">0 — у края «${fromS}» → к «${toS}» · по толщине: ${zt}</text>`);
+    out.push(`<svg viewBox="0 0 ${VW} ${oy + th + 62}" xmlns="http://www.w3.org/2000/svg">${o.join('')}</svg>`);
   }
-  // координатные размеры: X — сверху, Y — справа (от левого-нижнего угла)
-  const top = oy - 22, right = ox + W * sc + 22;
-  const xk = [...xs.keys()].sort((a, b) => a - b), yk = [...ys.keys()].sort((a, b) => a - b);
-  let lastX = -1e9, lvl = 0;
-  for (const v of xk) {
-    const sx = ox + v * sc;
-    lvl = sx - lastX < 15 ? (lvl + 1) % 3 : 0; lastX = sx;
-    const ty = top - lvl * 38;
-    const minY = Math.min(...xs.get(v).map((q) => py(q.y)));
-    o.push(`<path d="M${sx} ${minY - 6}V${ty}" class="dl"/><text x="${sx + 4}" y="${ty - 4}" transform="rotate(-90 ${sx + 4} ${ty - 4})" class="dv">${fmt(v)}</text>`);
+  return out.join('');
+}
+function renderDrawing() {
+  const D = dwData(DW.id), { p, d, HL, groups } = D;
+  const narrow = innerWidth < 700;
+  const ent = (q) => /вход с наружной/.test(q.h.w) ? 'B' : /вход с внутренней/.test(q.h.w) ? 'A' : null;
+  const nA = HL.filter((q) => q.f === 'n' || (q.f === 't' && ent(q) !== 'B')).length, nB = HL.filter((q) => q.f === 'f' || (q.f === 't' && ent(q) !== 'A')).length, nE = HL.filter((q) => q.f === 'e').length;
+  let body = '', hs = [], sides = d.sides, howto = '';
+  if (DW.tab === 'E') {
+    body = edgeSvg(D, narrow) || '<div class="empty">В торцы не сверлим</div>';
+    hs = HL.filter((q) => q.f === 'e');
+    howto = 'Сверлить в торец по центру толщины, если не указано иное. Расстояние — по длине торца от указанного края.';
+  } else {
+    const r = faceSvg(D, DW.tab, narrow); body = r.svg; hs = r.hs; sides = r.sides;
+    howto = `<b>Положить деталь стороной ${DW.tab} вверх</b> (${DW.tab === 'A' ? 'та, что смотрит внутрь корпуса' : 'наружная'}), край «${sides.b}» — внизу, «${sides.l}» — слева. ` +
+      `0 — угол ${SIDE_GEN[sides.l] || sides.l} и ${SIDE_GEN[sides.b] || sides.b} краёв: размеры сверху — от ${SIDE_GEN[sides.l] || sides.l}, справа — от ${SIDE_GEN[sides.b] || sides.b}.`;
   }
-  let lastY = 1e9; lvl = 0;
-  for (const v of yk) {
-    const sy = oy + (H - v) * sc;
-    lvl = lastY - sy < 15 ? (lvl + 1) % 3 : 0; lastY = sy;
-    const tx = right + lvl * 44;
-    const maxX = Math.max(...ys.get(v).map((q) => px(q.x)));
-    o.push(`<path d="M${maxX + 6} ${sy}H${tx}" class="dl"/><text x="${tx + 3}" y="${sy + 4}" class="dv">${fmt(v)}</text>`);
-  }
-  // нулевой угол и габариты
-  const x0 = ox, y0 = oy + H * sc, x1 = ox + W * sc;
-  o.push(`<circle cx="${x0}" cy="${y0}" r="6" fill="#1f1d1a"/><text x="${x0 - 22}" y="${y0 + 22}" class="dz">0</text>`);
-  o.push(`<path d="M${x0} ${y0 + 12}V${y0 + 48}M${x1} ${y0 + 12}V${y0 + 48}M${x0} ${y0 + 40}H${x1}" class="dd"/><text x="${(x0 + x1) / 2}" y="${y0 + 34}" class="dw" text-anchor="middle">${fmt(W)}</text>`);
-  o.push(`<path d="M${x0 - 12} ${oy}H${x0 - 48}M${x0 - 12} ${y0}H${x0 - 48}M${x0 - 40} ${oy}V${y0}" class="dd"/><text x="${x0 - 46}" y="${(oy + y0) / 2}" class="dw" text-anchor="middle" transform="rotate(-90 ${x0 - 46} ${(oy + y0) / 2})">${fmt(H)}</text>`);
-  // стороны
-  o.push(`<text x="${(x0 + x1) / 2}" y="${y0 + 70}" class="ds" text-anchor="middle">${sides.b}</text>`);
-  o.push(`<text x="${x0 - 76}" y="${(oy + y0) / 2}" class="ds" text-anchor="middle" transform="rotate(-90 ${x0 - 76} ${(oy + y0) / 2})">${sides.l}</text>`);
-  o.push(`<text x="${x1 + 18}" y="${y0 + 30}" class="ds">${sides.r} →</text>`);
-  o.push(`<text x="${x0 - 14}" y="${oy + 4}" class="ds" text-anchor="end">${sides.t} ↑</text>`);
-  const svg = `<svg viewBox="0 0 ${VW} ${VH}" xmlns="http://www.w3.org/2000/svg">${o.join('')}</svg>`;
-  // таблица
-  const rows = HL.map((q) => {
-    const h = q.h;
-    const kind = { e: 'торец', t: 'насквозь', n: 'с этой стороны', f: 'с обратной стороны' }[q.f];
-    return `<tr class="f-${q.f}"><td><b>${q.n}</b></td><td class="hd">Ø${fmt(h.d)}${h.h ? '×' + fmt(h.h) : ''}</td><td>${fmt(r05(X(q.x)))}</td><td>${fmt(r05(q.y))}</td><td>${kind}${q.f === 'e' ? ' · ' + esc(h.w.replace(/^торец\s*/, '')) : ''}</td><td>${esc(h.hw && INFO.parts[h.hw] ? shortHw(INFO.parts[h.hw]) : (h.with && h.with[0]) || h.t)}</td></tr>`;
+  const gl = groups.filter((g) => hs.some((q) => q.g === g)).map((g) => {
+    const n = hs.filter((q) => q.g === g).length;
+    return `<div class="dg"><span class="dgl" style="background:${g.c}">${g.L}</span><b>Ø${fmt(g.d)}${g.thr ? ' насквозь — сверлить с этой стороны' : g.h ? ' × ' + fmt(g.h) + ' мм' : ''}</b><span>${esc(g.what)}${g.to && g.to.size ? ` <small>→ ${esc([...g.to].join(', '))}</small>` : ''}</span><em>${n} шт.</em></div>`;
   }).join('');
+  const tab = (t, nm, n) => `<button data-tab="${t}" class="${DW.tab === t ? 'on' : ''}${n ? '' : ' nil'}">${nm}<b>${n}</b></button>`;
   $('#dw .dw-body').innerHTML = `
     <div class="dw-head">
-      <div><div class="k-kind">Чертёж детали · ${mir ? 'вид с обратной стороны' : esc(d.view)}</div>
+      <div><div class="k-kind">Чертёж детали для присадки</div>
       <div class="k-ttl">${p.num ? `<span class="k-num">${esc(p.num)}</span>` : ''}${esc(p.n)} <span class="dwsz">${sizeStr(p.size)} мм</span></div>
       <div class="dwsub">${p.mod ? 'Модуль ' + esc(p.mod) + ' · ' : ''}${esc(p.mat || '')}</div></div>
-      <div class="dw-btns"><button data-dw="mir">${mir ? 'Вид изнутри' : 'Перевернуть'}</button><button data-dw="print">Печать</button><button data-dw="x" class="x">×</button></div>
+      <div class="dw-btns"><button data-dw="print">Печать</button><button data-dw="x" class="x">×</button></div>
     </div>
-    <div class="dw-svg">${svg}</div>
-    <div class="dw-leg"><span><i class="lg-n"></i>с этой стороны</span><span><i class="lg-f"></i>с обратной стороны</span><span><i class="lg-t"></i>насквозь</span><span><i class="lg-e"></i>в торец</span><span><i class="lg-k"></i>кромка</span><span><i class="lg-hw"></i>под фурнитуру</span>
-      <b>0 — угол ${SIDE_GEN[sides.l] || sides.l} и ${SIDE_GEN[sides.b] || sides.b} краёв. X — от ${SIDE_GEN[sides.l] || sides.l}, Y — от ${SIDE_GEN[sides.b] || sides.b}, мм.</b></div>
-    ${HL.length ? `<table class="h dwt"><tr><th>№</th><th>Ø×глуб.</th><th>X</th><th>Y</th><th>сторона</th><th>под что</th></tr>${rows}</table>` : '<div class="empty">Отверстий нет</div>'}`;
+    <div class="dw-tabs">${tab('A', 'Сторона А · изнутри', nA)}${tab('B', 'Сторона Б · снаружи', nB)}${tab('E', 'Торцы', nE)}</div>
+    <div class="dw-how">${howto}</div>
+    <div class="dw-grp">${gl}</div>
+    <div class="dw-svg">${body}</div>
+    <div class="dw-leg"><span><i class="lg-k"></i>кромка</span><span><i class="lg-t"></i>насквозь</span><span>размеры — до центра отверстия, мм</span></div>`;
 }
 $('#dw').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-dw]');
+  const b = e.target.closest('[data-dw],[data-tab]');
   if (e.target.id === 'dw' || (b && b.dataset.dw === 'x')) { $('#dw').classList.remove('show'); return; }
   if (!b) return;
-  if (b.dataset.dw === 'mir') { DW.mir = !DW.mir; renderDrawing(); }
+  if (b.dataset.tab) { DW.tab = b.dataset.tab; renderDrawing(); }
   if (b.dataset.dw === 'print') window.print();
 });
 addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#dw').classList.remove('show'); });
