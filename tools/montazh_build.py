@@ -155,6 +155,76 @@ def pos_text(pan, l2, front, right, from_front=False):
     return ' · '.join('%s от %s' % (fmt(d), EDGE_GEN[e]) for d, e in out)
 
 
+def drawing(pan, rec, cc, front, right):
+    p = pan.p
+    segs = S.contour_loops(p)
+    if not segs:
+        return None
+    pc = (pan.b0 + pan.b1) / 2
+    inner = cc is None or (np.asarray(cc) - pc) @ pan.Z >= 0
+    mir = 1.0 if inner else -1.0
+    pts = np.concatenate([np.array(sg[1], float) for sg in segs]) * np.array([mir, 1.0])
+    ROTS = [np.array([[1, 0], [0, 1]]), np.array([[0, 1], [-1, 0]]), np.array([[-1, 0], [0, -1]]), np.array([[0, -1], [1, 0]])]
+
+    def sides_of(R):
+        out = {}
+        for key, dv in {'l': (-1, 0), 'r': (1, 0), 'b': (0, -1), 't': (0, 1)}.items():
+            lq = R.T @ np.array(dv, float)          # направление листа → локальное (с зеркалом)
+            out[key] = edge_name(nz(pan.X * lq[0] * mir + pan.Y * lq[1]), front, right)
+        return out
+    vertical = abs(pan.Z @ UP) < 0.5
+    best = None
+    for k, R in enumerate(ROTS):
+        sd = sides_of(R)
+        q = pts @ R.T
+        ext = q.max(0) - q.min(0)
+        score = 0
+        if vertical:
+            score += 10 if sd['t'] == 'верх' else 0
+            score += 2 if sd['l'] in ('перед', 'лево') and sd['r'] in ('зад', 'право') else 0
+        else:
+            score += 10 if sd['b'] == 'перед' else 0
+            score += 2 if sd['l'] == 'лево' else 0
+        score += 1 if ext[0] >= ext[1] else 0
+        if best is None or score > best[0]:
+            best = (score, R, sd, q.min(0), ext)
+    _, R, sides, mn, ext = best
+    W, H = float(ext[0]), float(ext[1])
+
+    def L2(q):
+        return R @ (np.asarray(q, float)[:2] * np.array([mir, 1.0])) - mn
+    butts = {b['i']: b for b in p.get('butts') or []}
+    segs_out = []
+    for i, spts, arc in segs:
+        flat, last = [], None
+        for j, q in enumerate(spts):
+            v = L2(q)
+            if last is not None and j < len(spts) - 1 and np.linalg.norm(v - last) < 2.0:
+                continue
+            last = v
+            flat += [round(float(v[0]), 1), round(float(v[1]), 1)]
+        bt = butts.get(i)
+        segs_out.append({'p': flat, 'e': round(float(bt.get('t') or 0.5), 1) if bt else 0})
+    T = float(pan.lmax[2] - pan.lmin[2])
+    zmid = (pan.lmin[2] + pan.lmax[2]) / 2
+    hl = []
+    for k, ho in enumerate(rec.get('holes') or []):
+        if not ho.get('p'):
+            continue
+        l = pan.local(ho['p'])
+        v = L2(l)
+        w_ = ho.get('w') or ''
+        if w_.startswith('торец'):
+            face = 'e'
+        elif 'насквозь' in w_:
+            face = 't'
+        else:
+            face = 'n' if (l[2] > zmid) == (mir > 0) else 'f'
+        hl.append([k, round(float(v[0]), 1), round(float(v[1]), 1), face])
+    return {'W': round(float(W), 1), 'H': round(float(H), 1), 'T': round(T, 1), 'segs': segs_out, 'hl': hl,
+            'sides': sides, 'view': 'вид изнутри корпуса' if cc is not None else 'вид с лица'}
+
+
 # ---------------------------------------------------------------- основной разбор
 def build(folder, out_dir, title):
     model = S.Model(folder)
@@ -649,6 +719,19 @@ def build(folder, out_dir, title):
         glb.g['nodes'][0]['children'].pop()
         ft['mesh'] = len(glb.g['meshes']) - 1
         ft['meshName'] = 'fast:' + name
+
+    # чертёж детали: контур, кромка, отверстия в координатах листа (вид изнутри, длинной стороной — горизонтально)
+    for pid, rec in info_parts.items():
+        pan = ppanel.get(pid)
+        if pan is None:
+            continue
+        try:
+            dw = drawing(pan, rec, ctx_center(pan.p), *frame_of(pan.p))
+        except Exception as e:  # noqa: BLE001
+            print('чертёж не построен:', pid, e)
+            dw = None
+        if dw:
+            rec['dw'] = dw
 
     os.makedirs(out_dir, exist_ok=True)
     glb.save(os.path.join(out_dir, 'model.glb'))

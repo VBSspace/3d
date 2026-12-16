@@ -757,7 +757,7 @@ function cardPart(id) {
   <div class="sec"><h4>Присадка — ${holes.length} отв.</h4>${holes.length ? `<table class="h"><tr><th>Ø×глуб.</th><th>Где</th><th>С чем</th></tr>${tbl}</table>` : '<span style="color:#888">Отверстий нет</span>'}</div>
   ${links.length ? `<div class="sec"><h4>Соединяется с</h4><div class="chips">${links.map(partChip).join('')}</div></div>` : ''}
   ${hw.length ? `<div class="sec"><h4>Фурнитура на детали</h4><div class="chips">${hw.map(partChip).join('')}</div></div>` : ''}
-  <div class="acts"><button class="pr" data-act="holes">Показать отверстия</button><button data-act="iso">Только эта деталь</button><button data-act="up">Весь блок</button></div>`;
+  <div class="acts">${p.dw ? '<button class="pr dwb" data-act="dw"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="8" cy="10" r="1.3"/><circle cx="16" cy="10" r="1.3"/><path d="M3 22h18M3 21v2M21 21v2"/></svg>Чертёж детали</button>' : ''}<button${p.dw ? '' : ' class="pr"'} data-act="holes">Показать отверстия</button><button data-act="iso">Только эта деталь</button><button data-act="up">Весь блок</button></div>`;
 }
 function cardHw(id) {
   const p = INFO.parts[id];
@@ -850,7 +850,7 @@ $('.info-body').addEventListener('click', (e) => {
     const hs = INFO.parts[PIDS[pi]].holes || [];
     const fh = hs.find((h) => h.w.includes('насквозь')) || hs.find((h) => h.w.startsWith('пласть'));
     flyTo(boxOfPids([pi]), S.holesOf != null && fh ? new THREE.Vector3(...INFO.fasts[fh.f].x).negate().add(new THREE.Vector3(0, 0.15, 0)) : undefined);
-  } else if (act === 'iso') { doIso(); } else if (act === 'up') { upLevel(); } else if (act === 'hide') { doHide(); }
+  } else if (act === 'dw') { openDrawing(PIDS[[...S.sel][0]]); } else if (act === 'iso') { doIso(); } else if (act === 'up') { upLevel(); } else if (act === 'hide') { doHide(); }
 });
 
 // ---------------------------------------------------------------- инструменты
@@ -973,3 +973,112 @@ function pick(x, y) {
 }
 
 load().catch((e) => { console.error(e); $('#load small').textContent = 'Не удалось загрузить модель: ' + e.message; });
+
+
+// ---------------------------------------------------------------- чертёж детали (для присадки на месте)
+const DW = { id: null, mir: false };
+const SIDE_GEN = { 'верх': 'верхнего', 'низ': 'нижнего', 'перед': 'переднего', 'зад': 'заднего', 'право': 'правого', 'лево': 'левого' };
+const r05 = (x) => Math.round(x * 2) / 2;
+function openDrawing(id) {
+  DW.id = id; DW.mir = false;
+  $('#dw').classList.add('show');
+  renderDrawing();
+}
+function renderDrawing() {
+  const p = INFO.parts[DW.id], d = p.dw;
+  const holes = p.holes || [];
+  const W = d.W, H = d.H, mir = DW.mir;
+  const sides = mir ? { ...d.sides, l: d.sides.r, r: d.sides.l } : d.sides;
+  const X = (x) => mir ? W - x : x;
+  const faceOf = (f) => mir ? ({ n: 'f', f: 'n' }[f] || f) : f;
+  // габарит листа
+  const narrow = innerWidth < 700;
+  const VW = narrow ? 560 : 1200, padL = narrow ? 96 : 120, padR = narrow ? 92 : 150, padT = narrow ? 140 : 150, padB = 110;
+  const VH = narrow ? Math.min(1000, Math.max(420, padT + padB + (VW - padL - padR) * H / W)) : 760;
+  const sc = Math.min((VW - padL - padR) / W, (VH - padT - padB) / H);
+  const ox = padL + ((VW - padL - padR) - W * sc) / 2, oy = padT + ((VH - padT - padB) - H * sc) / 2;
+  const px = (x) => ox + X(x) * sc, py = (y) => oy + (H - y) * sc;
+  const o = [];
+  o.push(`<rect x="${ox}" y="${oy}" width="${W * sc}" height="${H * sc}" fill="#fbf9f5" stroke="none"/>`);
+  // контур и кромка
+  for (const sg of d.segs) {
+    const pts = []; for (let i = 0; i < sg.p.length; i += 2) pts.push(`${px(sg.p[i]).toFixed(1)},${py(sg.p[i + 1]).toFixed(1)}`);
+    if (sg.e) o.push(`<polyline points="${pts.join(' ')}" fill="none" stroke="#2e9e3a" stroke-width="${sg.e >= 1.5 ? 9 : 6}" stroke-opacity=".35" stroke-linecap="round"/>`);
+    o.push(`<polyline points="${pts.join(' ')}" fill="none" stroke="#1f1d1a" stroke-width="2.2" stroke-linejoin="round"/>`);
+  }
+  // отверстия
+  const HL = d.hl.map(([k, x, y, f], n) => ({ k, n: n + 1, x, y, f: faceOf(f), h: holes[k] })).filter((q) => q.h);
+  const xs = new Map(), ys = new Map();
+  for (const q of HL) {
+    const cx = px(q.x), cy = py(q.y), rr = Math.max(4, q.h.d / 2 * sc);
+    const col = q.h.hw ? '#e8650f' : '#d32f2f';
+    if (q.f === 'e') {
+      o.push(`<circle cx="${cx}" cy="${cy}" r="5" fill="#fff" stroke="${col}" stroke-width="2.4"/><circle cx="${cx}" cy="${cy}" r="1.6" fill="${col}"/>`);
+    } else if (q.f === 't') {
+      o.push(`<circle cx="${cx}" cy="${cy}" r="${rr}" fill="${col}" stroke="#1f1d1a" stroke-width="1.4"/>`);
+    } else if (q.f === 'n') {
+      o.push(`<circle cx="${cx}" cy="${cy}" r="${rr}" fill="${col}" fill-opacity=".55" stroke="${col}" stroke-width="2"/><path d="M${cx - rr - 4} ${cy}h${2 * rr + 8}M${cx} ${cy - rr - 4}v${2 * rr + 8}" stroke="#1f1d1a" stroke-width=".8"/>`);
+    } else {
+      o.push(`<circle cx="${cx}" cy="${cy}" r="${rr}" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="4 3"/>`);
+    }
+    o.push(`<text x="${cx + rr + 3}" y="${cy - rr - 2}" class="dn">${q.n}</text>`);
+    const xk = r05(X(q.x)), yk = r05(q.y);
+    if (!xs.has(xk)) xs.set(xk, []); xs.get(xk).push(q);
+    if (!ys.has(yk)) ys.set(yk, []); ys.get(yk).push(q);
+  }
+  // координатные размеры: X — сверху, Y — справа (от левого-нижнего угла)
+  const top = oy - 22, right = ox + W * sc + 22;
+  const xk = [...xs.keys()].sort((a, b) => a - b), yk = [...ys.keys()].sort((a, b) => a - b);
+  let lastX = -1e9, lvl = 0;
+  for (const v of xk) {
+    const sx = ox + v * sc;
+    lvl = sx - lastX < 15 ? (lvl + 1) % 3 : 0; lastX = sx;
+    const ty = top - lvl * 38;
+    const minY = Math.min(...xs.get(v).map((q) => py(q.y)));
+    o.push(`<path d="M${sx} ${minY - 6}V${ty}" class="dl"/><text x="${sx + 4}" y="${ty - 4}" transform="rotate(-90 ${sx + 4} ${ty - 4})" class="dv">${fmt(v)}</text>`);
+  }
+  let lastY = 1e9; lvl = 0;
+  for (const v of yk) {
+    const sy = oy + (H - v) * sc;
+    lvl = lastY - sy < 15 ? (lvl + 1) % 3 : 0; lastY = sy;
+    const tx = right + lvl * 44;
+    const maxX = Math.max(...ys.get(v).map((q) => px(q.x)));
+    o.push(`<path d="M${maxX + 6} ${sy}H${tx}" class="dl"/><text x="${tx + 3}" y="${sy + 4}" class="dv">${fmt(v)}</text>`);
+  }
+  // нулевой угол и габариты
+  const x0 = ox, y0 = oy + H * sc, x1 = ox + W * sc;
+  o.push(`<circle cx="${x0}" cy="${y0}" r="6" fill="#1f1d1a"/><text x="${x0 - 22}" y="${y0 + 22}" class="dz">0</text>`);
+  o.push(`<path d="M${x0} ${y0 + 12}V${y0 + 48}M${x1} ${y0 + 12}V${y0 + 48}M${x0} ${y0 + 40}H${x1}" class="dd"/><text x="${(x0 + x1) / 2}" y="${y0 + 34}" class="dw" text-anchor="middle">${fmt(W)}</text>`);
+  o.push(`<path d="M${x0 - 12} ${oy}H${x0 - 48}M${x0 - 12} ${y0}H${x0 - 48}M${x0 - 40} ${oy}V${y0}" class="dd"/><text x="${x0 - 46}" y="${(oy + y0) / 2}" class="dw" text-anchor="middle" transform="rotate(-90 ${x0 - 46} ${(oy + y0) / 2})">${fmt(H)}</text>`);
+  // стороны
+  o.push(`<text x="${(x0 + x1) / 2}" y="${y0 + 70}" class="ds" text-anchor="middle">${sides.b}</text>`);
+  o.push(`<text x="${x0 - 76}" y="${(oy + y0) / 2}" class="ds" text-anchor="middle" transform="rotate(-90 ${x0 - 76} ${(oy + y0) / 2})">${sides.l}</text>`);
+  o.push(`<text x="${x1 + 18}" y="${y0 + 30}" class="ds">${sides.r} →</text>`);
+  o.push(`<text x="${x0 - 14}" y="${oy + 4}" class="ds" text-anchor="end">${sides.t} ↑</text>`);
+  const svg = `<svg viewBox="0 0 ${VW} ${VH}" xmlns="http://www.w3.org/2000/svg">${o.join('')}</svg>`;
+  // таблица
+  const rows = HL.map((q) => {
+    const h = q.h;
+    const kind = { e: 'торец', t: 'насквозь', n: 'с этой стороны', f: 'с обратной стороны' }[q.f];
+    return `<tr class="f-${q.f}"><td><b>${q.n}</b></td><td class="hd">Ø${fmt(h.d)}${h.h ? '×' + fmt(h.h) : ''}</td><td>${fmt(r05(X(q.x)))}</td><td>${fmt(r05(q.y))}</td><td>${kind}${q.f === 'e' ? ' · ' + esc(h.w.replace(/^торец\s*/, '')) : ''}</td><td>${esc(h.hw && INFO.parts[h.hw] ? shortHw(INFO.parts[h.hw]) : (h.with && h.with[0]) || h.t)}</td></tr>`;
+  }).join('');
+  $('#dw .dw-body').innerHTML = `
+    <div class="dw-head">
+      <div><div class="k-kind">Чертёж детали · ${mir ? 'вид с обратной стороны' : esc(d.view)}</div>
+      <div class="k-ttl">${p.num ? `<span class="k-num">${esc(p.num)}</span>` : ''}${esc(p.n)} <span class="dwsz">${sizeStr(p.size)} мм</span></div>
+      <div class="dwsub">${p.mod ? 'Модуль ' + esc(p.mod) + ' · ' : ''}${esc(p.mat || '')}</div></div>
+      <div class="dw-btns"><button data-dw="mir">${mir ? 'Вид изнутри' : 'Перевернуть'}</button><button data-dw="print">Печать</button><button data-dw="x" class="x">×</button></div>
+    </div>
+    <div class="dw-svg">${svg}</div>
+    <div class="dw-leg"><span><i class="lg-n"></i>с этой стороны</span><span><i class="lg-f"></i>с обратной стороны</span><span><i class="lg-t"></i>насквозь</span><span><i class="lg-e"></i>в торец</span><span><i class="lg-k"></i>кромка</span><span><i class="lg-hw"></i>под фурнитуру</span>
+      <b>0 — угол ${SIDE_GEN[sides.l] || sides.l} и ${SIDE_GEN[sides.b] || sides.b} краёв. X — от ${SIDE_GEN[sides.l] || sides.l}, Y — от ${SIDE_GEN[sides.b] || sides.b}, мм.</b></div>
+    ${HL.length ? `<table class="h dwt"><tr><th>№</th><th>Ø×глуб.</th><th>X</th><th>Y</th><th>сторона</th><th>под что</th></tr>${rows}</table>` : '<div class="empty">Отверстий нет</div>'}`;
+}
+$('#dw').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-dw]');
+  if (e.target.id === 'dw' || (b && b.dataset.dw === 'x')) { $('#dw').classList.remove('show'); return; }
+  if (!b) return;
+  if (b.dataset.dw === 'mir') { DW.mir = !DW.mir; renderDrawing(); }
+  if (b.dataset.dw === 'print') window.print();
+});
+addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#dw').classList.remove('show'); });

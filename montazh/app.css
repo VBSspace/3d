@@ -126,3 +126,27 @@ table.h tr{cursor:pointer}table.h tr:hover td,table.h tr.on td{background:var(--
   .views{bottom:auto;top:48px}
   .row{min-height:44px}
 }
+
+/* чертёж детали */
+.acts button.dwb{display:inline-flex;align-items:center;gap:6px;background:#1f6fe0;border-color:#1f6fe0}
+.acts button.dwb svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:1.8}
+#dw{position:fixed;inset:0;background:#1f1d1a8c;z-index:50;display:none;align-items:center;justify-content:center;padding:18px}
+#dw.show{display:flex}
+.dw-body{background:#fff;border-radius:16px;width:min(1180px,100%);max-height:100%;overflow:auto;padding:16px 20px 20px;box-shadow:0 20px 60px #0005}
+.dw-head{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.dwsz{font-weight:500;color:var(--mut);font-size:15px;margin-left:6px}.dwsub{font-size:12.5px;color:var(--mut);margin-top:2px}
+.dw-btns{display:flex;gap:6px;flex:0 0 auto}.dw-btns button{border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;background:#fff}
+.dw-btns .x{font-size:20px;line-height:1;padding:6px 12px}
+.dw-svg svg{width:100%;height:auto;display:block}
+.dw-svg .dl{stroke:#9aa3ad;stroke-width:.8;stroke-dasharray:3 3;fill:none}.dw-svg .dd{stroke:#1f1d1a;stroke-width:1;fill:none}
+.dw-svg .dv{font-size:15px;font-weight:700;fill:#1f1d1a;font-variant-numeric:tabular-nums}
+.dw-svg .dw{font-size:18px;font-weight:700;fill:#1f1d1a}.dw-svg .dn{font-size:13px;font-weight:700;fill:#5f6b7a}
+.dw-svg .ds{font-size:14px;font-weight:700;fill:#6b7f8c;text-transform:uppercase;letter-spacing:.08em}.dw-svg .dz{font-size:16px;font-weight:800}
+.dw-leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:#4a453f;padding:4px 2px 10px;align-items:center}
+.dw-leg span{display:inline-flex;align-items:center;gap:5px}.dw-leg i{display:inline-block;width:14px;height:14px;border-radius:50%}
+.dw-leg b{flex-basis:100%;font-weight:600;color:#1f1d1a}
+.lg-n{background:#e8650f8c;border:2px solid #e8650f}.lg-f{border:2px dashed #e8650f}.lg-t{background:#e8650f;border:1.5px solid #1f1d1a}
+.lg-e{background:#fff;border:2.5px solid #e8650f}.lg-k{border-radius:2px!important;height:6px!important;background:#2e9e3a59}.lg-hw{background:#e8650f;border-radius:3px!important}
+.dwt td,.dwt th{font-size:13px}.dwt tr.f-f td{color:#5f6b7a}
+@media (max-width:900px){#dw{padding:0}.dw-body{border-radius:0;height:100%;padding:12px}.dw-head{flex-direction:column}}
+@media print{body>*:not(#dw){display:none!important}#dw{position:static;display:block!important;background:none;padding:0}.dw-body{box-shadow:none;max-height:none;width:100%;padding:0}.dw-btns{display:none}}
