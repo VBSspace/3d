@@ -175,8 +175,33 @@ def build(folder, out_dir, title):
 
     mod_center = {m['key']: (np.array(m['box'][0]) + np.array(m['box'][1])) / 2 for m in model.modules if m.get('box')}
 
+    # центр «своего» узла: ближайший блок-предок, где ≥3 деталей (ящик — центр ящика, не всего шкафа)
+    by_prefix = collections.defaultdict(list)
+    for q in parts:
+        if q['cls'] == 'TFurnPanel' and q.get('box'):
+            pth = tuple(q.get('path') or ())
+            for k in range(1, len(pth) + 1):
+                by_prefix[pth[:k]].append(q)
+    ctx_cache = {}
+
+    def ctx_center(q):
+        pth = tuple(q.get('path') or ())
+        if pth in ctx_cache:
+            return ctx_cache[pth]
+        c = None
+        while pth:
+            ps = by_prefix.get(pth, [])
+            if len(ps) >= 3:
+                c = sum((np.array(x['box'][0]) + np.array(x['box'][1])) / 2 for x in ps) / len(ps)
+                break
+            pth = pth[:-1]
+        ctx_cache[tuple(q.get('path') or ())] = c
+        return c
+
     def face_side(pan, side_v):
-        c = mod_center.get(pan.p.get('mod'))
+        c = ctx_center(pan.p)
+        if c is None:
+            c = mod_center.get(pan.p.get('mod'))
         if c is None:
             return ''
         pc = (pan.b0 + pan.b1) / 2

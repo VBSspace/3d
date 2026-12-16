@@ -16,18 +16,19 @@ const mm = 0.001;
 
 const CAT = {
   carcass: { c: 0xece7de, name: 'Деталь корпуса', ghost: true },
-  front: { c: 0xc9d4e1, name: 'Фасад', ghost: true },
+  front: { c: 0xcfddf7, name: 'Фасад', ghost: true },
+  unit: { c: 0xcdeee8, name: 'Деталь ящика', ghost: true },
   back: { c: 0xf4f2ee, name: 'Задняя стенка', ghost: true },
   counter: { c: 0x8e877e, name: 'Столешница', ghost: true },
   profile: { c: 0xb4bbc4, name: 'Профиль', ghost: false },
-  hw: { c: 0x8a95a3, name: 'Фурнитура', ghost: false },
-  appliance: { c: 0xa9aeb5, name: 'Техника', ghost: true },
+  hw: { c: 0xc85a86, name: 'Фурнитура', ghost: false },
+  appliance: { c: 0xb9bdc3, name: 'Техника', ghost: true },
 };
 const FK = {
-  confirmat: { c: 0xd0782c, n: 'Конфирмат' }, dowel: { c: 0xc7a26a, n: 'Шкант' }, minifix: { c: 0x5b78e0, n: 'Эксцентрик' },
+  confirmat: { c: 0x2f8a2f, n: 'Конфирмат' }, dowel: { c: 0x86bf6e, n: 'Шкант' }, minifix: { c: 0x5b78e0, n: 'Эксцентрик' },
   shelfpin: { c: 0x8f99a6, n: 'Полкодержатель' }, hole: { c: 0x333333, n: 'Отверстие' }, other: { c: 0x7b8592, n: 'Крепёж' },
 };
-const SEL = 0xff8a2a;
+const SEL = 0x00b2d6;
 
 // ---------------------------------------------------------------- сцена
 const canvas = $('#cv');
@@ -65,7 +66,7 @@ new ResizeObserver(resize).observe($('#stage'));
 
 // ---------------------------------------------------------------- данные
 let INFO, PIDS = [], PIDX = new Map(), layers = {}, fastMeshes = [], fastOf = [], boxAll = new THREE.Box3();
-const S = { hidden: new Set(), iso: null, xray: false, sel: new Set(), selFast: new Set(), fastOn: true, holesOf: null, holeRow: -1 };
+const S = { treeMode: 'mont', closedW: new Set(), catOff: new Set(), selKey: null, hidden: new Set(), iso: null, xray: false, sel: new Set(), selFast: new Set(), fastOn: true, holesOf: null, holeRow: -1 };
 
 const progress = (k) => { const e = $('#load em'); if (e) e.style.width = Math.round(5 + 95 * k) + '%'; };
 
@@ -74,6 +75,7 @@ async function load() {
   const loader = new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath(DRACO_PATH));
   const gltf = await new Promise((res, rej) => loader.load('model.glb', res, (e) => e.total && progress(0.8 * e.loaded / e.total), rej));
   INFO = await infoP;
+  for (const p of Object.values(INFO.parts)) if (unitKey(p) && (p.cat === 'carcass' || p.cat === 'back')) p.cat = 'unit';
   progress(0.85);
   gltf.scene.updateMatrixWorld(true);
   buildLayers(gltf.scene);
@@ -142,7 +144,7 @@ function buildLayers(root) {
     };
     const base = { color: CAT[cat].c, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 };
     const solid = mk(new THREE.MeshLambertMaterial(base));
-    const sel = mk(new THREE.MeshLambertMaterial({ ...base, color: SEL, emissive: 0x5a2400, transparent: false }), 2);
+    const sel = mk(new THREE.MeshLambertMaterial({ ...base, color: SEL, emissive: 0x003a48, transparent: false }), 2);
     const ghost = mk(new THREE.MeshLambertMaterial({ ...base, transparent: true, opacity: 0.1, depthWrite: false }), 3);
     const eattr = new THREE.BufferAttribute(new Float32Array(L.epos), 3);
     const mkL = (color, opacity) => {
@@ -291,7 +293,7 @@ function updateHoleMarks() {
       const el = document.createElement('div');
       el.className = 'lbl';
       el.textContent = sc.d + (sc.k.includes('*') ? '*' : '');
-      el.style.background = sc.k.includes('B') ? '#1f1d1ae6' : '#e07020';
+      el.style.background = sc.k.includes('B') ? '#1f1d1ae6' : '#00a3c4';
       if (si % 2) el.style.transform = 'translate(-50%,20%)';
       $('#labels').appendChild(el);
       holeLabels.push({ el, P: P.clone().addScaledVector(n, 12 * mm) });
@@ -306,7 +308,7 @@ function updateHoleMarks() {
     const r = Math.max(1.2, h.d / 2) * mm, len = Math.max(1, h.h) * mm;
     const g = new THREE.CylinderGeometry(r, r, len, 18);
     const on = S.holeRow === k;
-    const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: on ? SEL : (h.w.startsWith('пласть') ? 0xc0501a : 0x2b2724), depthTest: false, transparent: true, opacity: 0.9 }));
+    const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: on ? SEL : (h.w.startsWith('пласть') ? 0x1f5fd1 : 0x2b2724), depthTest: false, transparent: true, opacity: 0.9 }));
     const P = new THREE.Vector3(...h.p).multiplyScalar(mm);
     mesh.position.copy(P).addScaledVector(dir, len / 2);
     mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
@@ -315,7 +317,7 @@ function updateHoleMarks() {
     const el = document.createElement('div');
     el.className = 'lbl';
     el.textContent = 'Ø' + fmt(h.d) + (h.h ? '×' + fmt(h.h) : '');
-    if (on) el.style.background = '#e07020';
+    if (on) el.style.background = '#00a3c4';
     $('#labels').appendChild(el);
     holeLabels.push({ el, P: P.clone() });
   });
@@ -355,6 +357,8 @@ function renderTree() {
   const body = $('.tree-body');
   const q = $('#q').value.trim().toLowerCase();
   if (q) { renderSearch(body, q); return; }
+  renderLegend();
+  if (S.treeMode !== 'bazis') { renderMont(body); return; }
   const rows = [];
   const selPart = S.sel.size === 1 ? PIDS[[...S.sel][0]] : null;
   const rowNode = (nd, depth) => {
@@ -380,13 +384,196 @@ function renderTree() {
     }
     if (nd.f && nd.f.length) {
       rows.push(`<div class="row${S.selFastNode === nd ? ' sel' : ''}" data-f="${esc(nd.k)}" style="padding-left:${d * 12 + 26}px">` +
-        `<span class="dot" style="background:#d0782c"></span><span class="nm">Крепёж</span><span class="ct">${nd.f.length}</span></div>`);
+        `<span class="dot" style="background:#2f8a2f"></span><span class="nm">Крепёж</span><span class="ct">${nd.f.length}</span></div>`);
     }
   };
   rowNode(ROOT, 0);
   body.innerHTML = rows.join('');
   const s = body.querySelector('.row.sel');
   if (s && S.scrollTree) { s.scrollIntoView({ block: 'center' }); S.scrollTree = false; }
+}
+
+// ---------------------------------------------------------------- монтажное дерево: цвет = группа (как на 3D)
+const SV = (d) => `<svg viewBox="0 0 24 24">${d}</svg>`;
+const GR = {
+  carcass: { n: 'Корпус', fg: '#3b4a5e', bg: '#e9edf2', bd: '#b9c3d0', ic: SV('<path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/>') },
+  unit: { n: 'Ящики', fg: '#0a8a7a', bg: '#ddf3ef', bd: '#93d6cb', ic: SV('<rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M10 7.5h4M10 16.5h4"/>') },
+  front: { n: 'Фасады', fg: '#1f5fd1', bg: '#e3ecfd', bd: '#a7c2f3', ic: SV('<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M15.5 12v.01" stroke-width="3"/>') },
+  hw: { n: 'Фурнитура', fg: '#c2185b', bg: '#fce4ee', bd: '#f0a6c3', ic: SV('<path d="M14.5 5.5a4 4 0 0 0-5 5L4 16l4 4 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z"/>') },
+  appliance: { n: 'Техника', fg: '#4b5159', bg: '#ececee', bd: '#bfc3c9', ic: SV('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M8 6h.01M11 6h.01"/>') },
+  fast: { n: 'Крепёж', fg: '#2f8a2f', bg: '#e3f3e0', bd: '#a5d69c', ic: SV('<path d="M8 3h8l-1 3H9z"/><path d="M10 6v12l2 3 2-3V6M10 9l4-1M10 12l4-1M10 15l4-1"/>') },
+};
+const GORDER = ['carcass', 'unit', 'front', 'hw', 'appliance'];
+const grpOf = (p) => p.cat === 'unit' ? 'unit' : p.cat === 'front' ? 'front' : p.cat === 'hw' ? 'hw' : p.cat === 'appliance' ? 'appliance' : 'carcass';
+function unitKey(p) {
+  if (!p.num || !p.mod || !p.num.startsWith(p.mod + '.')) return null;
+  const a = p.num.split('.'), b = p.mod.split('.');
+  return a.length > b.length + 1 ? a.slice(0, -1).join('.') : null;
+}
+const sz2 = (p) => (p.size || []).filter((x) => x).map((x) => fmt(x)).join('×');
+const HW_SHORT = [
+  [/^Направляющая LEGRABOX/i, 'Направляющая'],
+  [/^Основание для кухонной опоры/i, 'Основание опоры'],
+  [/^Опора регулируемая/i, 'Опора'],
+  [/^Крепление клипсы к цоколю/i, 'Крепление клипсы цоколя'],
+  [/^Клипса к пластиковой ножке/i, 'Клипса цоколя'],
+  [/ответная планка/i, 'Планка петли'],
+  [/^MODUL петля/i, 'Петля MODUL'],
+  [/^ONYX.*петля/i, 'Петля ONYX'],
+  [/петля для узких АЛЮМ/i, 'Петля CLIP алюм. рамка'],
+  [/петля/i, 'Петля CLIP'],
+  [/крепление фасада EXPANDO/i, 'EXPANDO'],
+  [/^Пластиковая накладка для завесы/i, 'Накладка завесы 801'],
+  [/^Завеса 801/i, 'Завеса 801'],
+  [/AVENTOS HL top силовой/i, 'AVENTOS HL механизм'],
+  [/AVENTOS HL top рычаг/i, 'AVENTOS HL рычаг'],
+  [/AVENTOS HK-XS, силовой/i, 'AVENTOS HK-XS механизм'],
+  [/AVENTOS HK-XS, крепление корпуса/i, 'AVENTOS HK-XS крепл. корпуса'],
+  [/AVENTOS HK-XS, крепление фасада/i, 'AVENTOS HK-XS крепл. фасада'],
+  [/^Крепление для деревянных фасадов AVENTOS/i, 'AVENTOS крепл. фасада'],
+  [/AVENTOS HL top заглушка/i, 'AVENTOS HL заглушка'],
+  [/AVENTOS HL top компенсатор/i, 'AVENTOS HL компенсатор'],
+  [/AVENTOS HL top держатель/i, 'AVENTOS HL держатель'],
+  [/LEGRABOX pure царга/i, 'Царга LEGRABOX'],
+  [/LEGRABOX заглушка/i, 'Заглушка LEGRABOX'],
+  [/^Ручка-поводок/i, 'Ручка-поводок LEGRABOX'],
+  [/^Решётка вентиляционная/i, 'Решётка вентиляционная'],
+];
+function shortHw(p) {
+  const n = (p.n || '').replace(/\s+/g, ' ').trim();
+  if (/^Сборка\d*$/.test(n) || !n) return 'Без имени · ' + sz2(p);
+  let head = null;
+  for (const [re, t] of HW_SHORT) if (re.test(n)) { head = t; break; }
+  if (!head) { head = n.split(/[,(]/)[0].trim(); if (head.length > 30) head = head.slice(0, 28) + '…'; }
+  const ex = [];
+  const m = (re) => { const r = n.match(re); return r ? r[0] : null; };
+  const nd = m(/НД=\d+/i); if (nd && !/опор/i.test(head)) ex.push(nd.replace(/\s/g, '').replace('НД=', ''));
+  const ang = m(/\d+°/); if (ang && /Петля/.test(head)) ex.push(ang);
+  const hgt = m(/высота [A-ZА-Я]\b/); if (hgt) ex.push(hgt.replace('высота ', 'выс. '));
+  const h = m(/[НH]\d+/); if (h && /^Опора|^Основание/.test(head)) ex.push(h);
+  if (/внутренняя/i.test(n) && /Петля/.test(head)) ex.push('вкладная');
+  if (/BLUMOTION/i.test(n) && /Петля/.test(head)) ex.push('BLUMOTION');
+  const side = m(/(левая|правая)/i); if (side) ex.push(side.toLowerCase());
+  return head + (ex.length ? ' · ' + ex.join(' · ') : '');
+}
+const hasMod = (nd) => !!nd.mod || nd.c.some(hasMod);
+const GROUPS = new Map();
+const MD = new Map();
+function modData(nd) {
+  if (MD.has(nd.k)) return MD.get(nd.k);
+  const d = { carcass: [], unit: new Map(), front: [], hw: new Map(), appliance: [], fasts: allFasts(nd) };
+  for (const pi of allPids(nd)) {
+    const id = PIDS[pi], p = INFO.parts[id], g = grpOf(p);
+    if (g === 'hw') { const k = shortHw(p); if (!d.hw.has(k)) d.hw.set(k, []); d.hw.get(k).push(id); }
+    else if (g === 'unit') { const k = unitKey(p) || '?'; if (!d.unit.has(k)) d.unit.set(k, []); d.unit.get(k).push(id); }
+    else d[g].push(id);
+  }
+  const byNum = (a, b) => String(INFO.parts[a].num || 'zz').localeCompare(String(INFO.parts[b].num || 'zz'), 'ru', { numeric: true });
+  d.carcass.sort(byNum); d.front.sort(byNum);
+  for (const [k, ids] of d.hw) GROUPS.set('g:' + nd.k + ':' + k, { ids, kind: 'hw', n: k, nd });
+  for (const [k, ids] of d.unit) {
+    ids.sort(byNum);
+    const txt = ids.map((i) => INFO.parts[i].n + ' ' + INFO.parts[i].blk).join(' ');
+    GROUPS.set('u:' + k, { ids, kind: 'unit', n: (/полик|ящ|legrabox|царг/i.test(txt) ? 'Ящик ' : 'Узел ') + k, nd });
+  }
+  const fc = new Map();
+  d.fasts.forEach((i) => { const t = INFO.fasts[i].t; if (/^Отверстие/i.test(t)) return; const k = t.replace(/\s+/g, ' ').split(' ')[0]; fc.set(k, (fc.get(k) || 0) + 1); });
+  d.fc = fc;
+  GROUPS.set('f:' + nd.k, { kind: 'fast', n: nd.n, nd, f: d.fasts });
+  MD.set(nd.k, d);
+  return d;
+}
+const icon = (g, solid) => solid ? `<span class="gi" style="background:${GR[g].fg};color:#fff;border-color:${GR[g].fg}">${GR[g].ic}</span>`
+  : `<span class="gi" style="background:${GR[g].bg};color:${GR[g].fg};border-color:${GR[g].bd}">${GR[g].ic}</span>`;
+const eyeOf = (attr, off) => `<span class="eye${off ? ' on' : ''}" ${attr}>${ICON_EYE}</span>`;
+function partRow(id, g, selPart) {
+  const p = INFO.parts[id], pi = PIDX.get(id);
+  const sel = id === selPart && !S.selKey;
+  return `<div class="row mr${sel ? ' sel' : ''}${S.hidden.has(pi) ? ' off' : ''}" data-p="${id}" style="--gc:${GR[g].fg};--gb:${GR[g].bg}">${icon(g)}` +
+    (p.num ? `<b class="pn">${esc(p.num)}</b>` : '') + `<span class="nm" title="${esc(p.n)}">${esc(p.n)}</span><span class="sz">${sz2(p)}</span>${eyeOf(`data-eyep="${id}"`)}</div>`;
+}
+function grpRow(key, g, label, cnt, extra, isOpen) {
+  const G = GROUPS.get(key);
+  const ids = G.ids || [];
+  const off = ids.length && ids.every((i) => S.hidden.has(PIDX.get(i)));
+  return `<div class="row mr${S.selKey === key ? ' sel' : ''}${off ? ' off' : ''}${isOpen ? ' open' : ''}" data-g="${esc(key)}" style="--gc:${GR[g].fg};--gb:${GR[g].bg}">${icon(g, true)}` +
+    `<span class="nm" title="${esc((G.ids && G.ids[0] && INFO.parts[G.ids[0]].n) || '')}">${label}</span>${cnt > 1 ? `<b class="cnt" style="background:${GR[g].fg}">×${cnt}</b>` : ''}${extra || ''}` +
+    (ids.length ? eyeOf(`data-eyeg="${esc(key)}"`) : '') + `</div>`;
+}
+function modCard(nd, rows, label) {
+  const d = modData(nd), isOpen = open.has(nd.k);
+  const pids = allPids(nd);
+  const off = pids.length && pids.every((pi) => S.hidden.has(pi));
+  const sel = S.selNode === nd;
+  const cnt = { carcass: d.carcass.length, unit: d.unit.size, front: d.front.length, hw: [...d.hw.values()].reduce((a, v) => a + v.length, 0), appliance: d.appliance.length };
+  const chips = GORDER.filter((g) => cnt[g]).map((g) => `<span class="chip2" title="${GR[g].n}" style="background:${GR[g].fg};color:#fff;border-color:${GR[g].fg}">${GR[g].ic}${cnt[g]}</span>`).join('') +
+    (d.fasts.length ? `<span class="chip2" title="Крепёж" style="background:${GR.fast.fg};color:#fff;border-color:${GR.fast.fg}">${GR.fast.ic}${d.fasts.length}</span>` : '');
+  const b = boxOfPids(pids), v = new THREE.Vector3(); b.getSize(v);
+  rows.push(`<div class="mc${sel ? ' sel' : ''}${isOpen ? ' open' : ''}${off ? ' off' : ''}">` +
+    `<div class="mh row" data-n="${esc(nd.k)}"><span class="cr">${ICON_CR}</span>${label ? `<b class="mn">${esc(label)}</b>` : ''}` +
+    `<span class="mt"><b>${esc(label ? nd.n.replace(/^[\d.]+\s+/, '') : nd.n)}</b><small>${pids.length ? fmt(v.x / mm) + ' × ' + fmt(v.y / mm) + ' × ' + fmt(v.z / mm) : ''}</small></span>` +
+    `${eyeOf(`data-eye="${esc(nd.k)}"`, off)}</div><div class="chips2">${chips}</div>`);
+  if (isOpen) {
+    const selPart = S.sel.size === 1 ? PIDS[[...S.sel][0]] : null;
+    const sec = (g, n) => rows.push(`<div class="sec2" style="--gc:${GR[g].fg};--gb:${GR[g].bg}"><span class="sl">${GR[g].ic}${GR[g].n}</span>${n ? `<b>${n}</b>` : ''}</div>`);
+    if (d.carcass.length) { sec('carcass', d.carcass.length); d.carcass.forEach((id) => rows.push(partRow(id, 'carcass', selPart))); }
+    if (d.unit.size) {
+      sec('unit', d.unit.size);
+      for (const [k, ids] of d.unit) {
+        const key = 'u:' + k, uo = open.has(key);
+        rows.push(grpRow(key, 'unit', `<b class="pn">${esc(k)}</b>${esc(GROUPS.get(key).n.split(' ')[0])}`, 1, `<span class="sz">${ids.length} дет.</span>`, uo));
+        if (uo) { rows.push('<div class="sub">'); ids.forEach((id) => rows.push(partRow(id, 'unit', selPart))); rows.push('</div>'); }
+      }
+    }
+    if (d.front.length) { sec('front', d.front.length); d.front.forEach((id) => rows.push(partRow(id, 'front', selPart))); }
+    if (d.hw.size) {
+      sec('hw', cnt.hw);
+      for (const [k, ids] of d.hw) {
+        const key = 'g:' + nd.k + ':' + k;
+        rows.push(ids.length === 1 ? partRow(ids[0], 'hw', selPart).replace(`<span class="nm" title="${esc(INFO.parts[ids[0]].n)}">${esc(INFO.parts[ids[0]].n)}</span>`, `<span class="nm" title="${esc(INFO.parts[ids[0]].n)}">${esc(k)}</span>`)
+          : grpRow(key, 'hw', esc(k), ids.length));
+      }
+    }
+    if (d.appliance.length) { sec('appliance', d.appliance.length); d.appliance.forEach((id) => rows.push(partRow(id, 'appliance', selPart))); }
+    if (d.fasts.length) {
+      sec('fast', d.fasts.length);
+      const txt = [...d.fc].sort((a, c) => c[1] - a[1]).map(([t, c]) => `${esc(t.toLowerCase())} ${c}`).join(' · ') || 'отверстия';
+      rows.push(grpRow('f:' + nd.k, 'fast', txt, 1));
+    }
+  }
+  rows.push('</div>');
+}
+function renderMont(body) {
+  const rows = [];
+  const walk = (nd, lvl) => {
+    if (nd !== ROOT && !nd.c.some(hasMod)) { modCard(nd, rows, nd.mod); return; }
+    if (nd !== ROOT) {
+      const isOpen = !S.closedW.has(nd.k);
+      const pids = allPids(nd);
+      const off = pids.length && pids.every((pi) => S.hidden.has(pi));
+      rows.push(`<div class="row wh l${Math.min(lvl, 2)}${isOpen ? ' open' : ''}${S.selNode === nd ? ' sel' : ''}${off ? ' off' : ''}" data-w="${esc(nd.k)}"><span class="cr">${ICON_CR}</span>` +
+        `${nd.mod ? `<b class="wn">${esc(nd.mod)}</b>` : ''}<span class="nm">${esc(nd.mod ? nd.n.replace(/^[\d.]+\s+/, '') : nd.n)}</span><span class="ct">${pids.length}</span>${eyeOf(`data-eye="${esc(nd.k)}"`, off)}</div>`);
+      if (!isOpen) return;
+    }
+    nd.c.filter(hasMod).forEach((c) => walk(c, lvl + 1));
+    const loose = nd.c.filter((c) => !hasMod(c));
+    loose.forEach((c) => modCard(c, rows, null));
+    if (nd.p.length && nd !== ROOT) {
+      const ps = { k: nd.k + '#own', n: 'Прочее · ' + nd.n, p: nd.p, c: [], f: [], parent: nd };
+      modCard(ps, rows, null);
+    }
+  };
+  walk(ROOT, -1);
+  body.innerHTML = rows.join('');
+  const s = body.querySelector('.row.sel');
+  if (s && S.scrollTree) { s.scrollIntoView({ block: 'center' }); S.scrollTree = false; }
+}
+function renderLegend() {
+  const el = $('#legend'); if (!el) return;
+  el.innerHTML = [...GORDER, 'fast'].map((g) => {
+    const off = g === 'fast' ? !S.fastOn : S.catOff.has(g);
+    return `<button class="lg${off ? ' off' : ''}" data-lg="${g}" style="--gc:${GR[g].fg};--gb:${GR[g].bg};--gd:${GR[g].bd}">${GR[g].ic}${GR[g].n}</button>`;
+  }).join('');
 }
 function renderSearch(body, q) {
   const res = [];
@@ -407,14 +594,29 @@ $('.tree-body').addEventListener('click', (e) => {
   const row = e.target.closest('.row'); if (!row) return;
   const eye = e.target.closest('.eye');
   if (eye) {
-    const pids = eye.dataset.eyep ? [PIDX.get(eye.dataset.eyep)] : allPids(nodeByKey(eye.dataset.eye));
+    const pids = eye.dataset.eyep ? [PIDX.get(eye.dataset.eyep)] : eye.dataset.eyeg ? GROUPS.get(eye.dataset.eyeg).ids.map((i) => PIDX.get(i))
+      : allPids(nodeByKey(eye.dataset.eye) || { p: [], c: [] });
     const allOff = pids.every((pi) => S.hidden.has(pi));
     pids.forEach((pi) => allOff ? S.hidden.delete(pi) : S.hidden.add(pi));
     applyState(); renderTree(); return;
   }
   if (row.dataset.p) { selectPart(PIDX.get(row.dataset.p), true); closeTreeMobile(); return; }
   if (row.dataset.f) { selectFastGroup(nodeByKey(row.dataset.f)); return; }
-  const nd = nodeByKey(row.dataset.n);
+  if (row.dataset.w) {
+    const nd = nodeByKey(row.dataset.w);
+    if (e.target.closest('.cr')) { S.closedW.has(nd.k) ? S.closedW.delete(nd.k) : S.closedW.add(nd.k); renderTree(); return; }
+    S.closedW.delete(nd.k); selectNode(nd, true); return;
+  }
+  if (row.dataset.g) {
+    const key = row.dataset.g, G = GROUPS.get(key);
+    if (G.kind === 'unit' && (e.target.closest('.gi') || S.selKey === key)) { open.has(key) ? open.delete(key) : open.add(key); }
+    if (G.kind === 'fast') selectFastGroup({ k: key, n: G.n, f: G.f, c: [] }, key);
+    else selectGroup(key);
+    closeTreeMobile(); return;
+  }
+  const nd = nodeByKey(row.dataset.n) || (row.dataset.n.endsWith('#own') ? { k: row.dataset.n, n: 'Прочее', p: nodeByKey(row.dataset.n.slice(0, -4)).p, c: [], f: [], parent: nodeByKey(row.dataset.n.slice(0, -4)) } : null);
+  if (!nd) return;
+  if (S.treeMode !== 'bazis' && e.target.closest('.cr')) { open.has(nd.k) ? open.delete(nd.k) : open.add(nd.k); renderTree(); return; }
   if (e.target.closest('.cr') && (nd.c.length || nd.p.length)) { open.has(nd.k) ? open.delete(nd.k) : open.add(nd.k); renderTree(); return; }
   open.add(nd.k);
   selectNode(nd, true);
@@ -423,15 +625,45 @@ $('.tree-body').addEventListener('click', (e) => {
 });
 $('#q').addEventListener('input', () => { renderTree(); if (innerWidth <= 900) $('#tree').classList.add('show'); });
 
-function revealInTree(nd) { for (let n = nd; n; n = n.parent) open.add(n.k); S.scrollTree = true; }
+function revealInTree(nd) { for (let n = nd; n; n = n.parent) { open.add(n.k); S.closedW.delete(n.k); } S.scrollTree = true; }
+$('#legend').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-lg]'); if (!b) return;
+  const g = b.dataset.lg;
+  if (g === 'fast') { S.fastOn = !S.fastOn; applyState(); renderTree(); return; }
+  const ids = Object.entries(INFO.parts).filter(([, p]) => grpOf(p) === g).map(([k]) => PIDX.get(k)).filter((x) => x !== undefined);
+  if (S.catOff.has(g)) { S.catOff.delete(g); ids.forEach((pi) => S.hidden.delete(pi)); } else { S.catOff.add(g); ids.forEach((pi) => S.hidden.add(pi)); }
+  applyState(); renderTree();
+});
+$('#tmode').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-m]'); if (!b) return;
+  S.treeMode = b.dataset.m;
+  document.querySelectorAll('#tmode [data-m]').forEach((x) => x.classList.toggle('on', x === b));
+  renderTree();
+});
+function selectGroup(key, fly = true) {
+  const G = GROUPS.get(key);
+  clearSel();
+  S.selKey = key;
+  const pids = G.ids.map((i) => PIDX.get(i)).filter((x) => x !== undefined);
+  pids.forEach((pi) => S.sel.add(pi));
+  S.focus = new Set(pids);
+  G.ids.forEach((i) => { const h = INFO.parts[i].host; if (h && PIDX.has(h)) S.focus.add(PIDX.get(h)); });
+  for (let n = G.nd; n; n = n.parent) { open.add(n.k); S.closedW.delete(n.k); }
+  S.scrollTree = true;
+  showCard(G.kind === 'hw' ? cardHw(G.ids[0]) : cardBlock({ k: key, n: G.n, p: G.ids, c: [], f: [] }));
+  crumbs(G.nd);
+  applyState(); renderTree();
+  if (fly && pids.length) flyTo(boxOfPids(pids));
+}
 
 // ---------------------------------------------------------------- выбор
-function clearSel() { S.focus = null; S.sel = new Set(); S.selFast = new Set(); S.selNode = null; S.selFastNode = null; S.holesOf = null; S.holeRow = -1; }
+function clearSel() { S.selKey = null; S.focus = null; S.sel = new Set(); S.selFast = new Set(); S.selNode = null; S.selFastNode = null; S.holesOf = null; S.holeRow = -1; }
 function selectPart(pi, fly = false) {
   clearSel();
   S.sel.add(pi);
   const id = PIDS[pi];
   revealInTree(nodeOfPart.get(id));
+  { const uk = unitKey(INFO.parts[id]); if (uk) open.add('u:' + uk); }
   const p = INFO.parts[id];
   S.focus = new Set([pi]);
   if (p.host && PIDX.has(p.host)) S.focus.add(PIDX.get(p.host));
@@ -451,6 +683,7 @@ function selectNode(nd, fly = false) {
   S.selNode = nd;
   S.focus = new Set(pids);
   revealInTree(nd.parent || nd);
+  if (nd.mod) open.add(nd.k);
   showCard(cardBlock(nd));
   crumbs(nd);
   applyState(); renderTree();
@@ -463,10 +696,11 @@ function selectFast(fi, fly = false) {
   applyState(); renderTree();
   if (fly) { const o = new THREE.Vector3(...INFO.fasts[fi].o).multiplyScalar(mm); flyTo(new THREE.Box3().setFromCenterAndSize(o, new THREE.Vector3(0.25, 0.25, 0.25))); }
 }
-function selectFastGroup(nd) {
+function selectFastGroup(nd, key) {
   clearSel();
   (nd.f || []).forEach((i) => S.selFast.add(i));
   S.selFastNode = nd;
+  if (key) S.selKey = key;
   showCard(cardFastGroup(nd));
   applyState(); renderTree();
 }
@@ -542,7 +776,7 @@ function cardHw(id) {
       `<tr data-hp="${pid}" data-hk="${k}"><td class="hd">Ø${fmt(h.d)}×${fmt(h.h)}</td><td><b>${esc(partLabel(pid))}</b><br>${esc(h.pos)}<br><small style="color:#888">${esc(h.w)}</small></td></tr>`).join('')}</table></div>`;
   })()}
   ${host ? `<div class="sec"><h4>Установка</h4><div>На детали ${partChip(p.host)}</div><div style="margin-top:6px"><b>${esc(p.mount || '')}</b></div></div>` : ''}
-  ${p.screws && p.screws.length ? `<div class="sec"><h4>Саморезы в направляющую — ${p.screws.length} шт.</h4><table class="h"><tr><th>от кромки</th><th>чем</th></tr>${p.screws.map((sc) => `<tr><td class="hd">${sc.d} мм</td><td>${sc.k.includes('B') ? '<span style="display:inline-block;width:10px;height:10px;border-radius:5px;background:#1f1d1a;margin-right:6px"></span>шуруп Ø4×15 или евровинт Ø6×14,5' : '<span style="display:inline-block;width:10px;height:10px;border-radius:5px;background:#e07020;margin-right:6px"></span>только шуруп Ø4×15'}${sc.k.includes('*') ? ' — по желанию' : ''}</td></tr>`).join('')}</table></div>` : ''}
+  ${p.screws && p.screws.length ? `<div class="sec"><h4>Саморезы в направляющую — ${p.screws.length} шт.</h4><table class="h"><tr><th>от кромки</th><th>чем</th></tr>${p.screws.map((sc) => `<tr><td class="hd">${sc.d} мм</td><td>${sc.k.includes('B') ? '<span style="display:inline-block;width:10px;height:10px;border-radius:5px;background:#1f1d1a;margin-right:6px"></span>шуруп Ø4×15 или евровинт Ø6×14,5' : '<span style="display:inline-block;width:10px;height:10px;border-radius:5px;background:#00a3c4;margin-right:6px"></span>только шуруп Ø4×15'}${sc.k.includes('*') ? ' — по желанию' : ''}</td></tr>`).join('')}</table></div>` : ''}
   ${p.note ? `<div class="note">${p.note}</div>` : ''}
   <div class="acts"><button data-act="iso">Только это</button><button data-act="up">Весь блок</button></div>`;
 }
