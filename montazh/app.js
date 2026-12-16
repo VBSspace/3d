@@ -17,7 +17,7 @@ const mm = 0.001;
 const CAT = {
   carcass: { c: 0xece7de, name: 'Деталь корпуса', ghost: true },
   front: { c: 0xcfddf7, name: 'Фасад', ghost: true },
-  unit: { c: 0xcdeee8, name: 'Деталь ящика', ghost: true },
+  unit: { c: 0xd3eed5, name: 'Деталь ящика', ghost: true },
   back: { c: 0xf4f2ee, name: 'Задняя стенка', ghost: true },
   counter: { c: 0x8e877e, name: 'Столешница', ghost: true },
   profile: { c: 0xb4bbc4, name: 'Профиль', ghost: false },
@@ -25,7 +25,7 @@ const CAT = {
   appliance: { c: 0xb9bdc3, name: 'Техника', ghost: true },
 };
 const FK = {
-  confirmat: { c: 0x2f8a2f, n: 'Конфирмат' }, dowel: { c: 0x86bf6e, n: 'Шкант' }, minifix: { c: 0x5b78e0, n: 'Эксцентрик' },
+  confirmat: { c: 0xd32f2f, n: 'Конфирмат' }, dowel: { c: 0xe88080, n: 'Шкант' }, minifix: { c: 0x5b78e0, n: 'Эксцентрик' },
   shelfpin: { c: 0x8f99a6, n: 'Полкодержатель' }, hole: { c: 0x333333, n: 'Отверстие' }, other: { c: 0x7b8592, n: 'Крепёж' },
 };
 const SEL = 0x00b2d6;
@@ -384,7 +384,7 @@ function renderTree() {
     }
     if (nd.f && nd.f.length) {
       rows.push(`<div class="row${S.selFastNode === nd ? ' sel' : ''}" data-f="${esc(nd.k)}" style="padding-left:${d * 12 + 26}px">` +
-        `<span class="dot" style="background:#2f8a2f"></span><span class="nm">Крепёж</span><span class="ct">${nd.f.length}</span></div>`);
+        `<span class="dot" style="background:#d32f2f"></span><span class="nm">Крепёж</span><span class="ct">${nd.f.length}</span></div>`);
     }
   };
   rowNode(ROOT, 0);
@@ -396,12 +396,12 @@ function renderTree() {
 // ---------------------------------------------------------------- монтажное дерево: цвет = группа (как на 3D)
 const SV = (d) => `<svg viewBox="0 0 24 24">${d}</svg>`;
 const GR = {
-  carcass: { n: 'Корпус', fg: '#3b4a5e', bg: '#e9edf2', bd: '#b9c3d0', ic: SV('<path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/>') },
-  unit: { n: 'Ящики', fg: '#0a8a7a', bg: '#ddf3ef', bd: '#93d6cb', ic: SV('<rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M10 7.5h4M10 16.5h4"/>') },
-  front: { n: 'Фасады', fg: '#1f5fd1', bg: '#e3ecfd', bd: '#a7c2f3', ic: SV('<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M15.5 12v.01" stroke-width="3"/>') },
+  carcass: { n: 'Корпус', fg: '#263238', bg: '#eceff1', bd: '#b0bec5', ic: SV('<path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/>') },
+  unit: { n: 'Ящики', fg: '#2e9e3a', bg: '#e4f4e5', bd: '#a5d8aa', ic: SV('<rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M10 7.5h4M10 16.5h4"/>') },
+  front: { n: 'Фасады', fg: '#1f6fe0', bg: '#e3eefd', bd: '#a8c7f5', ic: SV('<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M15.5 12v.01" stroke-width="3"/>') },
   hw: { n: 'Фурнитура', fg: '#e8650f', bg: '#fdeadb', bd: '#f6b98a', ic: SV('<path d="M14.5 5.5a4 4 0 0 0-5 5L4 16l4 4 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z"/>') },
-  appliance: { n: 'Техника', fg: '#4b5159', bg: '#ececee', bd: '#bfc3c9', ic: SV('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M8 6h.01M11 6h.01"/>') },
-  fast: { n: 'Крепёж', fg: '#2f8a2f', bg: '#e3f3e0', bd: '#a5d69c', ic: SV('<path d="M8 3h8l-1 3H9z"/><path d="M10 6v12l2 3 2-3V6M10 9l4-1M10 12l4-1M10 15l4-1"/>') },
+  appliance: { n: 'Техника', fg: '#6b7f8c', bg: '#eef2f4', bd: '#c2ccd2', ic: SV('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M8 6h.01M11 6h.01"/>') },
+  fast: { n: 'Крепёж', fg: '#d32f2f', bg: '#fde7e7', bd: '#f3aaaa', ic: SV('<path d="M8 3h8l-1 3H9z"/><path d="M10 6v12l2 3 2-3V6M10 9l4-1M10 12l4-1M10 15l4-1"/>') },
 };
 const GORDER = ['carcass', 'unit', 'front', 'hw', 'appliance'];
 const grpOf = (p) => p.cat === 'unit' ? 'unit' : p.cat === 'front' ? 'front' : p.cat === 'hw' ? 'hw' : p.cat === 'appliance' ? 'appliance' : 'carcass';

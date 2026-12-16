@@ -58,7 +58,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .mr.sel{background:var(--gb);box-shadow:inset 4px 0 0 var(--gc)}.mr.sel .nm{color:var(--gc);font-weight:650}
 .mr .cnt{color:#fff;border-radius:7px;font-size:11.5px;padding:1px 6px;margin-left:6px}
 .mr.off .gi{opacity:.4}.mr.off .nm{color:#b5afa7;text-decoration:line-through}
-.sub{margin:0 6px 4px 22px;border-left:3px solid #93d6cb;padding-left:2px}
+.sub{margin:0 6px 4px 22px;border-left:3px solid #a5d8aa;padding-left:2px}
 .eye.on{color:var(--acc)}
 .row .dot{width:9px;height:9px;border-radius:3px;margin-right:8px;flex:0 0 9px}
 .kids{padding-left:14px}
