@@ -1,0 +1,544 @@
+{
+ "schema": "bvs-viewer/1",
+ "title": "Кухня радиусная",
+ "code": "p26",
+ "units": "mm",
+ "up": "Y",
+ "bbox": {
+  "min": [
+   2748.0,
+   -0.0,
+   -0.0
+  ],
+  "max": [
+   3366.0,
+   878.0,
+   596.0
+  ]
+ },
+ "sceneBox": {
+  "min": [
+   2748.0,
+   -0.0,
+   -0.0
+  ],
+  "max": [
+   3366.0,
+   878.0,
+   596.0
+  ]
+ },
+ "parts": [
+  {
+   "id": "p1",
+   "name": "3.1 Крыша",
+   "size": [
+    568,
+    100,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b3"
+  },
+  {
+   "id": "p2",
+   "name": "3.2 Дно",
+   "size": [
+    568,
+    536,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b3"
+  },
+  {
+   "id": "p3",
+   "name": "3.3 Перегородка",
+   "size": [
+    778,
+    536,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b3"
+  },
+  {
+   "id": "p4",
+   "name": "3.4 Боковина левая",
+   "size": [
+    778,
+    536,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b3"
+  },
+  {
+   "id": "p5",
+   "name": "3.5 Боковина правая",
+   "size": [
+    878,
+    596,
+    18
+   ],
+   "kind": "panel",
+   "material": "NCS 3010-Y30R",
+   "block": "b3"
+  },
+  {
+   "id": "p6",
+   "name": "Опора кухонная CAMAR Х 100 мм. левая",
+   "size": [
+    100,
+    65,
+    58
+   ],
+   "kind": "hardware",
+   "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
+   "block": "b4"
+  },
+  {
+   "id": "p7",
+   "name": "Опора кухонная CAMAR Х 100 мм. правая",
+   "size": [
+    100,
+    65,
+    58
+   ],
+   "kind": "hardware",
+   "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
+   "block": "b4"
+  },
+  {
+   "id": "p8",
+   "name": "Опора кухонная CAMAR Х 100 мм. клипса DSP левая",
+   "size": [
+    100,
+    65,
+    58
+   ],
+   "kind": "hardware",
+   "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
+   "block": "b4"
+  },
+  {
+   "id": "p9",
+   "name": "Опора кухонная CAMAR Х 100 мм. клипса DSP правая",
+   "size": [
+    100,
+    65,
+    58
+   ],
+   "kind": "hardware",
+   "material": "Сталь чёрная матовая RAL 9005 (порошковая)",
+   "block": "b4"
+  },
+  {
+   "id": "p10",
+   "name": "Нонаме",
+   "size": [
+    494,
+    242,
+    65
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b8"
+  },
+  {
+   "id": "p11",
+   "name": "Нонаме",
+   "size": [
+    494,
+    242,
+    65
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b9"
+  },
+  {
+   "id": "p12",
+   "name": "Направляющая LEGRABOX Л 500 40 кг.",
+   "size": [
+    568,
+    498,
+    49
+   ],
+   "kind": "hardware",
+   "material": "Пластик серый RAL 7037, Металл",
+   "block": "b6"
+  },
+  {
+   "id": "p13",
+   "name": "Полик",
+   "size": [
+    533,
+    490,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b6"
+  },
+  {
+   "id": "p14",
+   "name": "Задняя ст.",
+   "size": [
+    530,
+    212,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b6"
+  },
+  {
+   "id": "p15",
+   "name": "Нонаме",
+   "size": [
+    210,
+    17,
+    17
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b11"
+  },
+  {
+   "id": "p16",
+   "name": "Нонаме",
+   "size": [
+    210,
+    17,
+    17
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b12"
+  },
+  {
+   "id": "p17",
+   "name": "Крепление фасада LEGRABOX Ф EXPANDO",
+   "size": [
+    200,
+    18,
+    7
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b6"
+  },
+  {
+   "id": "p18",
+   "name": "Крепление фасада LEGRABOX Ф EXPANDO",
+   "size": [
+    200,
+    18,
+    7
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b6"
+  },
+  {
+   "id": "p19",
+   "name": "Нонаме",
+   "size": [
+    494,
+    242,
+    65
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b15"
+  },
+  {
+   "id": "p20",
+   "name": "Нонаме",
+   "size": [
+    494,
+    242,
+    65
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b16"
+  },
+  {
+   "id": "p21",
+   "name": "Направляющая LEGRABOX Л 500 40 кг.",
+   "size": [
+    568,
+    498,
+    49
+   ],
+   "kind": "hardware",
+   "material": "Пластик серый RAL 7037, Металл",
+   "block": "b13"
+  },
+  {
+   "id": "p22",
+   "name": "Полик",
+   "size": [
+    533,
+    490,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b13"
+  },
+  {
+   "id": "p23",
+   "name": "Задняя ст.",
+   "size": [
+    530,
+    212,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b13"
+  },
+  {
+   "id": "p24",
+   "name": "Нонаме",
+   "size": [
+    210,
+    17,
+    17
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b18"
+  },
+  {
+   "id": "p25",
+   "name": "Нонаме",
+   "size": [
+    210,
+    17,
+    17
+   ],
+   "kind": "panel",
+   "material": null,
+   "block": "b19"
+  },
+  {
+   "id": "p26",
+   "name": "Крепление фасада LEGRABOX Ф EXPANDO",
+   "size": [
+    200,
+    18,
+    7
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b13"
+  },
+  {
+   "id": "p27",
+   "name": "Крепление фасада LEGRABOX Ф EXPANDO",
+   "size": [
+    200,
+    18,
+    7
+   ],
+   "kind": "hardware",
+   "material": "Сталь нержавеющая полированная (хром)",
+   "block": "b13"
+  },
+  {
+   "id": "p28",
+   "name": "3.6 Полка",
+   "size": [
+    568,
+    70,
+    16
+   ],
+   "kind": "panel",
+   "material": "Металл, EGGER F416 «Текстиль бежевый»",
+   "block": "b3"
+  },
+  {
+   "id": "p29",
+   "name": "3.7 Задняя стенка",
+   "size": [
+    765,
+    576,
+    3
+   ],
+   "kind": "panel",
+   "material": "K101 Белый Фасадный",
+   "block": "b3"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "b1",
+   "name": "2 Правая стена А",
+   "parent": null
+  },
+  {
+   "id": "b2",
+   "name": "1 Нижний GAONITUR Правая STENA А",
+   "parent": "b1"
+  },
+  {
+   "id": "b3",
+   "name": "2 Шкаф с внутр. ящиками",
+   "parent": "b2"
+  },
+  {
+   "id": "b4",
+   "name": "4 Опоры кухонные CAMAR Х 100 мм.+ клипса DSP",
+   "parent": "b3"
+  },
+  {
+   "id": "b5",
+   "name": "Секция-LEGRABOX пуре Ф Л 500 белый",
+   "parent": "b3"
+  },
+  {
+   "id": "b6",
+   "name": "LEGRABOX пуре Ф Л 500 белый",
+   "parent": "b5"
+  },
+  {
+   "id": "b7",
+   "name": "LEGRABOX пуре царга высота Ф 241 0 мм ND 500 мм левая и правая белый шелк 770F5002С З Р+Л V1 SW-М",
+   "parent": "b6"
+  },
+  {
+   "id": "b8",
+   "name": "Сборка49",
+   "parent": "b7"
+  },
+  {
+   "id": "b9",
+   "name": "Сборка50",
+   "parent": "b7"
+  },
+  {
+   "id": "b10",
+   "name": "LEGRABOX держатель задней стенки из DSP высота Ф 257 мм левый и правый белый шелк ZB7F000С HO-RW MP SW-М",
+   "parent": "b6"
+  },
+  {
+   "id": "b11",
+   "name": "Сборка12",
+   "parent": "b10"
+  },
+  {
+   "id": "b12",
+   "name": "Сборка13",
+   "parent": "b10"
+  },
+  {
+   "id": "b13",
+   "name": "LEGRABOX пуре Ф Л 500 белый",
+   "parent": "b5"
+  },
+  {
+   "id": "b14",
+   "name": "LEGRABOX пуре царга высота Ф 241 0 мм ND 500 мм левая и правая белый шелк 770F5002С З Р+Л V1 SW-М",
+   "parent": "b13"
+  },
+  {
+   "id": "b15",
+   "name": "Сборка49",
+   "parent": "b14"
+  },
+  {
+   "id": "b16",
+   "name": "Сборка50",
+   "parent": "b14"
+  },
+  {
+   "id": "b17",
+   "name": "LEGRABOX держатель задней стенки из DSP высота Ф 257 мм левый и правый белый шелк ZB7F000С HO-RW MP SW-М",
+   "parent": "b13"
+  },
+  {
+   "id": "b18",
+   "name": "Сборка12",
+   "parent": "b17"
+  },
+  {
+   "id": "b19",
+   "name": "Сборка13",
+   "parent": "b17"
+  }
+ ],
+ "movers": [],
+ "room": [],
+ "eye": {
+  "pos": [
+   3057,
+   1600,
+   2796
+  ],
+  "target": [
+   3057,
+   439,
+   298
+  ]
+ },
+ "materials": {
+  "steel": {
+   "name": "Металл",
+   "texture": null
+  },
+  "tex:F416": {
+   "name": "EGGER F416 «Текстиль бежевый»",
+   "texture": "F416.jpg"
+  },
+  "tex:NCS 3010-Y30R": {
+   "name": "NCS 3010-Y30R",
+   "texture": "NCS 3010-Y30R.jpg"
+  },
+  "tex:Сталь чёрная матовая RAL 9005 (порошковая)": {
+   "name": "Сталь чёрная матовая RAL 9005 (порошковая)",
+   "texture": null
+  },
+  "col:#ffffff": {
+   "name": "col:#ffffff",
+   "texture": null
+  },
+  "tex:Пластик серый RAL 7037": {
+   "name": "Пластик серый RAL 7037",
+   "texture": "Пластик серый RAL 7037.jpg"
+  },
+  "tex:Сталь нержавеющая полированная (хром)": {
+   "name": "Сталь нержавеющая полированная (хром)",
+   "texture": null
+  },
+  "tex:K101 Белый Фасадный": {
+   "name": "K101 Белый Фасадный",
+   "texture": "K101 Белый Фасадный.jpg"
+  }
+ },
+ "facade": {
+  "material": "tex:F416",
+  "options": [
+   {
+    "name": "Дуб Бардолино натуральный (H1145)",
+    "texture": "textures/H1145.jpg"
+   },
+   {
+    "name": "Белый Альпийский (W1100)",
+    "texture": "textures/W1100.jpg"
+   },
+   {
+    "name": "Кашемир серый (U702)",
+    "texture": "textures/U702.jpg"
+   }
+  ]
+ },
+ "glbVersion": "31d8adfe"
+}
