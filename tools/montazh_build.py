@@ -254,7 +254,33 @@ def build(folder, out_dir, title):
                 by_prefix[pth[:k]].append(q)
     ctx_cache = {}
 
+    NB = collections.defaultdict(list)
+    for x in parts:
+        if x['cls'] != 'TFastener' and x.get('box'):
+            pth = tuple(x.get('path') or ())
+            for k in range(1, len(pth) + 1):
+                NB[pth[:k]].append(x)
+
+    def near_center(q):
+        """Центр соседей детали (касаются её, тот же блок) — для ящиков с одинаковыми путями."""
+        if not q.get('box'):
+            return None
+        b0, b1 = np.array(q['box'][0]) - 30, np.array(q['box'][1]) + 30
+        cs = []
+        for x in NB.get(tuple(q.get('path') or ()), []):
+            if x is q or not x.get('box'):
+                continue
+            a0, a1 = np.array(x['box'][0]), np.array(x['box'][1])
+            if (a1 >= b0).all() and (a0 <= b1).all():
+                cs.append((a0 + a1) / 2)
+        if len(cs) < 2:
+            return None
+        return sum(cs) / len(cs)
+
     def ctx_center(q):
+        nb = near_center(q)
+        if nb is not None:
+            return nb
         pth = tuple(q.get('path') or ())
         if pth in ctx_cache:
             return ctx_cache[pth]
