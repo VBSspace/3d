@@ -1113,15 +1113,16 @@ function edgeSvg(D, narrow) {
     const len = e === 'l' || e === 'r' ? d.H : d.W;
     const along = (q) => e === 'l' || e === 'r' ? q.y : q.x;
     const fromS = e === 'l' || e === 'r' ? sd.b : sd.l, toS = e === 'l' || e === 'r' ? sd.t : sd.r;
-    const nl0 = (() => { const a = new Set(), c = new Set(); hs.forEach((q) => { const v = along(q); (v <= len / 2 ? a : c).add(r05(v <= len / 2 ? v : len - v)); }); return Math.max(a.size, c.size); })();
-    const sc = Math.min((VW - padL - padR) / len, narrow ? 1.2 : 1.6), th = T * kT, oy = 64 + nl0 * 22, ox = padL;
+    const nl0 = (() => { const a = new Set(), c = new Set(); hs.forEach((q) => { const v = along(q); (v <= len / 2 ? a : c).add(r05(v <= len / 2 ? v : len - v)); }); return (len * Math.min((VW - padL - padR) / len, narrow ? 1.8 : 2.5) < 360) ? a.size + c.size : Math.max(a.size, c.size); })();
+    const sc = Math.min((VW - padL - padR) / len, narrow ? 1.8 : 2.5), th = T * kT, oy = 64 + nl0 * 22, ox = padL;
     const o = [];
     o.push(`<rect x="${ox}" y="${oy}" width="${len * sc}" height="${th}" fill="#fbf9f5" stroke="#1f1d1a" stroke-width="2.2"/>`);
     o.push(`<text x="${ox}" y="18" class="ds">торец «${sd[e]}» · смотрим на торец</text>`);
     o.push(`<text x="${ox - 8}" y="${oy + 12}" class="dn" text-anchor="end">А</text><text x="${ox - 8}" y="${oy + th}" class="dn" text-anchor="end">Б</text>`);
     const L = new Map(), R = new Map();
     for (const q of hs) { const v = along(q), fl = v <= len / 2, dv = r05(fl ? v : len - v), m = fl ? L : R; if (!m.has(dv)) m.set(dv, { v: dv, fl }); }
-    [L, R].forEach((m) => [...m.values()].sort((p, q) => p.v - q.v).forEach((g, i) => { g.lv = i; }));
+    const shortE = len * sc < 360;
+    [L, R].forEach((m, j) => [...m.values()].sort((p, q) => p.v - q.v).forEach((g, i) => { g.lv = i + (shortE && j === 1 ? L.size : 0); }));
     for (const g of [...L.values(), ...R.values()]) {
       const lv = oy - 16 - g.lv * 22, hx = ox + (g.fl ? g.v : len - g.v) * sc, ex = g.fl ? ox : ox + len * sc;
       o.push(`<path d="M${hx} ${oy - 2}V${lv - 4}M${ex} ${oy - 2}V${lv - 4}" class="dl"/>`);
