@@ -1018,6 +1018,24 @@ function ordDims(vals, pos, minGap) {
   }
   return out;
 }
+// размер со стрелками: от края (a) до центра отверстия (b) по оси, на уровне lv
+function dimLine(o, horiz, a, b, lv, val, narrow) {
+  const A = Math.min(a, b), B = Math.max(a, b), len = B - A, fs = narrow ? 15 : 14;
+  const ar = (x, y, dir) => horiz ? `<path d="M${x} ${y}l${dir * 9} -4v8z" class="da"/>` : `<path d="M${x} ${y}l-4 ${dir * 9}h8z" class="da"/>`;
+  if (horiz) {
+    const sh = len < 24;   // короткий размер — стрелки снаружи
+    o.push(`<path d="M${sh ? A - 16 : A} ${lv}H${sh ? B + 16 : B}" class="dd"/>` + ar(A, lv, sh ? -1 : 1) + ar(B, lv, sh ? 1 : -1));
+    const tw = String(fmt(val)).length * fs * 0.62;
+    const tx = len > tw + 22 ? (A + B) / 2 : (b > a ? B + tw / 2 + 18 : A - tw / 2 - 18);
+    o.push(`<text x="${tx}" y="${lv - 5}" class="dv" text-anchor="middle">${fmt(val)}</text>`);
+  } else {
+    const sh = len < 24;
+    o.push(`<path d="M${lv} ${sh ? A - 16 : A}V${sh ? B + 16 : B}" class="dd"/>` + ar(lv, A, sh ? -1 : 1) + ar(lv, B, sh ? 1 : -1));
+    const tw = String(fmt(val)).length * fs * 0.62;
+    const ty = len > tw + 22 ? (A + B) / 2 : (b > a ? B + tw / 2 + 18 : A - tw / 2 - 18);
+    o.push(`<text x="${lv - 5}" y="${ty}" class="dv" text-anchor="middle" transform="rotate(-90 ${lv - 5} ${ty})">${fmt(val)}</text>`);
+  }
+}
 function faceSvg(D, side, narrow) {
   const { d, HL } = D, W = d.W, H = d.H;
   const mir = side === 'B';
@@ -1025,28 +1043,45 @@ function faceSvg(D, side, narrow) {
   const X = (x) => mir ? W - x : x;
   const entry = (q) => /вход с наружной/.test(q.h.w) ? 'B' : /вход с внутренней/.test(q.h.w) ? 'A' : null;
   const hs = HL.filter((q) => (side === 'A' ? q.f === 'n' : q.f === 'f') || (q.f === 't' && (entry(q) || side) === side));
-  const VW = narrow ? 560 : 1200, padL = narrow ? 70 : 110, padR = narrow ? 120 : 130, padT = narrow ? 96 : 110, padB = narrow ? 92 : 96;
-  const VH = narrow ? Math.min(900, Math.max(380, padT + padB + (VW - padL - padR) * H / W)) : 700;
+  // размеры от ближайшего угла: X — от ближнего бокового края (линия у ближнего верха/низа), Y — от ближнего верха/низа (линия у ближнего бока)
+  const xg = { t: new Map(), b: new Map() }, yg = { l: new Map(), r: new Map() };
+  for (const q of hs) {
+    const xx = X(q.x), cx = xx <= W / 2 ? 'l' : 'r', cy = q.y <= H / 2 ? 'b' : 't';
+    const dx = r05(cx === 'l' ? xx : W - xx), dy = r05(cy === 'b' ? q.y : H - q.y);
+    const kx = cx + dx, ky = cy + dy;
+    if (!xg[cy].has(kx)) xg[cy].set(kx, { from: cx, v: dx, hs: [] }); xg[cy].get(kx).hs.push(q);
+    if (!yg[cx].has(ky)) yg[cx].set(ky, { from: cy, v: dy, hs: [] }); yg[cx].get(ky).hs.push(q);
+  }
+  const lvls = (m) => { const a = [...m.values()]; const L = a.filter((g) => g.from === 'l' || g.from === 'b').sort((p, q) => p.v - q.v); const R = a.filter((g) => g.from === 'r' || g.from === 't').sort((p, q) => p.v - q.v); L.forEach((g, i) => { g.lv = i; }); R.forEach((g, i) => { g.lv = i; }); return Math.max(L.length, R.length); };
+  const nT = lvls(xg.t), nB = lvls(xg.b), nL = lvls(yg.l), nR = lvls(yg.r);
+  const st = narrow ? 24 : 24;
+  const VW = narrow ? 560 : 1200;
+  const padT = 30 + nT * st, padB = 96 + nB * st, padL = 96 + nL * st, padR = 30 + nR * st;
+  const VH = narrow ? Math.min(1000, Math.max(400, padT + padB + (VW - padL - padR) * H / W)) : 720;
   const sc = Math.min((VW - padL - padR) / W, (VH - padT - padB) / H);
   const ox = padL + ((VW - padL - padR) - W * sc) / 2, oy = padT + ((VH - padT - padB) - H * sc) / 2;
   const px = (x) => ox + X(x) * sc, py = (y) => oy + (H - y) * sc;
+  const x0 = ox, y0 = oy + H * sc, x1 = ox + W * sc;
   const o = [];
   const path = d.segs.map((sg) => { const pts = []; for (let i = 0; i < sg.p.length; i += 2) pts.push(`${px(sg.p[i]).toFixed(1)},${py(sg.p[i + 1]).toFixed(1)}`); return pts; });
   o.push(`<rect x="${ox}" y="${oy}" width="${W * sc}" height="${H * sc}" fill="#fbf9f5"/>`);
   d.segs.forEach((sg, i) => { if (sg.e) o.push(`<polyline points="${path[i].join(' ')}" fill="none" stroke="#2e9e3a" stroke-width="${sg.e >= 1.5 ? 10 : 7}" stroke-opacity=".3"/>`); });
   path.forEach((pts) => o.push(`<polyline points="${pts.join(' ')}" fill="none" stroke="#1f1d1a" stroke-width="2.4" stroke-linejoin="round"/>`));
-  // размерные линии
-  const x0 = ox, y0 = oy + H * sc, x1 = ox + W * sc;
-  const xd = ordDims(hs.map((q) => X(q.x)), (v) => ox + v * sc, narrow ? 34 : 38);
-  const yd = ordDims(hs.map((q) => q.y), (v) => oy + (H - v) * sc, 16);
-  const top = oy - 14, right = x1 + 14, lvW = 22;
-  for (const t of xd) {
-    const ty = top - t.lvl * lvW, minY = Math.min(...hs.filter((q) => r05(X(q.x)) === t.v).map((q) => py(q.y)));
-    o.push(`<path d="M${t.s} ${minY - 7}V${ty}" class="dl"/><text x="${t.s}" y="${ty - 4}" class="dv" text-anchor="middle">${fmt(t.v)}</text>`);
+  // размеры X (горизонтальные)
+  for (const cy of ['t', 'b']) for (const g of xg[cy].values()) {
+    const lv = cy === 't' ? oy - 16 - g.lv * st : y0 + 16 + g.lv * st;
+    const hx = ox + (g.from === 'l' ? g.v : W - g.v) * sc, ex = g.from === 'l' ? x0 : x1;
+    const near = cy === 't' ? Math.min(...g.hs.map((q) => py(q.y))) : Math.max(...g.hs.map((q) => py(q.y)));
+    o.push(`<path d="M${hx} ${near + (cy === 't' ? -8 : 8)}V${lv + (cy === 't' ? -4 : 4)}" class="dl"/><path d="M${ex} ${cy === 't' ? oy - 4 : y0 + 4}V${lv + (cy === 't' ? -4 : 4)}" class="dl"/>`);
+    dimLine(o, true, ex, hx, lv, g.v, narrow);
   }
-  for (const t of yd) {
-    const tx = right + t.lvl * (narrow ? 34 : 44), maxX = Math.max(...hs.filter((q) => r05(q.y) === t.v).map((q) => px(q.x)));
-    o.push(`<path d="M${maxX + 7} ${t.s}H${tx}" class="dl"/><text x="${tx + 3}" y="${t.s + 5}" class="dv">${fmt(t.v)}</text>`);
+  // размеры Y (вертикальные)
+  for (const cx of ['l', 'r']) for (const g of yg[cx].values()) {
+    const lv = cx === 'l' ? x0 - 16 - g.lv * st : x1 + 16 + g.lv * st;
+    const hy = oy + (g.from === 'b' ? H - g.v : g.v) * sc, ey = g.from === 'b' ? y0 : oy;
+    const near = cx === 'l' ? Math.min(...g.hs.map((q) => px(q.x))) : Math.max(...g.hs.map((q) => px(q.x)));
+    o.push(`<path d="M${near + (cx === 'l' ? -8 : 8)} ${hy}H${lv + (cx === 'l' ? -4 : 4)}" class="dl"/><path d="M${cx === 'l' ? x0 - 4 : x1 + 4} ${ey}H${lv + (cx === 'l' ? -4 : 4)}" class="dl"/>`);
+    dimLine(o, false, ey, hy, lv, g.v, narrow);
   }
   // отверстия
   const one = new Set(hs.map((q) => q.g)).size < 2;
@@ -1058,14 +1093,14 @@ function faceSvg(D, side, narrow) {
     if (rr >= 9) o.push(`<text x="${cx}" y="${cy + 4.5}" class="dl2" text-anchor="middle">${q.g.L}</text>`);
     else o.push(`<text x="${cx + rr + 2}" y="${cy - rr + 1}" class="dl3" fill="${q.g.c}">${q.g.L}</text>`);
   }
-  // ноль, габариты, стороны
-  o.push(`<circle cx="${x0}" cy="${y0}" r="7" fill="#1f1d1a"/><text x="${x0 - 8}" y="${y0 + 24}" class="dz" text-anchor="end">0</text>`);
-  o.push(`<path d="M${x0} ${y0 + 14}V${y0 + 46}M${x1} ${y0 + 14}V${y0 + 46}M${x0} ${y0 + 38}H${x1}" class="dd"/><text x="${(x0 + x1) / 2}" y="${y0 + 32}" class="dw" text-anchor="middle">${fmt(W)}</text>`);
-  o.push(`<path d="M${x0 - 14} ${oy}H${x0 - 46}M${x0 - 14} ${y0}H${x0 - 46}M${x0 - 38} ${oy}V${y0}" class="dd"/><text x="${x0 - 44}" y="${(oy + y0) / 2}" class="dw" text-anchor="middle" transform="rotate(-90 ${x0 - 44} ${(oy + y0) / 2})">${fmt(H)}</text>`);
-  o.push(`<text x="${(x0 + x1) / 2}" y="${y0 + 66}" class="ds" text-anchor="middle">${sides.b}</text>`);
-  o.push(`<text x="${x0 - 62}" y="${(oy + y0) / 2}" class="ds" text-anchor="middle" transform="rotate(-90 ${x0 - 62} ${(oy + y0) / 2})">${sides.l}</text>`);
-  o.push(`<text x="${x1}" y="${y0 + 66}" class="ds" text-anchor="end">${sides.r} →</text>`);
-  o.push(`<text x="${x0 - 14}" y="${oy + 5}" class="ds" text-anchor="end">${sides.t} ↑</text>`);
+  // габариты и стороны — снаружи размеров
+  const gy = y0 + 24 + nB * st, gx = x0 - 24 - nL * st;
+  o.push(`<path d="M${x0} ${y0 + 6}V${gy + 6}M${x1} ${y0 + 6}V${gy + 6}" class="dl"/>`); dimLine(o, true, x0, x1, gy, W, narrow);
+  o.push(`<path d="M${x0 - 6} ${oy}H${gx - 6}M${x0 - 6} ${y0}H${gx - 6}" class="dl"/>`); dimLine(o, false, y0, oy, gx, H, narrow);
+  o.push(`<text x="${(x0 + x1) / 2}" y="${gy + 34}" class="ds" text-anchor="middle">${sides.b}</text>`);
+  o.push(`<text x="${gx - 34}" y="${(oy + y0) / 2}" class="ds" text-anchor="middle" transform="rotate(-90 ${gx - 34} ${(oy + y0) / 2})">${sides.l}</text>`);
+  o.push(`<text x="${x1}" y="${gy + 34}" class="ds" text-anchor="end">${sides.r} →</text>`);
+  o.push(`<text x="${gx - 22}" y="${oy - 6}" class="ds" text-anchor="middle">${sides.t} ↑</text>`);
   return { svg: `<svg viewBox="0 0 ${VW} ${VH}" xmlns="http://www.w3.org/2000/svg">${o.join('')}</svg>`, hs, sides };
 }
 function edgeSvg(D, narrow) {
@@ -1078,13 +1113,21 @@ function edgeSvg(D, narrow) {
     const len = e === 'l' || e === 'r' ? d.H : d.W;
     const along = (q) => e === 'l' || e === 'r' ? q.y : q.x;
     const fromS = e === 'l' || e === 'r' ? sd.b : sd.l, toS = e === 'l' || e === 'r' ? sd.t : sd.r;
-    const sc = (VW - padL - padR) / len, th = T * kT, oy = 70, ox = padL;
+    const nl0 = (() => { const a = new Set(), c = new Set(); hs.forEach((q) => { const v = along(q); (v <= len / 2 ? a : c).add(r05(v <= len / 2 ? v : len - v)); }); return Math.max(a.size, c.size); })();
+    const sc = (VW - padL - padR) / len, th = T * kT, oy = 64 + nl0 * 22, ox = padL;
     const o = [];
     o.push(`<rect x="${ox}" y="${oy}" width="${len * sc}" height="${th}" fill="#fbf9f5" stroke="#1f1d1a" stroke-width="2.2"/>`);
-    o.push(`<text x="${ox}" y="${oy - 8 - 40}" class="ds">торец «${sd[e]}» · смотрим на торец</text>`);
+    o.push(`<text x="${ox}" y="18" class="ds">торец «${sd[e]}» · смотрим на торец</text>`);
     o.push(`<text x="${ox - 8}" y="${oy + 12}" class="dn" text-anchor="end">А</text><text x="${ox - 8}" y="${oy + th}" class="dn" text-anchor="end">Б</text>`);
-    const dims = ordDims(hs.map(along), (v) => ox + v * sc, narrow ? 22 : 18);
-    for (const t of dims) o.push(`<path d="M${t.s} ${oy - 4}V${oy - 18 - t.lvl * 16}" class="dl"/><text x="${t.s}" y="${oy - 22 - t.lvl * 16}" class="dv" text-anchor="middle">${fmt(t.v)}</text>`);
+    const L = new Map(), R = new Map();
+    for (const q of hs) { const v = along(q), fl = v <= len / 2, dv = r05(fl ? v : len - v), m = fl ? L : R; if (!m.has(dv)) m.set(dv, { v: dv, fl }); }
+    [L, R].forEach((m) => [...m.values()].sort((p, q) => p.v - q.v).forEach((g, i) => { g.lv = i; }));
+    for (const g of [...L.values(), ...R.values()]) {
+      const lv = oy - 16 - g.lv * 22, hx = ox + (g.fl ? g.v : len - g.v) * sc, ex = g.fl ? ox : ox + len * sc;
+      o.push(`<path d="M${hx} ${oy - 2}V${lv - 4}M${ex} ${oy - 2}V${lv - 4}" class="dl"/>`);
+      dimLine(o, true, ex, hx, lv, g.v, narrow);
+    }
+    const nlv = Math.max(L.size, R.size);
     const zs = [...new Set(hs.map((q) => r05(q.z)))];
     for (const q of hs) {
       const cx = ox + along(q) * sc, cy = oy + q.z * kT, rr = Math.min(th / 2 - 2, Math.max(6, q.h.d / 2 * kT));
@@ -1093,7 +1136,7 @@ function edgeSvg(D, narrow) {
     const zt = zs.map((z) => `${fmt(z)} от стороны А`).join(', ');
     o.push(`<path d="M${ox} ${oy + th + 14}V${oy + th + 30}M${ox + len * sc} ${oy + th + 14}V${oy + th + 30}M${ox} ${oy + th + 24}H${ox + len * sc}" class="dd"/>`);
     o.push(`<text x="${ox + len * sc / 2}" y="${oy + th + 20}" class="dv" text-anchor="middle">${fmt(len)}</text>`);
-    o.push(`<text x="${ox}" y="${oy + th + 50}" class="dn">0 — у края «${fromS}» → к «${toS}» · по толщине: ${zt}</text>`);
+    o.push(`<text x="${ox}" y="${oy + th + 50}" class="dn">слева — край «${fromS}», справа — «${toS}» · по толщине: ${zt}</text>`);
     out.push(`<svg viewBox="0 0 ${VW} ${oy + th + 62}" xmlns="http://www.w3.org/2000/svg">${o.join('')}</svg>`);
   }
   return out.join('');
@@ -1107,11 +1150,11 @@ function renderDrawing() {
   if (DW.tab === 'E') {
     body = edgeSvg(D, narrow) || '<div class="empty">В торцы не сверлим</div>';
     hs = HL.filter((q) => q.f === 'e');
-    howto = 'Сверлить в торец по центру толщины, если не указано иное. Расстояние — по длине торца от указанного края.';
+    howto = 'Сверлить в торец. Каждый размер — от ближайшего угла (стрелки показывают, откуда мерить) до центра отверстия.';
   } else {
     const r = faceSvg(D, DW.tab, narrow); body = r.svg; hs = r.hs; sides = r.sides;
     howto = `<b>Положить деталь стороной ${DW.tab} вверх</b> (${DW.tab === 'A' ? 'та, что смотрит внутрь корпуса' : 'наружная'}), край «${sides.b}» — внизу, «${sides.l}» — слева. ` +
-      `0 — угол ${SIDE_GEN[sides.l] || sides.l} и ${SIDE_GEN[sides.b] || sides.b} краёв: размеры сверху — от ${SIDE_GEN[sides.l] || sides.l}, справа — от ${SIDE_GEN[sides.b] || sides.b}.`;
+      `Каждый размер — от ближайшего угла до центра отверстия: стрелки показывают, от какого края мерить.`;
   }
   const gl = groups.filter((g) => hs.some((q) => q.g === g)).map((g) => {
     const n = hs.filter((q) => q.g === g).length;

@@ -163,3 +163,4 @@ table.h tr{cursor:pointer}table.h tr:hover td,table.h tr.on td{background:var(--
 .dw-svg .dl2{font-size:12px;font-weight:800;fill:#fff}.dw-svg .dl3{font-size:15px;font-weight:800}
 .dw-svg svg+svg{margin-top:8px;border-top:1px dashed var(--line)}
 @media print{.dw-tabs button:not(.on){display:none}}
+.dw-svg .da{fill:#1f1d1a}
