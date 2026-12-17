@@ -230,7 +230,19 @@ function partState(pi) {
   if (S.focus && !S.focus.has(pi)) return 1;
   return 2;
 }
+function isoBar() {
+  const b = $('#isobar'); if (!b) return;
+  if (!S.iso) { b.classList.remove('show'); return; }
+  let name = '';
+  if (S.isoKey && GROUPS.has(S.isoKey)) name = GROUPS.get(S.isoKey).n;
+  else if (S.isoKey) { const nd = nodeByKey(S.isoKey); name = nd ? nd.n : ''; }
+  else if (S.iso.size === 1) { const p = INFO.parts[PIDS[[...S.iso][0]]]; name = (p.num ? p.num + ' ' : '') + p.n; }
+  else name = S.iso.size + ' дет.';
+  b.innerHTML = `<span>Только: <b>${esc(name)}</b><em> · номера на деталях</em></span><button data-isoall>Показать всё</button>`;
+  b.classList.add('show');
+}
 function applyState() {
+  isoBar();
   for (const L of Object.values(layers)) {
     const solid = [], sel = [], ghost = [], gl = [];
     for (const pi of L.ranges.keys()) {
@@ -299,6 +311,22 @@ function updateHoleMarks() {
       holeLabels.push({ el, P: P.clone().addScaledVector(n, 12 * mm) });
     }
   }
+  if (S.iso && S.holesOf == null) {
+    for (const pi of S.iso) {
+      if (S.hidden.has(pi)) continue;
+      const p = INFO.parts[PIDS[pi]];
+      if (!p || !p.num || p.cat === 'hw' || p.cat === 'appliance') continue;
+      const c = boxOfPids([pi]).getCenter(new THREE.Vector3());
+      const el = document.createElement('div');
+      el.className = 'lbl pnum';
+      el.textContent = p.num;
+      el.style.background = GR[grpOf(p)].fg;
+      el.title = p.n;
+      el.onclick = () => selectPart(pi);
+      $('#labels').appendChild(el);
+      holeLabels.push({ el, P: c, pi });
+    }
+  }
   if (S.holesOf == null) return;
   const pr = INFO.parts[PIDS[S.holesOf]];
   (pr.holes || []).forEach((h, k) => {
@@ -322,6 +350,17 @@ function updateHoleMarks() {
     holeLabels.push({ el, P: P.clone() });
   });
 }
+let occT = 0;
+function occludeLabels() {   // номер детали, закрытой другими, — бледнее
+  const r = canvas.getBoundingClientRect();
+  const v = new THREE.Vector3();
+  for (const L of holeLabels) {
+    if (L.pi === undefined) continue;
+    v.copy(L.P).project(camera);
+    const h = hitAt(r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height);
+    L.el.classList.toggle('behind', !h || h.pi !== L.pi);
+  }
+}
 function placeLabels() {
   if (!holeLabels.length) return;
   const r = canvas.getBoundingClientRect();
@@ -332,6 +371,21 @@ function placeLabels() {
     el.style.left = ((v.x + 1) / 2 * r.width) + 'px';
     el.style.top = ((1 - v.y) / 2 * r.height) + 'px';
   }
+  // номера деталей не налезают друг на друга: сдвиг по вертикали
+  const placed = [];
+  for (const L of holeLabels) {
+    if (L.pi === undefined || L.el.style.display === 'none') continue;
+    const w = L.el.offsetWidth + 3, h = L.el.offsetHeight + 2;
+    const x = parseFloat(L.el.style.left); let y = parseFloat(L.el.style.top);
+    for (let k = 0; k < 12; k++) {
+      const o = placed.find((q) => Math.abs(q.x - x) < (q.w + w) / 2 && Math.abs(q.y - y) < (q.h + h) / 2);
+      if (!o) break;
+      y = o.y + (y >= o.y ? 1 : -1) * ((o.h + h) / 2 + 1);
+    }
+    L.el.style.top = y + 'px';
+    placed.push({ x, y, w, h });
+  }
+  if (holeLabels.some((L) => L.pi !== undefined)) { clearTimeout(occT); occT = setTimeout(occludeLabels, 150); }
 }
 
 // ---------------------------------------------------------------- дерево
@@ -485,6 +539,8 @@ function modData(nd) {
 }
 const icon = (g, solid) => solid ? `<span class="gi" style="background:${GR[g].fg};color:#fff;border-color:${GR[g].fg}">${GR[g].ic}</span>`
   : `<span class="gi" style="background:${GR[g].bg};color:${GR[g].fg};border-color:${GR[g].bd}">${GR[g].ic}</span>`;
+const ICON_ISO = '<svg viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><rect x="8.5" y="8.5" width="7" height="7" rx="1"/></svg>';
+const isoOf = (key) => `<span class="isob${S.iso && S.isoKey === key ? ' on' : ''}" data-iso="${esc(key)}" title="Показать только этот блок">${ICON_ISO}<i>только</i></span>`;
 const eyeOf = (attr, off) => `<span class="eye${off ? ' on' : ''}" ${attr}>${ICON_EYE}</span>`;
 function partRow(id, g, selPart) {
   const p = INFO.parts[id], pi = PIDX.get(id);
@@ -498,7 +554,7 @@ function grpRow(key, g, label, cnt, extra, isOpen) {
   const off = ids.length && ids.every((i) => S.hidden.has(PIDX.get(i)));
   return `<div class="row mr${S.selKey === key ? ' sel' : ''}${off ? ' off' : ''}${isOpen ? ' open' : ''}" data-g="${esc(key)}" style="--gc:${GR[g].fg};--gb:${GR[g].bg}">${icon(g, true)}` +
     `<span class="nm" title="${esc((G.ids && G.ids[0] && INFO.parts[G.ids[0]].n) || '')}">${label}</span>${cnt > 1 ? `<b class="cnt" style="background:${GR[g].fg}">×${cnt}</b>` : ''}${extra || ''}` +
-    (ids.length ? eyeOf(`data-eyeg="${esc(key)}"`) : '') + `</div>`;
+    (ids.length ? isoOf(key) + eyeOf(`data-eyeg="${esc(key)}"`) : '') + `</div>`;
 }
 function modCard(nd, rows, label) {
   const d = modData(nd), isOpen = open.has(nd.k);
@@ -512,7 +568,7 @@ function modCard(nd, rows, label) {
   rows.push(`<div class="mc${sel ? ' sel' : ''}${isOpen ? ' open' : ''}${off ? ' off' : ''}">` +
     `<div class="mh row" data-n="${esc(nd.k)}"><span class="cr">${ICON_CR}</span>${label ? `<b class="mn">${esc(label)}</b>` : ''}` +
     `<span class="mt"><b>${esc(label ? nd.n.replace(/^[\d.]+\s+/, '') : nd.n)}</b><small>${pids.length ? fmt(v.x / mm) + ' × ' + fmt(v.y / mm) + ' × ' + fmt(v.z / mm) : ''}</small></span>` +
-    `${eyeOf(`data-eye="${esc(nd.k)}"`, off)}</div><div class="chips2">${chips}</div>`);
+    `${pids.length ? isoOf(nd.k) : ''}${eyeOf(`data-eye="${esc(nd.k)}"`, off)}</div><div class="chips2">${chips}</div>`);
   if (isOpen) {
     const selPart = S.sel.size === 1 ? PIDS[[...S.sel][0]] : null;
     const sec = (g, n) => rows.push(`<div class="sec2" style="--gc:${GR[g].fg};--gb:${GR[g].bg}"><span class="sl">${GR[g].ic}${GR[g].n}</span>${n ? `<b>${n}</b>` : ''}</div>`);
@@ -552,7 +608,7 @@ function renderMont(body) {
       const pids = allPids(nd);
       const off = pids.length && pids.every((pi) => S.hidden.has(pi));
       rows.push(`<div class="row wh l${Math.min(lvl, 2)}${isOpen ? ' open' : ''}${S.selNode === nd ? ' sel' : ''}${off ? ' off' : ''}" data-w="${esc(nd.k)}"><span class="cr">${ICON_CR}</span>` +
-        `${nd.mod ? `<b class="wn">${esc(nd.mod)}</b>` : ''}<span class="nm">${esc(nd.mod ? nd.n.replace(/^[\d.]+\s+/, '') : nd.n)}</span><span class="ct">${pids.length}</span>${eyeOf(`data-eye="${esc(nd.k)}"`, off)}</div>`);
+        `${nd.mod ? `<b class="wn">${esc(nd.mod)}</b>` : ''}<span class="nm">${esc(nd.mod ? nd.n.replace(/^[\d.]+\s+/, '') : nd.n)}</span><span class="ct">${pids.length}</span>${isoOf(nd.k)}${eyeOf(`data-eye="${esc(nd.k)}"`, off)}</div>`);
       if (!isOpen) return;
     }
     nd.c.filter(hasMod).forEach((c) => walk(c, lvl + 1));
@@ -592,6 +648,8 @@ function renderSearch(body, q) {
 const nodeByKey = (k) => { let f = null; const w = (nd) => { if (nd.k === k) f = nd; else nd.c.forEach(w); }; w(ROOT); return f; };
 $('.tree-body').addEventListener('click', (e) => {
   const row = e.target.closest('.row'); if (!row) return;
+  const isb = e.target.closest('[data-iso]');
+  if (isb) { isoKey(isb.dataset.iso); return; }
   const eye = e.target.closest('.eye');
   if (eye) {
     const pids = eye.dataset.eyep ? [PIDX.get(eye.dataset.eyep)] : eye.dataset.eyeg ? GROUPS.get(eye.dataset.eyeg).ids.map((i) => PIDX.get(i))
@@ -640,6 +698,19 @@ $('#tmode').addEventListener('click', (e) => {
   document.querySelectorAll('#tmode [data-m]').forEach((x) => x.classList.toggle('on', x === b));
   renderTree();
 });
+function isoKey(k) {
+  if (S.iso && S.isoKey === k) { S.iso = null; S.isoKey = null; applyState(); renderTree(); flyTo(boxOfPids([...S.sel])); return; }
+  if (GROUPS.has(k)) selectGroup(k, false);
+  else {
+    const nd = nodeByKey(k) || (k.endsWith('#own') ? { k, n: 'Прочее', p: nodeByKey(k.slice(0, -4)).p, c: [], f: [], parent: nodeByKey(k.slice(0, -4)) } : null);
+    if (!nd) return;
+    selectNode(nd, false);
+  }
+  if (!S.sel.size) return;
+  S.iso = new Set(S.sel); S.isoKey = k;
+  applyState(); renderTree(); closeTreeMobile();
+  flyTo(boxOfPids([...S.sel]));
+}
 function selectGroup(key, fly = true) {
   const G = GROUPS.get(key);
   clearSel();
@@ -855,6 +926,7 @@ $('.info-body').addEventListener('click', (e) => {
 
 // ---------------------------------------------------------------- инструменты
 function doIso() {
+  S.isoKey = null;
   if (S.iso) { S.iso = null; } else if (S.sel.size) { S.iso = new Set(S.sel); flyTo(boxOfPids([...S.sel])); } else { toast('Сначала выберите деталь или блок'); return; }
   applyState();
 }
@@ -872,7 +944,7 @@ $('#t-iso').onclick = doIso;
 $('#t-hide').onclick = doHide;
 $('#t-xray').onclick = () => { S.xray = !S.xray; applyState(); };
 $('#t-fast').onclick = () => { S.fastOn = !S.fastOn; applyState(); };
-$('#t-all').onclick = () => { S.hidden.clear(); S.iso = null; S.xray = false; S.holesOf = null; applyState(); renderTree(); flyTo(boxAll); };
+$('#t-all').onclick = () => { S.hidden.clear(); S.iso = null; S.isoKey = null; S.xray = false; S.holesOf = null; applyState(); renderTree(); flyTo(boxAll); };
 const toast = (s) => { const t = $('#toast'); t.textContent = s; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 1800); };
 
 // дерево и шторка на телефоне
@@ -1183,3 +1255,5 @@ $('#dw').addEventListener('click', (e) => {
   if (b.dataset.dw === 'print') window.print();
 });
 addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#dw').classList.remove('show'); });
+
+$('#isobar').addEventListener('click', (e) => { if (e.target.closest('[data-isoall]')) { S.iso = null; S.isoKey = null; applyState(); renderTree(); } });

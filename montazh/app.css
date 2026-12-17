@@ -164,3 +164,15 @@ table.h tr{cursor:pointer}table.h tr:hover td,table.h tr.on td{background:var(--
 .dw-svg svg+svg{margin-top:8px;border-top:1px dashed var(--line)}
 @media print{.dw-tabs button:not(.on){display:none}}
 .dw-svg .da{fill:#1f1d1a}
+
+/* только этот блок */
+.isob{display:inline-flex;align-items:center;gap:3px;padding:3px 7px 3px 5px;border-radius:8px;border:1px solid var(--line);color:#4a453f;font-size:11px;font-weight:600;margin-left:4px;cursor:pointer;background:#fff;flex:0 0 auto}
+.isob svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}.isob i{font-style:normal}
+.isob:hover{border-color:#263238;color:#263238}.isob.on{background:#263238;color:#fff;border-color:#263238}
+.mr .isob i{display:none}
+#isobar{position:absolute;left:50%;transform:translateX(-50%);bottom:76px;z-index:6;display:none;align-items:center;gap:10px;background:#263238;color:#fff;border-radius:12px;padding:7px 8px 7px 14px;font-size:13px;box-shadow:0 6px 20px #0003;white-space:nowrap}
+#isobar.show{display:flex}#isobar button{background:#fff;color:#263238;border-radius:8px;padding:6px 10px;font-size:12.5px;font-weight:700}
+.lbl.pnum{font-size:12.5px;font-weight:800;padding:2px 7px;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;border:1.5px solid #fff;box-shadow:0 1px 4px #0004;transition:opacity .15s}
+.lbl.pnum.behind{opacity:.38}
+#isobar em{font-style:normal;opacity:.75}
+@media (max-width:900px){#isobar{bottom:auto;top:96px;left:8px;right:8px;transform:none;justify-content:space-between;font-size:12px;white-space:normal;padding:6px 6px 6px 10px}#isobar em{display:none}#isobar button{white-space:nowrap}.isob i{display:none}}
