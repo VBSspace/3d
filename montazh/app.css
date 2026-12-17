@@ -64,7 +64,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .kids{padding-left:14px}
 #stage{grid-area:stage;position:relative;overflow:hidden;touch-action:none}
 #cv{width:100%;height:100%;display:block;outline:none}
-#labels{position:absolute;inset:0;pointer-events:none}
+#labels{position:absolute;inset:0;pointer-events:none;user-select:none;-webkit-user-select:none}
 .lbl{position:absolute;transform:translate(-50%,-120%);background:#1f1d1ae6;color:#fff;font-size:11px;padding:2px 6px;border-radius:6px;white-space:nowrap}
 .crumbs{position:absolute;left:10px;top:10px;right:10px;display:flex;flex-wrap:wrap;gap:4px;pointer-events:none}
 .crumbs button{pointer-events:auto;background:#fffffff0;border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:12px;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -172,7 +172,14 @@ table.h tr{cursor:pointer}table.h tr:hover td,table.h tr.on td{background:var(--
 .mr .isob i{display:none}
 #isobar{position:absolute;left:50%;transform:translateX(-50%);bottom:76px;z-index:6;display:none;align-items:center;gap:10px;background:#263238;color:#fff;border-radius:12px;padding:7px 8px 7px 14px;font-size:13px;box-shadow:0 6px 20px #0003;white-space:nowrap}
 #isobar.show{display:flex}#isobar button{background:#fff;color:#263238;border-radius:8px;padding:6px 10px;font-size:12.5px;font-weight:700}
-.lbl.pnum{font-size:12.5px;font-weight:800;padding:2px 7px;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;border:1.5px solid #fff;box-shadow:0 1px 4px #0004;transition:opacity .15s}
-.lbl.pnum.behind{opacity:.38}
+.lbl.call{font-size:13px;font-weight:800;padding:3px 9px;pointer-events:auto;cursor:pointer;border:2px solid #fff;box-shadow:0 1px 5px #0005;transition:opacity .12s,box-shadow .12s}
+.lbl.call.hid{opacity:.7;border-style:dashed}
+.lbl.call.on,.lbl.call.hot{box-shadow:0 0 0 3px #00b2d6,0 2px 8px #0006;opacity:1;z-index:2}
+#lead{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#lead path{fill:none;stroke-width:1.7;stroke-linejoin:round}
+#lead circle{stroke-width:1.8}
+#lead .hid path{stroke-dasharray:5 4}
+#lead .hot path{stroke-width:3}#lead .hot circle{r:6}
+#labels.dim .lbl.call:not(.hot){opacity:.28}#labels.dim #lead .n:not(.hot){opacity:.18}
 #isobar em{font-style:normal;opacity:.75}
 @media (max-width:900px){#isobar{bottom:auto;top:96px;left:8px;right:8px;transform:none;justify-content:space-between;font-size:12px;white-space:normal;padding:6px 6px 6px 10px}#isobar em{display:none}#isobar button{white-space:nowrap}.isob i{display:none}}

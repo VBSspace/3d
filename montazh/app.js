@@ -224,6 +224,7 @@ async function buildFasteners(gltf) {
 const ghostCats = (cat) => CAT[cat].ghost;
 function partState(pi) {
   if (S.hidden.has(pi)) return 0;
+  if (S.hov === pi) return 3;
   if (S.selNode && S.sel.has(pi)) return S.iso ? 2 : 2;
   if (S.sel.has(pi)) return 3;
   if (S.iso && !S.iso.has(pi)) return 1;
@@ -277,7 +278,7 @@ function applyState() {
     im.instanceMatrix.needsUpdate = true;
     if (im.instanceColor) im.instanceColor.needsUpdate = true;
   }
-  updateHoleMarks();
+  if (!S.noLbl) updateHoleMarks();
   $('#t-xray').classList.toggle('on', S.xray);
   $('#t-fast').classList.toggle('on', S.fastOn);
   $('#t-iso').classList.toggle('on', !!S.iso);
@@ -311,21 +312,28 @@ function updateHoleMarks() {
       holeLabels.push({ el, P: P.clone().addScaledVector(n, 12 * mm) });
     }
   }
-  if (S.iso && S.holesOf == null) {
+  if (S.iso && S.holesOf == null) {   // выноски с номерами деталей
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.id = 'lead';
+    $('#labels').appendChild(svg);
     for (const pi of S.iso) {
       if (S.hidden.has(pi)) continue;
       const p = INFO.parts[PIDS[pi]];
       if (!p || !p.num || p.cat === 'hw' || p.cat === 'appliance') continue;
-      const c = boxOfPids([pi]).getCenter(new THREE.Vector3());
+      const box = boxOfPids([pi]);
+      const col = GR[grpOf(p)].fg;
       const el = document.createElement('div');
-      el.className = 'lbl pnum';
+      el.className = 'lbl call' + (S.sel.has(pi) && !S.selNode ? ' on' : '');
       el.textContent = p.num;
-      el.style.background = GR[grpOf(p)].fg;
-      el.title = p.n;
-      el.onclick = () => selectPart(pi);
+      el.style.background = col;
+      el.title = p.num + ' ' + p.n;
+      el.onclick = (e) => { e.stopPropagation(); selectPart(pi); };
+      el.onpointerenter = () => hotPart(pi, true);
+      el.onpointerleave = () => hotPart(null, true);
       $('#labels').appendChild(el);
-      holeLabels.push({ el, P: c, pi });
+      holeLabels.push({ el, P: box.getCenter(new THREE.Vector3()), pi, box, col, call: true, vis: true });
     }
+    ancKey = '';
   }
   if (S.holesOf == null) return;
   const pr = INFO.parts[PIDS[S.holesOf]];
@@ -350,43 +358,110 @@ function updateHoleMarks() {
     holeLabels.push({ el, P: P.clone() });
   });
 }
-let occT = 0;
-function occludeLabels() {   // номер детали, закрытой другими, — бледнее
-  const r = canvas.getBoundingClientRect();
-  const v = new THREE.Vector3();
-  for (const L of holeLabels) {
-    if (L.pi === undefined) continue;
-    v.copy(L.P).project(camera);
-    const h = hitAt(r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height);
-    L.el.classList.toggle('behind', !h || h.pi !== L.pi);
+// ---- выноски: номер у края экрана, линия к точке на видимой части детали
+const _v = new THREE.Vector3();
+function scr(P, r) { _v.copy(P).project(camera); return { x: (_v.x + 1) / 2 * r.width, y: (1 - _v.y) / 2 * r.height, z: _v.z }; }
+function boxRect(b, r) {
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (let i = 0; i < 8; i++) {
+    const q = scr(new THREE.Vector3(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z), r);
+    x0 = Math.min(x0, q.x); y0 = Math.min(y0, q.y); x1 = Math.max(x1, q.x); y1 = Math.max(y1, q.y);
   }
+  return { x0, y0, x1, y1 };
+}
+let ancT = 0, ancKey = '', hotPi = null;
+function computeAnchors() {
+  const C = holeLabels.filter((L) => L.call); if (!C.length) return;
+  const r = canvas.getBoundingClientRect();
+  const key = camera.matrixWorld.elements.map((v) => v.toFixed(4)).join(',') + '|' + r.width + 'x' + r.height;
+  if (key === ancKey) return;
+  ancKey = key;
+  for (const L of C) {
+    const R = boxRect(L.box, r), N = 11, hits = [];
+    for (let i = 1; i < N; i++) for (let j = 1; j < N; j++) {
+      const x = R.x0 + (R.x1 - R.x0) * i / N, y = R.y0 + (R.y1 - R.y0) * j / N;
+      if (x < 0 || y < 0 || x > r.width || y > r.height) continue;
+      const h = hitAt(r.left + x, r.top + y);
+      if (h && h.pi === L.pi) hits.push({ x, y, p: h.point });
+    }
+    if (hits.length) {
+      const mx = hits.reduce((a, q) => a + q.x, 0) / hits.length, my = hits.reduce((a, q) => a + q.y, 0) / hits.length;
+      hits.sort((a, b) => Math.hypot(a.x - mx, a.y - my) - Math.hypot(b.x - mx, b.y - my));
+      L.P = hits[0].p.clone(); L.vis = true;
+    } else { L.P = L.box.getCenter(new THREE.Vector3()); L.vis = false; }
+  }
+  requestRender();
+}
+function hotPart(pi, from3d) {
+  if (hotPi === pi) return;
+  hotPi = pi;
+  for (const L of holeLabels) if (L.call) L.el.classList.toggle('hot', L.pi === pi);
+  $('#labels').classList.toggle('dim', pi != null);
+  if (from3d) { S.hov = pi; S.noLbl = true; applyState(); S.noLbl = false; }
+  requestRender();
+}
+function layoutCallouts(r) {
+  const C = holeLabels.filter((L) => L.call);
+  const svg = $('#lead');
+  if (!C.length || !svg) return;
+  const W = r.width, H = r.height;
+  let bx0 = 1e9, bx1 = -1e9;
+  for (const L of C) {
+    const q = scr(L.P, r); L.sx = q.x; L.sy = q.y;
+    const R = boxRect(L.box, r); bx0 = Math.min(bx0, R.x0); bx1 = Math.max(bx1, R.x1);
+  }
+  const cx = (bx0 + bx1) / 2, lw = Math.max(...C.map((L) => L.el.offsetWidth)), gap = 30, rowH = 24;
+  const lx = Math.max(8 + lw, bx0 - gap), rx = Math.min(W - 8 - lw, bx1 + gap);
+  [C.filter((L) => L.sx < cx), C.filter((L) => L.sx >= cx)].forEach((G, k) => {
+    G.sort((a, b) => a.sy - b.sy);
+    let top = 8 + rowH / 2;
+    for (const L of G) { L.y = Math.max(L.sy, top); top = L.y + rowH; }
+    let bot = H - 8 - rowH / 2;
+    for (let i = G.length - 1; i >= 0; i--) { const L = G[i]; if (L.y > bot) L.y = bot; bot = L.y - rowH; }
+    for (const L of G) {
+      L.side = k; L.x = k ? rx : lx;
+      L.el.style.display = '';
+      L.el.style.left = L.x + 'px'; L.el.style.top = L.y + 'px';
+      L.el.style.transform = k ? 'translate(0,-50%)' : 'translate(-100%,-50%)';
+      L.el.classList.toggle('hid', !L.vis);
+    }
+  });
+  let out = '';
+  for (const L of C) {
+    const ex = L.side ? L.x : L.x, kx = L.side ? L.x - 14 : L.x + 14;
+    const cls = (L.vis ? '' : ' hid') + (L.pi === hotPi ? ' hot' : '');
+    out += `<g class="n${cls}"><path d="M${ex},${L.y}H${kx}L${L.sx.toFixed(1)},${L.sy.toFixed(1)}" stroke="${L.col}"/>` +
+      `<circle cx="${L.sx.toFixed(1)}" cy="${L.sy.toFixed(1)}" r="4.2" fill="${L.vis ? L.col : '#fff'}" stroke="${L.vis ? '#fff' : L.col}"/></g>`;
+  }
+  svg.innerHTML = out;
 }
 function placeLabels() {
   if (!holeLabels.length) return;
   const r = canvas.getBoundingClientRect();
   const v = new THREE.Vector3();
-  for (const { el, P } of holeLabels) {
+  for (const { el, P, call } of holeLabels) {
+    if (call) continue;
     v.copy(P).project(camera);
     el.style.display = v.z < 1 ? '' : 'none';
     el.style.left = ((v.x + 1) / 2 * r.width) + 'px';
     el.style.top = ((1 - v.y) / 2 * r.height) + 'px';
   }
-  // номера деталей не налезают друг на друга: сдвиг по вертикали
-  const placed = [];
-  for (const L of holeLabels) {
-    if (L.pi === undefined || L.el.style.display === 'none') continue;
-    const w = L.el.offsetWidth + 3, h = L.el.offsetHeight + 2;
-    const x = parseFloat(L.el.style.left); let y = parseFloat(L.el.style.top);
-    for (let k = 0; k < 12; k++) {
-      const o = placed.find((q) => Math.abs(q.x - x) < (q.w + w) / 2 && Math.abs(q.y - y) < (q.h + h) / 2);
-      if (!o) break;
-      y = o.y + (y >= o.y ? 1 : -1) * ((o.h + h) / 2 + 1);
-    }
-    L.el.style.top = y + 'px';
-    placed.push({ x, y, w, h });
+  if (holeLabels.some((L) => L.call)) {
+    layoutCallouts(r);
+    clearTimeout(ancT); ancT = setTimeout(computeAnchors, 160);
   }
-  if (holeLabels.some((L) => L.pi !== undefined)) { clearTimeout(occT); occT = setTimeout(occludeLabels, 150); }
 }
+// наведение на деталь в 3D — подсветить её номер
+let hovRaf = 0;
+canvas.addEventListener('pointermove', (e) => {
+  if (e.buttons || !holeLabels.some((L) => L.call) || hovRaf) return;
+  hovRaf = requestAnimationFrame(() => {
+    hovRaf = 0;
+    const h = hitAt(e.clientX, e.clientY);
+    hotPart(h && h.pi !== undefined && holeLabels.some((L) => L.call && L.pi === h.pi) ? h.pi : null, false);
+  });
+});
+canvas.addEventListener('pointerleave', () => { if (hotPi != null) hotPart(null, false); });
 
 // ---------------------------------------------------------------- дерево
 let ROOT; const modNode = new Map(), nodeOfPart = new Map();
@@ -1025,7 +1100,7 @@ function hitAt(x, y) {
       return { fi };
     }
     const pi = h.object.geometry.attributes.pid.getX(h.face.a);
-    return { pi };
+    return { pi, point: h.point };
   }
   return null;
 }
