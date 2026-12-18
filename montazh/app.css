@@ -25,7 +25,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .row .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .ct{color:var(--mut);font-size:12px;margin:0 6px}
 .row .eye{width:30px;height:30px;display:grid;place-items:center;color:#b5afa7;border-radius:8px}
-.row .eye svg{width:17px;height:17px}.row.off .nm{color:#b5afa7;text-decoration:line-through}.row.off .eye{color:var(--acc)}
+.row .eye svg{width:17px;height:17px}.row.off .nm{color:#b5afa7;text-decoration:line-through}.row.off .eye{color:#fff;background:#4a453f}
 /* монтажное дерево */
 .seg{display:inline-flex;background:#f1efeb;border-radius:9px;padding:2px;margin-left:auto;margin-right:4px}
 .seg button{font-size:12px;padding:4px 10px;border-radius:7px;color:var(--mut)}.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px #0002;font-weight:600}
@@ -59,7 +59,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .mr .cnt{color:#fff;border-radius:7px;font-size:11.5px;padding:1px 6px;margin-left:6px}
 .mr.off .gi{opacity:.4}.mr.off .nm{color:#b5afa7;text-decoration:line-through}
 .sub{margin:0 6px 4px 22px;border-left:3px solid #a5d8aa;padding-left:2px}
-.eye.on{color:var(--acc)}
+.eye.on{color:#fff;background:#4a453f}
 .row .dot{width:9px;height:9px;border-radius:3px;margin-right:8px;flex:0 0 9px}
 .kids{padding-left:14px}
 #stage{grid-area:stage;position:relative;overflow:hidden;touch-action:none}
@@ -138,10 +138,11 @@ table.h tr{cursor:pointer}table.h tr:hover td,table.h tr.on td{background:var(--
 .dw-btns{display:flex;gap:6px;flex:0 0 auto}.dw-btns button{border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;background:#fff}
 .dw-btns .x{font-size:20px;line-height:1;padding:6px 12px}
 .dw-svg svg{width:100%;height:auto;display:block}
-.dw-svg .dl{stroke:#9aa3ad;stroke-width:.8;stroke-dasharray:3 3;fill:none}.dw-svg .dd{stroke:#1f1d1a;stroke-width:1;fill:none}
-.dw-svg .dv{font-size:15px;font-weight:700;fill:#1f1d1a;font-variant-numeric:tabular-nums}
-.dw-svg .dw{font-size:18px;font-weight:700;fill:#1f1d1a}.dw-svg .dn{font-size:13px;font-weight:700;fill:#5f6b7a}
-.dw-svg .ds{font-size:14px;font-weight:700;fill:#6b7f8c;text-transform:uppercase;letter-spacing:.08em}.dw-svg .dz{font-size:16px;font-weight:800}
+.dw-svg text{font-family:-apple-system,'SF Pro Text','Segoe UI',Roboto,Arial,sans-serif}
+.dw-svg .dl{stroke:#a9b1ba;stroke-width:.7;stroke-dasharray:2.5 2.5;fill:none}.dw-svg .dd{stroke:#3a4650;stroke-width:.8;fill:none}
+.dw-svg .dv{font-size:13.5px;font-weight:500;fill:#1f2a33;font-variant-numeric:tabular-nums;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.dw-svg .dw{font-size:16px;font-weight:600;fill:#1f1d1a}.dw-svg .dn{font-size:12.5px;font-weight:500;fill:#5f6b7a}
+.dw-svg .ds{font-size:12px;font-weight:500;fill:#6b7f8c;text-transform:uppercase;letter-spacing:.1em}.dw-svg .dz{font-size:14px;font-weight:600}
 .dw-leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:#4a453f;padding:4px 2px 10px;align-items:center}
 .dw-leg span{display:inline-flex;align-items:center;gap:5px}.dw-leg i{display:inline-block;width:14px;height:14px;border-radius:50%}
 .dw-leg b{flex-basis:100%;font-weight:600;color:#1f1d1a}
@@ -160,10 +161,10 @@ table.h tr{cursor:pointer}table.h tr:hover td,table.h tr.on td{background:var(--
 .dw-grp{display:flex;flex-direction:column;gap:4px;margin-bottom:6px}
 .dg{display:flex;align-items:center;gap:10px;font-size:14px}.dg span{color:#4a453f}.dg em{font-style:normal;margin-left:auto;font-weight:700}
 .dgl{width:26px;height:26px;border-radius:50%;color:#fff!important;font-weight:800;display:grid;place-items:center;flex:0 0 26px}
-.dw-svg .dl2{font-size:12px;font-weight:800;fill:#fff}.dw-svg .dl3{font-size:15px;font-weight:800}
+.dw-svg .dl2{font-size:11px;font-weight:600;fill:#fff}.dw-svg .dl3{font-size:12.5px;font-weight:600}
 .dw-svg svg+svg{margin-top:8px;border-top:1px dashed var(--line)}
 @media print{.dw-tabs button:not(.on){display:none}}
-.dw-svg .da{fill:#1f1d1a}
+.dw-svg .da{fill:#3a4650}
 
 /* только этот блок */
 .isob{display:inline-flex;align-items:center;gap:3px;padding:3px 7px 3px 5px;border-radius:8px;border:1px solid var(--line);color:#4a453f;font-size:11px;font-weight:600;margin-left:4px;cursor:pointer;background:#fff;flex:0 0 auto}
@@ -183,3 +184,19 @@ table.h tr{cursor:pointer}table.h tr:hover td,table.h tr.on td{background:var(--
 #labels.dim .lbl.call:not(.hot){opacity:.28}#labels.dim #lead .n:not(.hot){opacity:.18}
 #isobar em{font-style:normal;opacity:.75}
 @media (max-width:900px){#isobar{bottom:auto;top:96px;left:8px;right:8px;transform:none;justify-content:space-between;font-size:12px;white-space:normal;padding:6px 6px 6px 10px}#isobar em{display:none}#isobar button{white-space:nowrap}.isob i{display:none}}
+
+/* глазок: закрыт, когда скрыто */
+.eye svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+/* собран */
+.dn{margin-left:auto;display:inline-flex;align-items:center;gap:4px;padding:4px 10px 4px 7px;border-radius:999px;border:1.5px solid #c9c3ba;color:#6b655d;font-size:12px;font-weight:700;cursor:pointer;background:#fff;white-space:nowrap}
+.dn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.dn:hover{border-color:#2e9e3a;color:#2e9e3a}.dn.on{background:#2e9e3a;border-color:#2e9e3a;color:#fff}
+.mc.done{border-color:#2e9e3a;background:#f3fbf3}.mc.done .mn{background:#2e9e3a}
+.mc.done.sel{border-color:var(--acc)}
+.chips2{align-items:center}
+.prg{font-size:12px;font-weight:700;color:#6b655d;background:#efebe5;border-radius:999px;padding:2px 8px;margin-left:6px}.prg.all{background:#2e9e3a;color:#fff}
+.prog{display:flex;align-items:center;gap:10px;margin:4px 8px 8px;font-size:12.5px;color:#4a453f}
+.prog .pb{flex:1;height:8px;border-radius:5px;background:#e8e3dc;overflow:hidden}.prog .pb i{display:block;height:100%;background:#2e9e3a;border-radius:5px;transition:width .25s}
+.acts .donebtn{display:inline-flex;align-items:center;gap:6px;background:#fff;border:2px solid #2e9e3a;color:#2e9e3a;font-weight:700}
+.acts .donebtn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.acts .donebtn.on{background:#2e9e3a;color:#fff}

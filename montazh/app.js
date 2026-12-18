@@ -156,6 +156,7 @@ function buildLayers(root) {
     const lines = mkL(cat === 'hw' || cat === 'profile' ? 0x5d6470 : 0x55504a, 1);
     const glines = mkL(0x8d877f, 0.22);
     glines.renderOrder = 4;
+    solid.layers.enable(1); sel.layers.enable(1);
     layers[cat] = { cat, full, ranges: L.ranges, er: L.er, solid, sel, ghost, lines, glines };
   }
 }
@@ -252,7 +253,7 @@ function applyState() {
       if (st === 3 && S.holesOf != null) st = 2;   // показ отверстий: деталь полупрозрачная
       if (st === 2) solid.push(pi);
       else if (st === 3) sel.push(pi);
-      else if (st === 1) { ghost.push(pi); if (!S.iso || S.iso.has(pi) || S.xray) gl.push(pi); }
+      else if (st === 1) { if (S.iso && !S.iso.has(pi)) continue; ghost.push(pi); gl.push(pi); }
     }
     setIdx(L.solid, buildIndex(L, solid, L.ranges, L.full));
     setIdx(L.sel, buildIndex(L, sel, L.ranges, L.full));
@@ -334,6 +335,33 @@ function updateHoleMarks() {
       holeLabels.push({ el, P: box.getCenter(new THREE.Vector3()), pi, box, col, call: true, vis: true });
     }
     ancKey = '';
+    // присадка под фурнитуру (направляющие, петли, планки…) — видна на модели, когда включён «Крепёж»
+    if (S.fastOn) {
+      const HH = [];
+      for (const pi of S.iso) {
+        if (S.hidden.has(pi)) continue;
+        const p = INFO.parts[PIDS[pi]];
+        for (const h of p.holes || []) {
+          if (/^(Конфирмат|Шкант|Эксцентрик|MINIFIX)/i.test(h.t)) continue;
+          let dir;
+          if (h.dir) dir = new THREE.Vector3(...h.dir);
+          else if (h.f != null && INFO.fasts[h.f]) dir = new THREE.Vector3(...INFO.fasts[h.f].x);
+          else continue;
+          HH.push({ P: new THREE.Vector3(...h.p).multiplyScalar(mm), dir: dir.normalize(), r: Math.max(2.2, h.d / 2) * mm });
+        }
+      }
+      if (HH.length) {
+        const im = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 14), new THREE.MeshBasicMaterial({ color: 0xe8650f }), HH.length);
+        const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
+        HH.forEach((H, i) => {
+          q.setFromUnitVectors(up, H.dir);
+          m.compose(H.P.clone().addScaledVector(H.dir, -0.6 * mm), q, new THREE.Vector3(H.r, 1.6 * mm, H.r));
+          im.setMatrixAt(i, m);
+        });
+        im.renderOrder = 5;
+        holeGroup.add(im);
+      }
+    }
   }
   if (S.holesOf == null) return;
   const pr = INFO.parts[PIDS[S.holesOf]];
@@ -370,24 +398,58 @@ function boxRect(b, r) {
   return { x0, y0, x1, y1 };
 }
 let ancT = 0, ancKey = '', hotPi = null;
+// буфер номеров деталей: одна отрисовка вместо сотен лучей (быстро и на iPad)
+const idRT = new THREE.WebGLRenderTarget(1, 1);
+const idMat = new THREE.ShaderMaterial({
+  vertexShader: 'attribute float pid; varying float vId; void main(){ vId = pid; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: 'varying float vId; void main(){ float id = floor(vId + 0.5) + 1.0; gl_FragColor = vec4(mod(id, 256.0) / 255.0, mod(floor(id / 256.0), 256.0) / 255.0, floor(id / 65536.0) / 255.0, 1.0); }',
+});
+const ID = { buf: null, w: 0, h: 0 };
+function renderIds() {
+  const r = canvas.getBoundingClientRect();
+  const w = Math.max(64, Math.round(r.width / 2)), h = Math.max(64, Math.round(r.height / 2));
+  if (idRT.width !== w || idRT.height !== h) idRT.setSize(w, h);
+  const bg = scene.background, ov = scene.overrideMaterial, ml = camera.layers.mask, cc = renderer.getClearColor(new THREE.Color()), ca = renderer.getClearAlpha();
+  scene.background = null; scene.overrideMaterial = idMat; camera.layers.set(1);
+  renderer.setRenderTarget(idRT); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(scene, camera);
+  if (!ID.buf || ID.buf.length !== w * h * 4) ID.buf = new Uint8Array(w * h * 4);
+  renderer.readRenderTargetPixels(idRT, 0, 0, w, h, ID.buf);
+  renderer.setRenderTarget(null); renderer.setClearColor(cc, ca);
+  scene.background = bg; scene.overrideMaterial = ov; camera.layers.mask = ml;
+  ID.w = w; ID.h = h; ID.sx = w / r.width; ID.sy = h / r.height;
+}
+function idAt(x, y) {   // x, y — в пикселях холста
+  if (!ID.buf) return -1;
+  const px = Math.floor(x * ID.sx), py = ID.h - 1 - Math.floor(y * ID.sy);
+  if (px < 0 || py < 0 || px >= ID.w || py >= ID.h) return -1;
+  const k = (py * ID.w + px) * 4, id = ID.buf[k] + ID.buf[k + 1] * 256 + ID.buf[k + 2] * 65536;
+  return id - 1;
+}
 function computeAnchors() {
   const C = holeLabels.filter((L) => L.call); if (!C.length) return;
   const r = canvas.getBoundingClientRect();
-  const key = camera.matrixWorld.elements.map((v) => v.toFixed(4)).join(',') + '|' + r.width + 'x' + r.height;
+  const key = camera.matrixWorld.elements.map((v) => v.toFixed(4)).join(',') + '|' + r.width + 'x' + r.height + '|' + S.hidden.size;
   if (key === ancKey) return;
   ancKey = key;
+  renderIds();
+  const acc = new Map(C.map((L) => [L.pi, { n: 0, x: 0, y: 0, pts: [] }]));
+  const { w, h, buf } = ID;
+  for (let py = 0; py < h; py += 2) for (let px = 0; px < w; px += 2) {
+    const k = (py * w + px) * 4, id = buf[k] + buf[k + 1] * 256 + buf[k + 2] * 65536 - 1;
+    const A = acc.get(id); if (!A) continue;
+    const x = px / ID.sx, y = (h - 1 - py) / ID.sy;
+    A.n++; A.x += x; A.y += y; A.pts.push(x, y);
+  }
   for (const L of C) {
-    const R = boxRect(L.box, r), N = 11, hits = [];
-    for (let i = 1; i < N; i++) for (let j = 1; j < N; j++) {
-      const x = R.x0 + (R.x1 - R.x0) * i / N, y = R.y0 + (R.y1 - R.y0) * j / N;
-      if (x < 0 || y < 0 || x > r.width || y > r.height) continue;
-      const h = hitAt(r.left + x, r.top + y);
-      if (h && h.pi === L.pi) hits.push({ x, y, p: h.point });
-    }
-    if (hits.length) {
-      const mx = hits.reduce((a, q) => a + q.x, 0) / hits.length, my = hits.reduce((a, q) => a + q.y, 0) / hits.length;
-      hits.sort((a, b) => Math.hypot(a.x - mx, a.y - my) - Math.hypot(b.x - mx, b.y - my));
-      L.P = hits[0].p.clone(); L.vis = true;
+    const A = acc.get(L.pi);
+    if (A && A.n >= 3) {
+      const mx = A.x / A.n, my = A.y / A.n;
+      let best = 0, bd = 1e18;
+      for (let i = 0; i < A.pts.length; i += 2) { const d = (A.pts[i] - mx) ** 2 + (A.pts[i + 1] - my) ** 2; if (d < bd) { bd = d; best = i; } }
+      const sx = A.pts[best], sy = A.pts[best + 1];
+      ray.setFromCamera(new THREE.Vector2(sx / r.width * 2 - 1, -sy / r.height * 2 + 1), camera);
+      const hit = ray.ray.intersectBox(L.box, new THREE.Vector3());
+      L.P = hit || L.box.getCenter(new THREE.Vector3()); L.vis = true;
     } else { L.P = L.box.getCenter(new THREE.Vector3()); L.vis = false; }
   }
   requestRender();
@@ -410,7 +472,8 @@ function layoutCallouts(r) {
     const q = scr(L.P, r); L.sx = q.x; L.sy = q.y;
     const R = boxRect(L.box, r); bx0 = Math.min(bx0, R.x0); bx1 = Math.max(bx1, R.x1);
   }
-  const cx = (bx0 + bx1) / 2, lw = Math.max(...C.map((L) => L.el.offsetWidth)), gap = 30, rowH = 24;
+  for (const L of C) if (!L.w) L.w = L.el.offsetWidth;
+  const cx = (bx0 + bx1) / 2, lw = Math.max(...C.map((L) => L.w)), gap = 30, rowH = 24;
   const lx = Math.max(8 + lw, bx0 - gap), rx = Math.min(W - 8 - lw, bx1 + gap);
   [C.filter((L) => L.sx < cx), C.filter((L) => L.sx >= cx)].forEach((G, k) => {
     G.sort((a, b) => a.sy - b.sy);
@@ -457,8 +520,8 @@ canvas.addEventListener('pointermove', (e) => {
   if (e.buttons || !holeLabels.some((L) => L.call) || hovRaf) return;
   hovRaf = requestAnimationFrame(() => {
     hovRaf = 0;
-    const h = hitAt(e.clientX, e.clientY);
-    hotPart(h && h.pi !== undefined && holeLabels.some((L) => L.call && L.pi === h.pi) ? h.pi : null, false);
+    const r = canvas.getBoundingClientRect(), id = idAt(e.clientX - r.left, e.clientY - r.top);
+    hotPart(holeLabels.some((L) => L.call && L.pi === id) ? id : null, false);
   });
 });
 canvas.addEventListener('pointerleave', () => { if (hotPi != null) hotPart(null, false); });
@@ -481,6 +544,19 @@ function allFasts(nd, out = []) { (nd.f || []).forEach((i) => out.push(i)); nd.c
 const open = new Set();
 const ICON_CR = '<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
 const ICON_EYE = '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg>';
+const ICON_EYE_OFF = '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 4l16 16"/></svg>';
+const ICON_OK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+// отметки «модуль собран» — хранятся на этом устройстве
+const DONE_KEY = 'montazh-done:' + location.pathname;
+S.done = new Set(JSON.parse(localStorage.getItem(DONE_KEY) || '[]'));
+function toggleDone(k) {
+  if (S.done.has(k)) S.done.delete(k); else S.done.add(k);
+  localStorage.setItem(DONE_KEY, JSON.stringify([...S.done]));
+  renderTree();
+  if (S.selNode && S.selNode.k === k) showCard(cardBlock(S.selNode));
+  const ms = modsUnder(ROOT), n = ms.filter((m) => S.done.has(m.k)).length;
+  toast(S.done.has(k) ? `Собран ✓ · всего ${n} из ${ms.length}` : 'Отметка снята');
+}
 function partLabel(id) { const p = INFO.parts[id]; return (p.num ? p.num + ' ' : '') + p.n; }
 function renderTree() {
   const body = $('.tree-body');
@@ -499,7 +575,7 @@ function renderTree() {
     if (nd !== ROOT) {
       rows.push(`<div class="row${isOpen ? ' open' : ''}${sel ? ' sel' : ''}${off ? ' off' : ''}" data-n="${esc(nd.k)}" style="padding-left:${depth * 12}px">` +
         `<span class="cr">${kids ? ICON_CR : ''}</span><span class="nm">${esc(nd.n)}</span><span class="ct">${pids.length || ''}</span>` +
-        `<span class="eye" data-eye="${esc(nd.k)}">${ICON_EYE}</span></div>`);
+        `${eyeOf(`data-eye="${esc(nd.k)}"`, allPids(nd).length && allPids(nd).every((pi) => S.hidden.has(pi)))}</div>`);
     }
     if (!isOpen) return;
     const d = nd === ROOT ? 0 : depth + 1;
@@ -509,7 +585,7 @@ function renderTree() {
       const col = '#' + (CAT[p.cat] || CAT.hw).c.toString(16).padStart(6, '0');
       rows.push(`<div class="row${id === selPart ? ' sel' : ''}${S.hidden.has(pi) ? ' off' : ''}" data-p="${id}" style="padding-left:${d * 12 + 26}px">` +
         `<span class="dot" style="background:${col}"></span><span class="nm">${esc(partLabel(id))}</span>` +
-        `<span class="eye" data-eyep="${id}">${ICON_EYE}</span></div>`);
+        `${eyeOf(`data-eyep="${id}"`, S.hidden.has(PIDX.get(id)))}</div>`);
     }
     if (nd.f && nd.f.length) {
       rows.push(`<div class="row${S.selFastNode === nd ? ' sel' : ''}" data-f="${esc(nd.k)}" style="padding-left:${d * 12 + 26}px">` +
@@ -616,7 +692,7 @@ const icon = (g, solid) => solid ? `<span class="gi" style="background:${GR[g].f
   : `<span class="gi" style="background:${GR[g].bg};color:${GR[g].fg};border-color:${GR[g].bd}">${GR[g].ic}</span>`;
 const ICON_ISO = '<svg viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><rect x="8.5" y="8.5" width="7" height="7" rx="1"/></svg>';
 const isoOf = (key) => `<span class="isob${S.iso && S.isoKey === key ? ' on' : ''}" data-iso="${esc(key)}" title="Показать только этот блок">${ICON_ISO}<i>только</i></span>`;
-const eyeOf = (attr, off) => `<span class="eye${off ? ' on' : ''}" ${attr}>${ICON_EYE}</span>`;
+const eyeOf = (attr, off) => `<span class="eye${off ? ' on' : ''}" ${attr} title="${off ? 'Скрыто — показать' : 'Скрыть'}">${off ? ICON_EYE_OFF : ICON_EYE}</span>`;
 function partRow(id, g, selPart) {
   const p = INFO.parts[id], pi = PIDX.get(id);
   const sel = id === selPart && !S.selKey;
@@ -640,10 +716,12 @@ function modCard(nd, rows, label) {
   const chips = GORDER.filter((g) => cnt[g]).map((g) => `<span class="chip2" title="${GR[g].n}" style="background:${GR[g].fg};color:#fff;border-color:${GR[g].fg}">${GR[g].ic}${cnt[g]}</span>`).join('') +
     (d.fasts.length ? `<span class="chip2" title="Крепёж" style="background:${GR.fast.fg};color:#fff;border-color:${GR.fast.fg}">${GR.fast.ic}${d.fasts.length}</span>` : '');
   const b = boxOfPids(pids), v = new THREE.Vector3(); b.getSize(v);
-  rows.push(`<div class="mc${sel ? ' sel' : ''}${isOpen ? ' open' : ''}${off ? ' off' : ''}">` +
+  const done = S.done.has(nd.k);
+  rows.push(`<div class="mc${sel ? ' sel' : ''}${isOpen ? ' open' : ''}${off ? ' off' : ''}${done ? ' done' : ''}">` +
     `<div class="mh row" data-n="${esc(nd.k)}"><span class="cr">${ICON_CR}</span>${label ? `<b class="mn">${esc(label)}</b>` : ''}` +
     `<span class="mt"><b>${esc(label ? nd.n.replace(/^[\d.]+\s+/, '') : nd.n)}</b><small>${pids.length ? fmt(v.x / mm) + ' × ' + fmt(v.y / mm) + ' × ' + fmt(v.z / mm) : ''}</small></span>` +
-    `${pids.length ? isoOf(nd.k) : ''}${eyeOf(`data-eye="${esc(nd.k)}"`, off)}</div><div class="chips2">${chips}</div>`);
+    `${pids.length ? isoOf(nd.k) : ''}${eyeOf(`data-eye="${esc(nd.k)}"`, off)}</div><div class="chips2">${chips}` +
+    `${label ? `<span class="dn${done ? ' on' : ''}" data-done="${esc(nd.k)}" title="${done ? 'Снять отметку' : 'Отметить: модуль собран'}">${ICON_OK}${done ? 'Собран' : 'Собрать'}</span>` : ''}</div>`);
   if (isOpen) {
     const selPart = S.sel.size === 1 ? PIDS[[...S.sel][0]] : null;
     const sec = (g, n) => rows.push(`<div class="sec2" style="--gc:${GR[g].fg};--gb:${GR[g].bg}"><span class="sl">${GR[g].ic}${GR[g].n}</span>${n ? `<b>${n}</b>` : ''}</div>`);
@@ -674,8 +752,15 @@ function modCard(nd, rows, label) {
   }
   rows.push('</div>');
 }
+function modsUnder(nd) {   // модули-карточки внутри узла
+  const out = [];
+  const w = (n) => { if (n !== nd && !n.c.some(hasMod)) { if (n.mod) out.push(n); return; } n.c.filter(hasMod).forEach(w); };
+  w(nd); return out;
+}
 function renderMont(body) {
   const rows = [];
+  { const ms = modsUnder(ROOT), n = ms.filter((m) => S.done.has(m.k)).length;
+    rows.push(`<div class="prog"><div class="pb"><i style="width:${ms.length ? n / ms.length * 100 : 0}%"></i></div><span>Собрано <b>${n}</b> из ${ms.length}</span></div>`); }
   const walk = (nd, lvl) => {
     if (nd !== ROOT && !nd.c.some(hasMod)) { modCard(nd, rows, nd.mod); return; }
     if (nd !== ROOT) {
@@ -683,7 +768,7 @@ function renderMont(body) {
       const pids = allPids(nd);
       const off = pids.length && pids.every((pi) => S.hidden.has(pi));
       rows.push(`<div class="row wh l${Math.min(lvl, 2)}${isOpen ? ' open' : ''}${S.selNode === nd ? ' sel' : ''}${off ? ' off' : ''}" data-w="${esc(nd.k)}"><span class="cr">${ICON_CR}</span>` +
-        `${nd.mod ? `<b class="wn">${esc(nd.mod)}</b>` : ''}<span class="nm">${esc(nd.mod ? nd.n.replace(/^[\d.]+\s+/, '') : nd.n)}</span><span class="ct">${pids.length}</span>${isoOf(nd.k)}${eyeOf(`data-eye="${esc(nd.k)}"`, off)}</div>`);
+        `${nd.mod ? `<b class="wn">${esc(nd.mod)}</b>` : ''}<span class="nm">${esc(nd.mod ? nd.n.replace(/^[\d.]+\s+/, '') : nd.n)}</span>${(() => { const ms = modsUnder(nd); const n = ms.filter((m) => S.done.has(m.k)).length; return ms.length ? `<span class="prg${n === ms.length ? ' all' : ''}" title="Собрано модулей">${n}/${ms.length}</span>` : `<span class="ct">${pids.length}</span>`; })()}${isoOf(nd.k)}${eyeOf(`data-eye="${esc(nd.k)}"`, off)}</div>`);
       if (!isOpen) return;
     }
     nd.c.filter(hasMod).forEach((c) => walk(c, lvl + 1));
@@ -722,6 +807,8 @@ function renderSearch(body, q) {
 }
 const nodeByKey = (k) => { let f = null; const w = (nd) => { if (nd.k === k) f = nd; else nd.c.forEach(w); }; w(ROOT); return f; };
 $('.tree-body').addEventListener('click', (e) => {
+  const dn = e.target.closest('[data-done]');
+  if (dn) { e.stopPropagation(); toggleDone(dn.dataset.done); return; }
   const row = e.target.closest('.row'); if (!row) return;
   const isb = e.target.closest('[data-iso]');
   if (isb) { isoKey(isb.dataset.iso); return; }
@@ -943,7 +1030,7 @@ function cardBlock(nd) {
   <div class="sec"><h4>Детали — ${parts.length}</h4><table class="h">${parts.map((id) => `<tr data-pid="${id}"><td class="hd">${esc(INFO.parts[id].num || '')}</td><td>${esc(INFO.parts[id].n)}</td><td style="white-space:nowrap">${sizeStr(INFO.parts[id].size)}</td></tr>`).join('')}</table></div>
   ${hw.size ? `<div class="sec"><h4>Фурнитура</h4><table class="h">${[...hw].map(([n, ids]) => `<tr data-pid="${ids[0]}"><td class="hd">${ids.length}×</td><td>${esc(n)}${INFO.parts[ids[0]].art ? `<br><small style="color:#888">${esc(INFO.parts[ids[0]].art)}</small>` : ''}</td></tr>`).join('')}</table></div>` : ''}
   ${fc.size ? `<div class="sec"><h4>Крепёж</h4><table class="h">${[...fc].map(([n, c]) => `<tr><td class="hd">${c}×</td><td>${esc(n)}</td></tr>`).join('')}</table></div>` : ''}
-  <div class="acts"><button class="pr" data-act="iso">Только этот блок</button><button data-act="hide">Скрыть</button></div>`;
+  <div class="acts">${nd.mod ? `<button class="donebtn${S.done.has(nd.k) ? ' on' : ''}" data-act="done">${ICON_OK}${S.done.has(nd.k) ? 'Собран — снять отметку' : 'Модуль собран'}</button>` : ''}<button class="pr" data-act="iso">Только этот блок</button><button data-act="hide">Скрыть</button></div>`;
 }
 function cardFast(fi) {
   const f = INFO.fasts[fi];
@@ -995,8 +1082,9 @@ $('.info-body').addEventListener('click', (e) => {
     applyState();
     const hs = INFO.parts[PIDS[pi]].holes || [];
     const fh = hs.find((h) => h.w.includes('насквозь')) || hs.find((h) => h.w.startsWith('пласть'));
-    flyTo(boxOfPids([pi]), S.holesOf != null && fh ? new THREE.Vector3(...INFO.fasts[fh.f].x).negate().add(new THREE.Vector3(0, 0.15, 0)) : undefined);
-  } else if (act === 'dw') { openDrawing(PIDS[[...S.sel][0]]); } else if (act === 'iso') { doIso(); } else if (act === 'up') { upLevel(); } else if (act === 'hide') { doHide(); }
+    const fd = fh && (fh.dir || (INFO.fasts[fh.f] && INFO.fasts[fh.f].x));
+    flyTo(boxOfPids([pi]), S.holesOf != null && fd ? new THREE.Vector3(...fd).negate().add(new THREE.Vector3(0, 0.15, 0)) : undefined);
+  } else if (act === 'dw') { openDrawing(PIDS[[...S.sel][0]]); } else if (act === 'done') { if (S.selNode) toggleDone(S.selNode.k); } else if (act === 'iso') { doIso(); } else if (act === 'up') { upLevel(); } else if (act === 'hide') { doHide(); }
 });
 
 // ---------------------------------------------------------------- инструменты
@@ -1166,31 +1254,60 @@ function ordDims(vals, pos, minGap) {
   return out;
 }
 // размер со стрелками: от края (a) до центра отверстия (b) по оси, на уровне lv
-function dimLine(o, horiz, a, b, lv, val, narrow) {
-  const A = Math.min(a, b), B = Math.max(a, b), len = B - A, fs = narrow ? 15 : 14;
-  const ar = (x, y, dir) => horiz ? `<path d="M${x} ${y}l${dir * 9} -4v8z" class="da"/>` : `<path d="M${x} ${y}l-4 ${dir * 9}h8z" class="da"/>`;
+const DFS = 13.5;                                   // размер цифр размеров
+const tW = (v) => String(fmt(v)).length * DFS * 0.58 + 4;
+// размерная линия: a — край (начало отсчёта), b — центр отверстия; place — куда ставить цифру
+function dimLine(o, horiz, a, b, lv, val, narrow, place) {
+  const A = Math.min(a, b), B = Math.max(a, b), len = B - A;
+  const ar = (x, y, dir) => horiz ? `<path d="M${x} ${y}l${dir * 8} -3.2v6.4z" class="da"/>` : `<path d="M${x} ${y}l-3.2 ${dir * 8}h6.4z" class="da"/>`;
+  const sh = len < 22;                     // короткий — стрелки снаружи
+  const tw = tW(val);
+  const P = place || dimPlace(a, b, val);
+  const L0 = Math.min(sh ? A - 14 : A, P.t0 - 2), L1 = Math.max(sh ? B + 14 : B, P.t1 + 2);
   if (horiz) {
-    const sh = len < 24;   // короткий размер — стрелки снаружи
-    o.push(`<path d="M${sh ? A - 16 : A} ${lv}H${sh ? B + 16 : B}" class="dd"/>` + ar(A, lv, sh ? -1 : 1) + ar(B, lv, sh ? 1 : -1));
-    const tw = String(fmt(val)).length * fs * 0.62;
-    const tx = len > tw + 22 ? (A + B) / 2 : (b > a ? B + tw / 2 + 18 : A - tw / 2 - 18);
-    o.push(`<text x="${tx}" y="${lv - 5}" class="dv" text-anchor="middle">${fmt(val)}</text>`);
+    o.push(`<path d="M${L0} ${lv}H${L1}" class="dd"/>` + ar(A, lv, sh ? -1 : 1) + ar(B, lv, sh ? 1 : -1));
+    o.push(`<text x="${(P.t0 + P.t1) / 2}" y="${lv - 4}" class="dv" text-anchor="middle">${fmt(val)}</text>`);
   } else {
-    const sh = len < 24;
-    o.push(`<path d="M${lv} ${sh ? A - 16 : A}V${sh ? B + 16 : B}" class="dd"/>` + ar(lv, A, sh ? -1 : 1) + ar(lv, B, sh ? 1 : -1));
-    const tw = String(fmt(val)).length * fs * 0.62;
-    const ty = len > tw + 22 ? (A + B) / 2 : (b > a ? B + tw / 2 + 18 : A - tw / 2 - 18);
-    o.push(`<text x="${lv - 5}" y="${ty}" class="dv" text-anchor="middle" transform="rotate(-90 ${lv - 5} ${ty})">${fmt(val)}</text>`);
+    o.push(`<path d="M${lv} ${L0}V${L1}" class="dd"/>` + ar(lv, A, sh ? -1 : 1) + ar(lv, B, sh ? 1 : -1));
+    const ty = (P.t0 + P.t1) / 2;
+    o.push(`<text x="${lv - 4}" y="${ty}" class="dv" text-anchor="middle" transform="rotate(-90 ${lv - 4} ${ty})">${fmt(val)}</text>`);
   }
 }
-function faceSvg(D, side, narrow) {
+// где стоит цифра: по центру линии, а если не влезает — за концом у отверстия (дальше от края)
+function dimPlace(a, b, val) {
+  const A = Math.min(a, b), B = Math.max(a, b), tw = tW(val);
+  if (B - A >= tw + 18) return { t0: (A + B) / 2 - tw / 2, t1: (A + B) / 2 + tw / 2 };
+  return b > a ? { t0: B + 16, t1: B + 16 + tw } : { t0: A - 16 - tw, t1: A - 16 };
+}
+// ряды: каждый размер — в первый ряд, где он ни с чем не пересекается
+function packRows(items) {
+  const rows = [];
+  items.sort((p, q) => p.v - q.v).forEach((it) => {
+    const s0 = Math.min(it.a, it.b, it.P.t0) - 8, s1 = Math.max(it.a, it.b, it.P.t1) + 8;
+    let r = 0;
+    while (rows[r] && rows[r].some(([u0, u1]) => s0 < u1 && u0 < s1)) r++;
+    (rows[r] = rows[r] || []).push([s0, s1]); it.lv = r;
+  });
+  return rows.length;
+}
+// деталь всегда кладём длинной стороной горизонтально
+function rotD(D) {
+  const d = D.d;
+  if (d.H <= d.W * 1.05) return D;
+  const W = d.W, rs = { l: d.sides.b, r: d.sides.t, b: d.sides.r, t: d.sides.l };
+  const segs = d.segs.map((sg) => { const p = []; for (let i = 0; i < sg.p.length; i += 2) p.push(sg.p[i + 1], W - sg.p[i]); return { ...sg, p }; });
+  const HL = D.HL.map((q) => ({ ...q, x: q.y, y: W - q.x }));
+  return { ...D, d: { ...d, W: d.H, H: d.W, segs, sides: rs }, HL };
+}
+function faceSvg(D0, side, narrow) {
+  const D = rotD(D0);
   const { d, HL } = D, W = d.W, H = d.H;
   const mir = side === 'B';
   const sides = mir ? { ...d.sides, l: d.sides.r, r: d.sides.l } : d.sides;
   const X = (x) => mir ? W - x : x;
   const entry = (q) => /вход с наружной/.test(q.h.w) ? 'B' : /вход с внутренней/.test(q.h.w) ? 'A' : null;
   const hs = HL.filter((q) => (side === 'A' ? q.f === 'n' : q.f === 'f') || (q.f === 't' && (entry(q) || side) === side));
-  // размеры от ближайшего угла: X — от ближнего бокового края (линия у ближнего верха/низа), Y — от ближнего верха/низа (линия у ближнего бока)
+  // размеры от ближайшего угла: X — от ближнего бокового края, Y — от ближнего верха/низа
   const xg = { t: new Map(), b: new Map() }, yg = { l: new Map(), r: new Map() };
   for (const q of hs) {
     const xx = X(q.x), cx = xx <= W / 2 ? 'l' : 'r', cy = q.y <= H / 2 ? 'b' : 't';
@@ -1199,56 +1316,63 @@ function faceSvg(D, side, narrow) {
     if (!xg[cy].has(kx)) xg[cy].set(kx, { from: cx, v: dx, hs: [] }); xg[cy].get(kx).hs.push(q);
     if (!yg[cx].has(ky)) yg[cx].set(ky, { from: cy, v: dy, hs: [] }); yg[cx].get(ky).hs.push(q);
   }
-  const lvls = (m) => { const a = [...m.values()]; const L = a.filter((g) => g.from === 'l' || g.from === 'b').sort((p, q) => p.v - q.v); const R = a.filter((g) => g.from === 'r' || g.from === 't').sort((p, q) => p.v - q.v); L.forEach((g, i) => { g.lv = i; }); R.forEach((g, i) => { g.lv = i; }); return Math.max(L.length, R.length); };
-  const nT = lvls(xg.t), nB = lvls(xg.b), nL = lvls(yg.l), nR = lvls(yg.r);
-  const st = narrow ? 24 : 24;
-  const VW = narrow ? 560 : 1200;
-  const padT = 30 + nT * st, padB = 96 + nB * st, padL = 96 + nL * st, padR = 30 + nR * st;
-  const VH = narrow ? Math.min(1000, Math.max(400, padT + padB + (VW - padL - padR) * H / W)) : 720;
-  const sc = Math.min((VW - padL - padR) / W, (VH - padT - padB) / H);
-  const ox = padL + ((VW - padL - padR) - W * sc) / 2, oy = padT + ((VH - padT - padB) - H * sc) / 2;
+  const st = 22, VW = narrow ? 560 : 1100;
+  let nT = 1, nB = 1, nL = 1, nR = 1, sc, ox, oy, VH;
+  for (let it = 0; it < 3; it++) {           // масштаб зависит от числа рядов, ряды — от масштаба
+    const padT = 26 + nT * st, padB = 84 + nB * st, padL = 84 + nL * st, padR = 26 + nR * st;
+    const maxH = narrow ? 900 : 640;
+    sc = Math.min((VW - padL - padR) / W, (maxH - padT - padB) / H);
+    VH = Math.max(narrow ? 360 : 300, padT + padB + H * sc);
+    ox = padL + ((VW - padL - padR) - W * sc) / 2; oy = padT + ((VH - padT - padB) - H * sc) / 2;
+    const pack = (m, horiz) => packRows([...m.values()].map((g) => {
+      const e = horiz ? (g.from === 'l' ? ox : ox + W * sc) : (g.from === 'b' ? oy + H * sc : oy);
+      const h = horiz ? ox + (g.from === 'l' ? g.v : W - g.v) * sc : oy + (g.from === 'b' ? H - g.v : g.v) * sc;
+      g.a = e; g.b = h; g.P = dimPlace(e, h, g.v); return g;
+    }));
+    const n = [pack(xg.t, true), pack(xg.b, true), pack(yg.l, false), pack(yg.r, false)];
+    if (n[0] === nT && n[1] === nB && n[2] === nL && n[3] === nR) break;
+    [nT, nB, nL, nR] = n.map((v) => Math.max(v, 0));
+  }
   const px = (x) => ox + X(x) * sc, py = (y) => oy + (H - y) * sc;
   const x0 = ox, y0 = oy + H * sc, x1 = ox + W * sc;
   const o = [];
   const path = d.segs.map((sg) => { const pts = []; for (let i = 0; i < sg.p.length; i += 2) pts.push(`${px(sg.p[i]).toFixed(1)},${py(sg.p[i + 1]).toFixed(1)}`); return pts; });
   o.push(`<rect x="${ox}" y="${oy}" width="${W * sc}" height="${H * sc}" fill="#fbf9f5"/>`);
-  d.segs.forEach((sg, i) => { if (sg.e) o.push(`<polyline points="${path[i].join(' ')}" fill="none" stroke="#2e9e3a" stroke-width="${sg.e >= 1.5 ? 10 : 7}" stroke-opacity=".3"/>`); });
-  path.forEach((pts) => o.push(`<polyline points="${pts.join(' ')}" fill="none" stroke="#1f1d1a" stroke-width="2.4" stroke-linejoin="round"/>`));
-  // размеры X (горизонтальные)
+  d.segs.forEach((sg, i) => { if (sg.e) o.push(`<polyline points="${path[i].join(' ')}" fill="none" stroke="#2e9e3a" stroke-width="${sg.e >= 1.5 ? 9 : 6}" stroke-opacity=".28"/>`); });
+  path.forEach((pts) => o.push(`<polyline points="${pts.join(' ')}" fill="none" stroke="#1f1d1a" stroke-width="1.8" stroke-linejoin="round"/>`));
+  // размеры X
   for (const cy of ['t', 'b']) for (const g of xg[cy].values()) {
     const lv = cy === 't' ? oy - 16 - g.lv * st : y0 + 16 + g.lv * st;
-    const hx = ox + (g.from === 'l' ? g.v : W - g.v) * sc, ex = g.from === 'l' ? x0 : x1;
     const near = cy === 't' ? Math.min(...g.hs.map((q) => py(q.y))) : Math.max(...g.hs.map((q) => py(q.y)));
-    o.push(`<path d="M${hx} ${near + (cy === 't' ? -8 : 8)}V${lv + (cy === 't' ? -4 : 4)}" class="dl"/><path d="M${ex} ${cy === 't' ? oy - 4 : y0 + 4}V${lv + (cy === 't' ? -4 : 4)}" class="dl"/>`);
-    dimLine(o, true, ex, hx, lv, g.v, narrow);
+    o.push(`<path d="M${g.b} ${near + (cy === 't' ? -7 : 7)}V${lv + (cy === 't' ? -3 : 3)}" class="dl"/><path d="M${g.a} ${cy === 't' ? oy - 3 : y0 + 3}V${lv + (cy === 't' ? -3 : 3)}" class="dl"/>`);
+    dimLine(o, true, g.a, g.b, lv, g.v, narrow, g.P);
   }
-  // размеры Y (вертикальные)
+  // размеры Y
   for (const cx of ['l', 'r']) for (const g of yg[cx].values()) {
     const lv = cx === 'l' ? x0 - 16 - g.lv * st : x1 + 16 + g.lv * st;
-    const hy = oy + (g.from === 'b' ? H - g.v : g.v) * sc, ey = g.from === 'b' ? y0 : oy;
     const near = cx === 'l' ? Math.min(...g.hs.map((q) => px(q.x))) : Math.max(...g.hs.map((q) => px(q.x)));
-    o.push(`<path d="M${near + (cx === 'l' ? -8 : 8)} ${hy}H${lv + (cx === 'l' ? -4 : 4)}" class="dl"/><path d="M${cx === 'l' ? x0 - 4 : x1 + 4} ${ey}H${lv + (cx === 'l' ? -4 : 4)}" class="dl"/>`);
-    dimLine(o, false, ey, hy, lv, g.v, narrow);
+    o.push(`<path d="M${near + (cx === 'l' ? -7 : 7)} ${g.b}H${lv + (cx === 'l' ? -3 : 3)}" class="dl"/><path d="M${cx === 'l' ? x0 - 3 : x1 + 3} ${g.a}H${lv + (cx === 'l' ? -3 : 3)}" class="dl"/>`);
+    dimLine(o, false, g.a, g.b, lv, g.v, narrow, g.P);
   }
   // отверстия
   const one = new Set(hs.map((q) => q.g)).size < 2;
   for (const q of hs) {
-    const cx = px(q.x), cy = py(q.y), rr = Math.max(narrow ? 6 : 7, q.h.d / 2 * sc);
+    const cx = px(q.x), cy = py(q.y), rr = Math.max(narrow ? 5.5 : 6, q.h.d / 2 * sc);
     const thr = q.f === 't';
-    o.push(`<circle cx="${cx}" cy="${cy}" r="${rr}" fill="${q.g.c}"${thr ? ' stroke="#1f1d1a" stroke-width="2.5"' : ''}/>` + (thr ? `<circle cx="${cx}" cy="${cy}" r="2.2" fill="#fff"/>` : ''));
+    o.push(`<circle cx="${cx}" cy="${cy}" r="${rr}" fill="${q.g.c}"${thr ? ' stroke="#1f1d1a" stroke-width="2"' : ''}/>` + (thr ? `<circle cx="${cx}" cy="${cy}" r="2" fill="#fff"/>` : ''));
     if (one) continue;
-    if (rr >= 9) o.push(`<text x="${cx}" y="${cy + 4.5}" class="dl2" text-anchor="middle">${q.g.L}</text>`);
+    if (rr >= 9) o.push(`<text x="${cx}" y="${cy + 4}" class="dl2" text-anchor="middle">${q.g.L}</text>`);
     else o.push(`<text x="${cx + rr + 2}" y="${cy - rr + 1}" class="dl3" fill="${q.g.c}">${q.g.L}</text>`);
   }
   // габариты и стороны — снаружи размеров
-  const gy = y0 + 24 + nB * st, gx = x0 - 24 - nL * st;
-  o.push(`<path d="M${x0} ${y0 + 6}V${gy + 6}M${x1} ${y0 + 6}V${gy + 6}" class="dl"/>`); dimLine(o, true, x0, x1, gy, W, narrow);
-  o.push(`<path d="M${x0 - 6} ${oy}H${gx - 6}M${x0 - 6} ${y0}H${gx - 6}" class="dl"/>`); dimLine(o, false, y0, oy, gx, H, narrow);
-  o.push(`<text x="${(x0 + x1) / 2}" y="${gy + 34}" class="ds" text-anchor="middle">${sides.b}</text>`);
-  o.push(`<text x="${gx - 34}" y="${(oy + y0) / 2}" class="ds" text-anchor="middle" transform="rotate(-90 ${gx - 34} ${(oy + y0) / 2})">${sides.l}</text>`);
-  o.push(`<text x="${x1}" y="${gy + 34}" class="ds" text-anchor="end">${sides.r} →</text>`);
-  o.push(`<text x="${gx - 22}" y="${oy - 6}" class="ds" text-anchor="middle">${sides.t} ↑</text>`);
-  return { svg: `<svg viewBox="0 0 ${VW} ${VH}" xmlns="http://www.w3.org/2000/svg">${o.join('')}</svg>`, hs, sides };
+  const gy = y0 + 22 + nB * st, gx = x0 - 22 - nL * st;
+  o.push(`<path d="M${x0} ${y0 + 5}V${gy + 5}M${x1} ${y0 + 5}V${gy + 5}" class="dl"/>`); dimLine(o, true, x0, x1, gy, W, narrow);
+  o.push(`<path d="M${x0 - 5} ${oy}H${gx - 5}M${x0 - 5} ${y0}H${gx - 5}" class="dl"/>`); dimLine(o, false, y0, oy, gx, H, narrow);
+  o.push(`<text x="${(x0 + x1) / 2}" y="${gy + 30}" class="ds" text-anchor="middle">${sides.b}</text>`);
+  o.push(`<text x="${gx - 30}" y="${(oy + y0) / 2}" class="ds" text-anchor="middle" transform="rotate(-90 ${gx - 30} ${(oy + y0) / 2})">${sides.l}</text>`);
+  o.push(`<text x="${x1}" y="${gy + 30}" class="ds" text-anchor="end">${sides.r} →</text>`);
+  o.push(`<text x="${gx - 18}" y="${oy - 6}" class="ds" text-anchor="middle">${sides.t} ↑</text>`);
+  return { svg: `<svg viewBox="0 0 ${VW} ${VH.toFixed(0)}" xmlns="http://www.w3.org/2000/svg">${o.join('')}</svg>`, hs, sides };
 }
 function edgeSvg(D, narrow) {
   const { d, HL } = D, sd = d.sides;
@@ -1332,3 +1456,4 @@ $('#dw').addEventListener('click', (e) => {
 addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#dw').classList.remove('show'); });
 
 $('#isobar').addEventListener('click', (e) => { if (e.target.closest('[data-isoall]')) { S.iso = null; S.isoKey = null; applyState(); renderTree(); } });
+window.__m = { S, render: () => render(), anchors: () => { ancKey = ''; computeAnchors(); }, layers, renderer };
