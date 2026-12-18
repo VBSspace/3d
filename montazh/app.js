@@ -1571,7 +1571,8 @@ function dot(P, color, r = 7) { M.dots.push({ P, c: hex(color) }); }
 function drawMeas() {
   measGroup.clear(); $('#meas').innerHTML = '<svg id="msvg"></svg>'; M.items = []; M.lines = []; M.dots = [];
   if (M.rail) for (const W of wallsInfo().filter((_, i) => i === M.wall)) for (const t of railTiers(W).filter((_, i) => i === M.tier)) {
-    const y = t.real ? t.y : t.top - M.off, d = 4;
+    // правило: центр шины на 58 мм ниже крыши шкафа (шина 36,5 мм); без шкафа над шиной — по планке из модели
+    const y = t.top != null ? t.top - 58 : t.real ? t.y : t.top - M.off, d = 4;
     const A = wpt(W, t.c0, y, d), B = wpt(W, t.c1, y, d);
     if (t.pieces && !t.stub) t.pieces.forEach(([a, b]) => bar(wpt(W, a, y, d), wpt(W, b, y, d), 0xe8650f, 6));
     else { bar(A, B, 0xe8650f, 6); if (t.pieces) t.pieces.forEach(([a, b]) => dot(wpt(W, (a + b) / 2, y, d), 0x263238, 9)); }
@@ -1582,7 +1583,7 @@ function drawMeas() {
     const fw = fromWalls(W, t.c0, t.c1);
     const fl = M.floor || 0, h5 = (v) => { const r = Math.round(v * 2) / 2; return Number.isInteger(r) ? fmt(r) : fmt(Math.floor(r)) + ',5'; };
     addTag(F.clone().lerp(Fy, 0.5), `<b>${h5(y - fl)}</b><small>от пола до центра шины</small>`, 'h');
-    const tb = t.real ? ` · верх ${h5(t.yt - fl)} · низ ${h5(t.yb - fl)}` : '';
+    const tb = ` · верх ${fmt(Math.round(y + 18.25 - fl))} · низ ${fmt(Math.round(y - 18.25 - fl))}`;
     addTag(A.clone().lerp(B, 0.5), `Шина · центр <b>${h5(y - fl)}</b> от пола${tb} · ${t.stub ? 'по ширине шкафов ' : !t.pieces || t.pieces.length < 2 ? 'длина ' : t.pieces.length + ' куска, '}${fmt(Math.round(t.c1 - t.c0))} мм` + (t.top ? ` · верх шкафов ${h5(t.top - fl)} (центр шины на ${h5(t.top - y)} ниже)` : ''), 'rail');
     if (t.stub) addTag(wpt(W, (t.c0 + t.c1) / 2, y - 120, d), `в модели планка только под навесами: ${t.pieces.map(([a, b]) => fmt(Math.round(b - a))).join(' + ')} мм`, 'lo');
     else if (t.pieces && t.pieces.length > 1) t.pieces.forEach(([a, b]) => addTag(wpt(W, (a + b) / 2, y, d), `${fmt(Math.round(b - a))}`, 'pc'));
@@ -1652,7 +1653,7 @@ function mbar() {
   } else if (M.rail) {
     const TT = wallsInfo()[M.wall] ? railTiers(wallsInfo()[M.wall]) : [];
     b.innerHTML = `<span class="segw">${wallsInfo().map((W, i) => `<button data-w="${i}" class="${i === M.wall ? 'on' : ''}">${esc(W.w.n.replace(/^[\d.]+\s+/, ''))}</button>`).join('')}</span>` +
-      (TT.length > 1 ? `<span class="segw">${TT.map((t, i) => `<button data-t="${i}" class="${i === M.tier ? 'on' : ''}">Ряд ${i + 1} · ${fmt(Math.round((t.real ? t.y : t.top) - (M.floor || 0)))}</button>`).join('')}</span>` : '') +
+      (TT.length > 1 ? `<span class="segw">${TT.map((t, i) => `<button data-t="${i}" class="${i === M.tier ? 'on' : ''}">Ряд ${i + 1} · ${fmt(Math.round((t.top != null ? t.top - 58 : t.y) - (M.floor || 0)))}</button>`).join('')}</span>` : '') +
       `<span class="br"></span>` + (TT.length && TT[0].real ? `<span>шина из модели · стены — из помещения${wallsInfo()[M.wall].room ? '' : ' (нет — по крайним шкафам)'}</span>` :
       `<span>шины в модели нет: центр шины ниже верха шкафа на</span><input type="number" inputmode="numeric" value="${M.off}" step="1" min="0" max="300"><span>мм</span>`) + `<button data-m="off">Готово</button>`;
   }
