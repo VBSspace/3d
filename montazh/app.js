@@ -54,6 +54,7 @@ function render() {
   head.target.position.copy(controls.target);
   renderer.render(scene, camera);
   placeLabels();
+  placeMeas();
 }
 function resize() {
   const r = $('#stage').getBoundingClientRect();
@@ -1171,6 +1172,7 @@ canvas.addEventListener('pointerup', (e) => {
   const now = performance.now();
   if (now - lastTap < 320) { lastTap = 0; if (S.sel.size) flyTo(boxOfPids([...S.sel])); else if (S.selFast.size) selectFast([...S.selFast][0], true); return; }
   lastTap = now;
+  if (M.ruler) { rulerTap(e.clientX, e.clientY); return; }
   pick(e.clientX, e.clientY);
 });
 function hitAt(x, y) {
@@ -1456,4 +1458,214 @@ $('#dw').addEventListener('click', (e) => {
 addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#dw').classList.remove('show'); });
 
 $('#isobar').addEventListener('click', (e) => { if (e.target.closest('[data-isoall]')) { S.iso = null; S.isoKey = null; applyState(); renderTree(); } });
-window.__m = { S, render: () => render(), anchors: () => { ancKey = ''; computeAnchors(); }, layers, renderer };
+
+// ---------------------------------------------------------------- шина верхних шкафов и рулетка
+// Стены в модели не построены: стена = плоскость, к которой прижаты модули этой стены;
+// края — плоскость соседней стены (угол) или крайний модуль.
+const M = { lines: [], dots: [], rail: false, wall: 0, tier: 0, ruler: false, pts: [], off: +(localStorage.getItem('montazh-rail-off') || 58), items: [] };
+let WALLS = null;
+const mmBox = (b) => ({ x0: b.min.x / mm, x1: b.max.x / mm, y0: b.min.y / mm, y1: b.max.y / mm, z0: b.min.z / mm, z1: b.max.z / mm });
+const med = (a) => { const s = [...a].sort((p, q) => p - q); return s[Math.floor(s.length / 2)]; };
+function wallsInfo() {
+  if (WALLS) return WALLS;
+  const G = mmBox(boxAll);
+  WALLS = [];
+  for (const w of ROOT.c) {
+    const ms = modsUnder(w).map((m) => ({ m, b: mmBox(boxOfPids(allPids(m))) })).filter((q) => isFinite(q.b.x0));
+    if (ms.length < 2) continue;
+    const dx = Math.abs(med(ms.map((q) => q.b.x0)) - G.x0), dz = Math.abs(med(ms.map((q) => q.b.z0)) - G.z0);
+    const ax = dz <= dx ? 'z' : 'x', run = ax === 'z' ? 'x' : 'z';
+    const plane = med(ms.map((q) => q.b[ax + '0']));
+    // смотрим на стену из комнаты: вперёд = −ось глубины; вправо = вперёд × вверх
+    const f = new THREE.Vector3(ax === 'x' ? -1 : 0, 0, ax === 'z' ? -1 : 0), rt = f.clone().cross(new THREE.Vector3(0, 1, 0));
+    const rs = Math.sign(run === 'x' ? rt.x : rt.z);   // +1: «право» в сторону роста координаты
+    WALLS.push({ w, ms, ax, run, plane, rs, e0: Math.min(...ms.map((q) => q.b[run + '0'])), e1: Math.max(...ms.map((q) => q.b[run + '1'])) });
+  }
+  for (const W of WALLS) for (const O of WALLS) if (O !== W && O.ax === W.run) {
+    if (Math.abs(O.plane - W.e0) < 150) W.e0 = O.plane;
+    if (Math.abs(O.plane - W.e1) < 150) W.e1 = O.plane;
+  }
+  const R = INFO.room;   // помещение из модели: стены и пол
+  if (R) {
+    const rb = { x0: R[0], y0: R[1], z0: R[2], x1: R[3], y1: R[4], z1: R[5] };
+    for (const W of WALLS) {
+      W.plane = Math.abs(W.plane - rb[W.ax + '0']) <= Math.abs(W.plane - rb[W.ax + '1']) ? rb[W.ax + '0'] : rb[W.ax + '1'];
+      W.e0 = rb[W.run + '0']; W.e1 = rb[W.run + '1']; W.room = true;
+    }
+    M.floor = rb.y0;
+  }
+  // шина: «Планка для завес» (или «шина») из модели, по ряду высот
+  for (const W of WALLS) W.rails = [];
+  for (const [id, p] of Object.entries(INFO.parts)) {
+    if (!/планка для завес|шина/i.test((p.blk || '') + ' ' + p.n) || !p.box) continue;
+    const b = { x0: p.box[0], y0: p.box[1], z0: p.box[2], x1: p.box[3], y1: p.box[4], z1: p.box[5] };
+    let best = null, bd = 1e9;
+    for (const W of WALLS) { const dd = Math.min(Math.abs(b[W.ax + '0'] - W.plane), Math.abs(b[W.ax + '1'] - W.plane)); if (b[W.ax + '1'] - b[W.ax + '0'] < 40 && dd < bd) { bd = dd; best = W; } }
+    if (best && bd < 60) best.rails.push({ id, b });
+  }
+  return WALLS;
+}
+// от левой и правой «стены» до координаты c вдоль стены
+function fromWalls(W, c0, c1) {
+  const L = W.rs > 0 ? c0 - W.e0 : W.e1 - c1, R = W.rs > 0 ? W.e1 - c1 : c0 - W.e0;
+  return { L: Math.round(L), R: Math.round(R) };
+}
+function railTiers(W) {
+  if (W.rails && W.rails.length) {      // по реальным планкам из модели
+    const T = new Map();
+    for (const r of W.rails) { const y = (r.b.y0 + r.b.y1) / 2, k = Math.round(y / 5) * 5; if (!T.has(k)) T.set(k, []); T.get(k).push(r); }
+    return [...T].sort((a, b) => a[0] - b[0]).map(([k, rs]) => {
+      const y = rs.reduce((a, r) => a + (r.b.y0 + r.b.y1) / 2, 0) / rs.length;
+      const ups = W.ms.filter((q) => Math.abs(q.b.y1 - (y + 58)) < 80 || (q.b.y0 < y && q.b.y1 > y));
+      return { real: true, y, top: ups.length ? Math.max(...ups.map((q) => q.b.y1)) : null, y0: ups.length ? Math.min(...ups.map((q) => q.b.y0)) : null,
+        c0: Math.min(...rs.map((r) => r.b[W.run + '0'])), c1: Math.max(...rs.map((r) => r.b[W.run + '1'])), pieces: rs.map((r) => [r.b[W.run + '0'], r.b[W.run + '1']]).sort((a, b) => a[0] - b[0]), qs: ups };
+    });
+  }
+  return railTiersCab(W);
+}
+function railTiersCab(W) {      // ряды верхних шкафов: группы по высоте верха
+  const ups = W.ms.filter((q) => q.b.y0 > 1200 && q.b.y1 - q.b.y0 > 200);
+  const T = new Map();
+  for (const q of ups) { const k = Math.round(q.b.y1 / 10) * 10; if (!T.has(k)) T.set(k, []); T.get(k).push(q); }
+  return [...T].sort((a, b) => a[0] - b[0]).map(([top, qs]) => ({ top, y0: Math.min(...qs.map((q) => q.b.y0)), c0: Math.min(...qs.map((q) => q.b[W.run + '0'])), c1: Math.max(...qs.map((q) => q.b[W.run + '1'])), qs }));
+}
+const measGroup = new THREE.Group(); scene.add(measGroup);
+function wpt(W, c, y, d = 0) { // точка на стене W: координата вдоль, высота, отступ от стены
+  const v = new THREE.Vector3(); v[W.run] = c; v.y = y; v[W.ax] = W.plane + d; return v.multiplyScalar(mm);
+}
+function addTag(P, html, cls = '') { const el = document.createElement('div'); el.className = 'mtag ' + cls; el.innerHTML = html; $('#meas').appendChild(el); M.items.push({ el, P }); return el; }
+// линии и точки рисуем поверх модели в экранных координатах — всегда видны и одинаковой толщины
+const hex = (c) => '#' + c.toString(16).padStart(6, '0');
+function bar(A, B, color, r = 3) { M.lines.push({ A, B, c: hex(color), w: r >= 5 ? 5 : r >= 2.5 ? 3 : 1.6 }); }
+function dot(P, color, r = 7) { M.dots.push({ P, c: hex(color) }); }
+function drawMeas() {
+  measGroup.clear(); $('#meas').innerHTML = '<svg id="msvg"></svg>'; M.items = []; M.lines = []; M.dots = [];
+  if (M.rail) for (const W of wallsInfo().filter((_, i) => i === M.wall)) for (const t of railTiers(W).filter((_, i) => i === M.tier)) {
+    const y = t.real ? t.y : t.top - M.off, d = 4;
+    const A = wpt(W, t.c0, y, d), B = wpt(W, t.c1, y, d);
+    if (t.pieces) t.pieces.forEach(([a, b]) => bar(wpt(W, a, y, d), wpt(W, b, y, d), 0xe8650f, 6));
+    else bar(A, B, 0xe8650f, 6);
+    // высота от пола — вертикальная линия у левого края шины
+    const cL = W.rs > 0 ? t.c0 : t.c1, cR = W.rs > 0 ? t.c1 : t.c0;
+    const F = wpt(W, cL + (W.rs > 0 ? 60 : -60), 0, d), Fy = wpt(W, cL + (W.rs > 0 ? 60 : -60), y, d);
+    bar(F, Fy, 0x263238, 1.6);
+    const fw = fromWalls(W, t.c0, t.c1);
+    const yh = Math.round(y - (M.floor || 0));
+    addTag(F.clone().lerp(Fy, 0.5), `<b>${fmt(yh)}</b><small>от пола до центра шины</small>`, 'h');
+    addTag(A.clone().lerp(B, 0.5), `Шина · центр <b>${fmt(yh)}</b> от пола · ${t.pieces && t.pieces.length > 1 ? t.pieces.length + ' куска, ' : ''}${fmt(Math.round(t.c1 - t.c0))} мм` + (t.top ? ` · верх шкафов ${fmt(Math.round(t.top - (M.floor || 0)))}` : ''), 'rail');
+    if (t.pieces && t.pieces.length > 1) t.pieces.forEach(([a, b]) => addTag(wpt(W, (a + b) / 2, y, d), `${fmt(Math.round(b - a))}`, 'pc'));
+    // от стен — горизонтальные линии на высоте шины
+    const WL = wpt(W, W.rs > 0 ? W.e0 : W.e1, y, d), WR = wpt(W, W.rs > 0 ? W.e1 : W.e0, y, d);
+    if (fw.L > 5) { bar(WL, wpt(W, cL, y, d), 0x263238, 1.6); addTag(WL.clone().lerp(wpt(W, cL, y, d), 0.5), `← <b>${fmt(fw.L)}</b> от левой стены`, 'w'); }
+    else addTag(wpt(W, cL, y, d), `от левой стены <b>0</b>`, 'w');
+    if (fw.R > 5) { bar(wpt(W, cR, y, d), WR, 0x263238, 1.6); addTag(wpt(W, cR, y, d).lerp(WR, 0.5), `<b>${fmt(fw.R)}</b> от правой стены →`, 'w'); }
+    else addTag(wpt(W, cR, y, d), `от правой стены <b>0</b>`, 'w');
+    if (t.y0 != null) addTag(wpt(W, W.rs > 0 ? t.c0 + (t.c1 - t.c0) * 0.72 : t.c1 - (t.c1 - t.c0) * 0.72, t.y0, d), `низ шкафов <b>${fmt(Math.round(t.y0 - (M.floor || 0)))}</b> от пола`, 'lo');
+  }
+  // рулетка
+  const P = M.pts;
+  P.forEach((p) => dot(p.v, 0x00b2d6, 14));
+  P.forEach((p, i) => { if (i % 2 === 0 || true) addTag(p.v, `от пола <b>${fmt(Math.round(p.v.y / mm - (M.floor || 0)))}</b>`, 'pt'); });
+  for (let i = 0; i + 1 < P.length; i += 2) {
+    const a = P[i].v, b = P[i + 1].v, d = b.clone().sub(a).divideScalar(mm);
+    bar(a, b, 0x00b2d6, 2.5);
+    const hz = Math.hypot(d.x, d.z);
+    addTag(a.clone().lerp(b, 0.5), `<b>${fmt(Math.round(d.length()))}</b> мм<small>↕ ${fmt(Math.round(Math.abs(d.y)))} · ↔ ${fmt(Math.round(hz))}</small>`, 'rl');
+  }
+  requestRender();
+}
+function placeMeas() {
+  if (!M.items.length) return;
+  const r = canvas.getBoundingClientRect(), v = new THREE.Vector3();
+  const sp = (P) => { v.copy(P).project(camera); return [((v.x + 1) / 2 * r.width).toFixed(1), ((1 - v.y) / 2 * r.height).toFixed(1)]; };
+  $('#msvg').innerHTML = M.lines.map((l) => { const [x1, y1] = sp(l.A), [x2, y2] = sp(l.B); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#fff" stroke-width="${l.w + 3}" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${l.c}" stroke-width="${l.w}" stroke-linecap="round"/>`; }).join('') +
+    M.dots.map((d) => { const [x, y] = sp(d.P); return `<circle cx="${x}" cy="${y}" r="6" fill="${d.c}" stroke="#fff" stroke-width="2.5"/>`; }).join('');
+  for (const { el, P } of M.items) {
+    v.copy(P).project(camera);
+    el.style.display = v.z < 1 ? '' : 'none';
+    el.style.left = ((v.x + 1) / 2 * r.width) + 'px'; el.style.top = ((1 - v.y) / 2 * r.height) + 'px';
+  }
+}
+function hitPart(x, y) {   // луч только по деталям (крепёж не мешает)
+  const r = canvas.getBoundingClientRect();
+  ray.setFromCamera(new THREE.Vector2((x - r.left) / r.width * 2 - 1, -(y - r.top) / r.height * 2 + 1), camera);
+  const objs = [];
+  for (const L of Object.values(layers)) { if (L.solid.visible) objs.push(L.solid); if (L.sel.visible) objs.push(L.sel); }
+  const h = ray.intersectObjects(objs, false)[0];
+  return h ? { pi: h.object.geometry.attributes.pid.getX(h.face.a), point: h.point } : null;
+}
+function rulerTap(x, y) {
+  let h = hitPart(x, y);
+  if (!h) for (const [dx, dy] of [[10, 0], [-10, 0], [0, 10], [0, -10], [16, 16], [-16, -16], [16, -16], [-16, 16]]) { h = hitPart(x + dx, y + dy); if (h) break; }
+  if (!h || !h.point) { toast('Коснитесь детали'); return; }
+  let p = h.point.clone();
+  // притяжка к углам детали (до 22 px)
+  const r = canvas.getBoundingClientRect(), b = boxOfPids([h.pi]);
+  let best = 22;
+  for (let i = 0; i < 8; i++) {
+    const c = new THREE.Vector3(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z);
+    const s = c.clone().project(camera), dd = Math.hypot((s.x + 1) / 2 * r.width - (x - r.left), (1 - s.y) / 2 * r.height - (y - r.top));
+    if (dd < best) { best = dd; p = c; }
+  }
+  if (M.pts.length >= 2 && M.pts.length % 2 === 0) M.pts = [];
+  M.pts.push({ v: p, pi: h.pi });
+  mbar(); drawMeas();
+}
+function mbar() {
+  const b = $('#mbar');
+  if (M.ruler) {
+    b.innerHTML = `<span>Рулетка: ${M.pts.length % 2 ? 'коснитесь второй точки' : 'коснитесь первой точки'} <em>· углы деталей притягивают</em></span><button data-m="clr">Сброс</button><button data-m="off">Готово</button>`;
+  } else if (M.rail) {
+    const TT = wallsInfo()[M.wall] ? railTiers(wallsInfo()[M.wall]) : [];
+    b.innerHTML = `<span class="segw">${wallsInfo().map((W, i) => `<button data-w="${i}" class="${i === M.wall ? 'on' : ''}">${esc(W.w.n.replace(/^[\d.]+\s+/, ''))}</button>`).join('')}</span>` +
+      (TT.length > 1 ? `<span class="segw">${TT.map((t, i) => `<button data-t="${i}" class="${i === M.tier ? 'on' : ''}">Ряд ${i + 1} · ${fmt(Math.round((t.real ? t.y : t.top) - (M.floor || 0)))}</button>`).join('')}</span>` : '') +
+      `<span class="br"></span>` + (TT.length && TT[0].real ? `<span>шина из модели · стены — из помещения${wallsInfo()[M.wall].room ? '' : ' (нет — по крайним шкафам)'}</span>` :
+      `<span>шины в модели нет: центр шины ниже верха шкафа на</span><input type="number" inputmode="numeric" value="${M.off}" step="1" min="0" max="300"><span>мм</span>`) + `<button data-m="off">Готово</button>`;
+  }
+  b.classList.toggle('show', M.ruler || M.rail);
+}
+$('#mbar').addEventListener('click', (e) => {
+  const wb = e.target.closest('[data-w]');
+  if (wb) { M.wall = +wb.dataset.w; M.tier = 0; mbar(); drawMeas(); railView(); return; }
+  const tb = e.target.closest('[data-t]');
+  if (tb) { M.tier = +tb.dataset.t; mbar(); drawMeas(); return; }
+  const k = e.target.closest('[data-m]'); if (!k) return;
+  if (k.dataset.m === 'clr') { M.pts = []; }
+  if (k.dataset.m === 'off') { if (M.ruler) { M.ruler = false; M.pts = []; } else M.rail = false; }
+  $('#t-ruler').classList.toggle('on', M.ruler); $('#t-rail').classList.toggle('on', M.rail);
+  mbar(); drawMeas();
+});
+$('#mbar').addEventListener('input', (e) => {
+  if (e.target.tagName !== 'INPUT') return;
+  M.off = Math.max(0, +e.target.value || 0); localStorage.setItem('montazh-rail-off', M.off); drawMeas();
+});
+$('#t-ruler').onclick = () => { M.ruler = !M.ruler; if (!M.ruler) M.pts = []; else M.rail = false; $('#t-ruler').classList.toggle('on', M.ruler); $('#t-rail').classList.toggle('on', M.rail); mbar(); drawMeas(); };
+$('#t-rail').onclick = () => {
+  M.rail = !M.rail; if (M.rail) { M.ruler = false; M.pts = []; }
+  $('#t-ruler').classList.toggle('on', M.ruler); $('#t-rail').classList.toggle('on', M.rail); mbar(); drawMeas();
+  if (M.rail) railView();
+};
+function railView() {   // смотрим прямо на выбранную стену из комнаты
+  const W = wallsInfo()[M.wall]; if (!W) return;
+  const b = new THREE.Box3(); for (const q of W.ms) b.union(boxOfPids(allPids(q.m)));
+  const lo = wpt(W, W.e0, 0), hi = wpt(W, W.e1, 2900); b.expandByPoint(lo); b.expandByPoint(hi);
+  const dir = new THREE.Vector3(W.ax === 'x' ? 1 : 0, 0.12, W.ax === 'z' ? 1 : 0);
+  flyTo(b, dir);
+}
+
+// ---------------------------------------------------------------- панели: скрыть/показать (планшет), пустая карточка не занимает место
+const PANE_KEY = 'montazh-panes';
+const PN = Object.assign({ tree: true, info: true }, JSON.parse(localStorage.getItem(PANE_KEY) || '{}'));
+function panes() {
+  const app = $('#app');
+  app.classList.toggle('noTree', !PN.tree);
+  const empty = !!$('.info-body > .empty') && $('.info-body').children.length === 1;
+  app.classList.toggle('noInfo', !PN.info || empty);
+  $('#p-tree').classList.toggle('on', PN.tree); $('#p-info').classList.toggle('on', PN.info);
+  localStorage.setItem(PANE_KEY, JSON.stringify(PN));
+  requestAnimationFrame(() => { resize(); requestRender(); });
+}
+$('#p-tree').onclick = () => { PN.tree = !PN.tree; panes(); };
+$('#p-info').onclick = () => { PN.info = !PN.info; panes(); };
+new MutationObserver(() => panes()).observe($('.info-body'), { childList: true });
+panes();

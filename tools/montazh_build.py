@@ -764,6 +764,16 @@ def build(folder, out_dir, title):
     glb.save(os.path.join(out_dir, 'model.glb'))
     info = {'title': title, 'front': [round(float(x), 4) for x in gfront], 'tree': tree,
             'parts': info_parts, 'fasts': fasts, 'ftypes': list(ftypes.values())}
+    # помещение (стены, пол) — габарит слоя «Помещение» из выгрузки
+    try:
+        raw = json.load(open(os.path.join(folder, 'data.json'), encoding='utf-8'))
+        for b in raw.get('blocks', []):
+            if re.match(r'^\s*\d*\s*Помещение', b.get('name') or '') and b.get('box'):
+                (x0, y0, z0), (x1, y1, z1) = b['box']
+                info['room'] = [round(x0, 1), round(y0, 1), round(z0, 1), round(x1, 1), round(y1, 1), round(z1, 1)]
+                break
+    except Exception as e:
+        print('помещение не прочитано:', e)
     with open(os.path.join(out_dir, 'info.json'), 'w', encoding='utf-8') as f:
         json.dump(info, f, ensure_ascii=False, separators=(',', ':'))
     return len(info_parts), len(fasts), tri_total

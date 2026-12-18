@@ -200,3 +200,40 @@ table.h tr{cursor:pointer}table.h tr:hover td,table.h tr.on td{background:var(--
 .acts .donebtn{display:inline-flex;align-items:center;gap:6px;background:#fff;border:2px solid #2e9e3a;color:#2e9e3a;font-weight:700}
 .acts .donebtn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .acts .donebtn.on{background:#2e9e3a;color:#fff}
+
+/* шина и рулетка */
+#meas{position:absolute;inset:0;pointer-events:none;user-select:none;-webkit-user-select:none;z-index:4}
+.mtag{position:absolute;transform:translate(-50%,-50%);background:#fff;color:#1f2a33;border:1.5px solid #263238;border-radius:8px;padding:3px 8px;font-size:12.5px;white-space:nowrap;box-shadow:0 2px 8px #0002;line-height:1.25;text-align:center}
+.mtag b{font-weight:700}.mtag small{display:block;font-size:10.5px;color:#6b7f8c}
+.mtag.rail{background:#e8650f;color:#fff;border-color:#e8650f;transform:translate(-50%,-150%)}
+.mtag.h{transform:translate(-50%,-50%)}
+.mtag.w{transform:translate(-50%,40%)}
+.mtag.lo{border-style:dashed;color:#4a453f;transform:translate(-50%,40%)}
+.mtag.pt{background:#00b2d6;color:#fff;border-color:#00b2d6;transform:translate(-50%,-160%);font-size:11.5px;padding:2px 6px}
+.mtag.rl{background:#00566b;color:#fff;border-color:#00566b;font-size:14px}.mtag.rl small{color:#bfe9f3}
+#mbar{position:absolute;left:50%;transform:translateX(-50%);top:58px;z-index:7;display:none;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 20px);align-items:center;gap:6px 8px;background:#263238;color:#fff;border-radius:12px;padding:6px 6px 6px 14px;font-size:13px;box-shadow:0 6px 20px #0003;white-space:nowrap}
+#mbar.show{display:flex}#mbar em{font-style:normal;opacity:.7}
+#mbar button{background:#fff;color:#263238;border-radius:8px;padding:7px 12px;font-size:12.5px;font-weight:700}
+#mbar input{width:64px;padding:6px 8px;border-radius:8px;border:0;font-size:14px;font-weight:700;text-align:center}
+#mbar .segw{display:inline-flex;background:#ffffff1f;border-radius:9px;padding:2px;gap:2px}
+#mbar .segw button{background:transparent;color:#fff;font-weight:600;padding:6px 10px}#mbar .segw button.on{background:#fff;color:#263238}
+#mbar .br{flex-basis:100%;height:0}
+.mtag{font-size:12px;padding:2px 7px}
+#msvg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.mtag.pc{background:#fff4ec;border-color:#e8650f;color:#b84a05;transform:translate(-50%,60%);font-size:11px;padding:1px 5px}
+
+/* панели и планшет */
+.ptg{display:none;align-items:center;gap:6px;height:36px;padding:0 11px;border-radius:10px;border:1px solid var(--line);font-size:13px;color:#4a453f;background:#fff}
+.ptg svg{width:18px;height:18px}.ptg.on{background:var(--acc2);border-color:#9fd3e3;color:#075e7a}
+#app{transition:grid-template-columns .2s}
+#app.noTree{--treeW:0px}#app.noTree #tree{display:none}
+#app.noInfo{--infoW:0px}#app.noInfo #info{display:none}
+@media (min-width:901px){.ptg{display:inline-flex}}
+@media (min-width:901px) and (max-width:1400px){
+  :root{--treeW:300px;--infoW:310px}
+  .mt b{font-size:13.5px}.mn{font-size:14px;padding:3px 7px;margin-right:7px}
+  .chips2{padding-left:30px}.isob i{display:none}
+  .tb{min-width:62px}
+  .info-body{font-size:13.5px}
+}
+@media (pointer:coarse){.tb{height:56px}.row .eye{width:34px;height:34px}.dn{padding:6px 11px 6px 8px}.isob{padding:5px 8px}}
