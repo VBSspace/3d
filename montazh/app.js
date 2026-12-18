@@ -72,9 +72,9 @@ const S = { treeMode: 'mont', closedW: new Set(), catOff: new Set(), selKey: nul
 const progress = (k) => { const e = $('#load em'); if (e) e.style.width = Math.round(5 + 95 * k) + '%'; };
 
 async function load() {
-  const infoP = fetch('info.json').then((r) => r.json());
+  const infoP = fetch('info.json?v=' + (window.MV || '')).then((r) => r.json());
   const loader = new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath(DRACO_PATH));
-  const gltf = await new Promise((res, rej) => loader.load('model.glb', res, (e) => e.total && progress(0.8 * e.loaded / e.total), rej));
+  const gltf = await new Promise((res, rej) => loader.load('model.glb?v=' + (window.MV || ''), res, (e) => e.total && progress(0.8 * e.loaded / e.total), rej));
   INFO = await infoP;
   for (const p of Object.values(INFO.parts)) if (unitKey(p) && (p.cat === 'carcass' || p.cat === 'back')) p.cat = 'unit';
   progress(0.85);
@@ -1139,12 +1139,14 @@ function flyTo(box, dirIn) {
   const dir = (dirIn || camera.position.clone().sub(controls.target)).normalize();
   const p1 = c.clone().addScaledVector(dir, dist);
   const p0 = camera.position.clone(), t0 = controls.target.clone(), st = performance.now();
-  fly = () => {
+  const step = () => {
+    if (fly !== step) return;            // новый перелёт отменяет старый
     const k = Math.min(1, (performance.now() - st) / 380), e = 1 - Math.pow(1 - k, 3);
     camera.position.lerpVectors(p0, p1, e); controls.target.lerpVectors(t0, c, e); controls.update();
-    if (k < 1) requestAnimationFrame(fly); else fly = null;
+    if (k < 1) requestAnimationFrame(step); else fly = null;
   };
-  requestAnimationFrame(fly);
+  fly = step;
+  requestAnimationFrame(step);
 }
 function setView(v, anim = true) {
   const F = new THREE.Vector3(...INFO.front).setY(0).normalize();
@@ -1494,6 +1496,12 @@ function wallsInfo() {
     }
     M.floor = rb.y0;
   }
+  // концы стены: угол с другой стеной или свободный край
+  const letter = (W) => ((W.w.n || W.w.name || '').match(/\(([А-ЯA-Z])\)/) || [, ''])[1];
+  for (const W of WALLS) {
+    W.L = letter(W);
+    for (const k of ['e0', 'e1']) { const O = WALLS.find((o) => o !== W && o.ax === W.run && Math.abs(o.plane - W[k]) < 2); W[k + 'w'] = O ? letter(O) || '?' : null; }
+  }
   // шина: «Планка для завес» (или «шина») из модели, по ряду высот
   for (const W of WALLS) W.rails = [];
   for (const [id, p] of Object.entries(INFO.parts)) {
@@ -1501,7 +1509,7 @@ function wallsInfo() {
     const b = { x0: p.box[0], y0: p.box[1], z0: p.box[2], x1: p.box[3], y1: p.box[4], z1: p.box[5] };
     let best = null, bd = 1e9;
     for (const W of WALLS) { const dd = Math.min(Math.abs(b[W.ax + '0'] - W.plane), Math.abs(b[W.ax + '1'] - W.plane)); if (b[W.ax + '1'] - b[W.ax + '0'] < 40 && dd < bd) { bd = dd; best = W; } }
-    if (best && bd < 60) best.rails.push({ id, b });
+    if (best && bd < 60) best.rails.push({ id, b, mod: p.mod });
   }
   return WALLS;
 }
@@ -1516,12 +1524,34 @@ function railTiers(W) {
     for (const r of W.rails) { const y = (r.b.y0 + r.b.y1) / 2, k = Math.round(y / 5) * 5; if (!T.has(k)) T.set(k, []); T.get(k).push(r); }
     return [...T].sort((a, b) => a[0] - b[0]).map(([k, rs]) => {
       const y = rs.reduce((a, r) => a + (r.b.y0 + r.b.y1) / 2, 0) / rs.length;
-      const ups = W.ms.filter((q) => Math.abs(q.b.y1 - (y + 58)) < 80 || (q.b.y0 < y && q.b.y1 > y));
-      return { real: true, y, top: ups.length ? Math.max(...ups.map((q) => q.b.y1)) : null, y0: ups.length ? Math.min(...ups.map((q) => q.b.y0)) : null,
-        c0: Math.min(...rs.map((r) => r.b[W.run + '0'])), c1: Math.max(...rs.map((r) => r.b[W.run + '1'])), pieces: rs.map((r) => [r.b[W.run + '0'], r.b[W.run + '1']]).sort((a, b) => a[0] - b[0]), qs: ups };
+      const pieces = rs.map((r) => [r.b[W.run + '0'], r.b[W.run + '1']]).sort((a, b) => a[0] - b[0]);
+      // навесные шкафы этого ряда: висят (низ выше 1000), верх чуть выше шины и над кусками шины
+      // шкафы ряда. Верх шкафа = крыша корпуса над шиной (max верх деталей корпуса в пределах 150 мм над шиной).
+      // Свой шкаф — тот, в который входит планка; соседи — висящие шкафы того же верха над длинной планкой.
+      const i0 = W.run === 'x' ? 0 : 2;
+      const info = (q) => { const cb = carcOf(q.m), near = cb.map((b) => b[4]).filter((v) => v >= y && v <= y + 150); if (!near.length) return null;
+        const top = Math.max(...near), body = cb.filter((b) => b[4] <= top + 1);
+        return { q, top, y0: Math.min(...body.map((b) => b[1])), r0: Math.min(...body.map((b) => b[i0])), r1: Math.max(...body.map((b) => b[i0 + 3])) }; };
+      const own = new Set(rs.map((r) => r.mod));
+      const mine = W.ms.filter((q) => own.has(q.m.mod)).map(info).filter(Boolean);
+      const T0 = mine.length ? Math.max(...mine.map((u) => u.top)) : null;
+      const ups = mine.slice();
+      if (T0 != null) for (const q of W.ms) if (!own.has(q.m.mod)) { const u = info(q);
+        if (u && Math.abs(u.top - T0) < 2 && u.y0 > T0 - 1300 && pieces.some(([a, b]) => b > u.r0 + 1 && a < u.r1 - 1)) ups.push(u); }
+      let c0 = pieces[0][0], c1 = Math.max(...pieces.map((p) => p[1]));
+      const stub = pieces.every(([a, b]) => b - a < 200) && ups.length > 0;   // в модели только кусочки под навесами
+      if (stub) { c0 = Math.min(...ups.map((u) => u.r0)); c1 = Math.max(...ups.map((u) => u.r1)); }
+      return { real: true, y, yt: Math.max(...rs.map((r) => r.b.y1)), yb: Math.min(...rs.map((r) => r.b.y0)), stub,
+        top: ups.length ? Math.max(...ups.map((u) => u.top)) : null, top2: ups.length ? Math.min(...ups.map((u) => u.top)) : null,
+        y0: ups.length ? Math.min(...ups.map((u) => u.y0)) : null, c0, c1, pieces, qs: ups.map((u) => u.q) };
     });
   }
   return railTiersCab(W);
+}
+const CARC = new Map();
+function carcOf(nd) {   // габариты деталей корпуса модуля (без фурнитуры, фасадов, техники)
+  if (!CARC.has(nd)) CARC.set(nd, allPids(nd).map((pi) => INFO.parts[PIDS[pi]]).filter((p) => p.box && (p.cat === 'carcass' || p.cat === 'back')).map((p) => p.box));
+  return CARC.get(nd);
 }
 function railTiersCab(W) {      // ряды верхних шкафов: группы по высоте верха
   const ups = W.ms.filter((q) => q.b.y0 > 1200 && q.b.y1 - q.b.y0 > 200);
@@ -1543,23 +1573,27 @@ function drawMeas() {
   if (M.rail) for (const W of wallsInfo().filter((_, i) => i === M.wall)) for (const t of railTiers(W).filter((_, i) => i === M.tier)) {
     const y = t.real ? t.y : t.top - M.off, d = 4;
     const A = wpt(W, t.c0, y, d), B = wpt(W, t.c1, y, d);
-    if (t.pieces) t.pieces.forEach(([a, b]) => bar(wpt(W, a, y, d), wpt(W, b, y, d), 0xe8650f, 6));
-    else bar(A, B, 0xe8650f, 6);
+    if (t.pieces && !t.stub) t.pieces.forEach(([a, b]) => bar(wpt(W, a, y, d), wpt(W, b, y, d), 0xe8650f, 6));
+    else { bar(A, B, 0xe8650f, 6); if (t.pieces) t.pieces.forEach(([a, b]) => dot(wpt(W, (a + b) / 2, y, d), 0x263238, 9)); }
     // высота от пола — вертикальная линия у левого края шины
     const cL = W.rs > 0 ? t.c0 : t.c1, cR = W.rs > 0 ? t.c1 : t.c0;
     const F = wpt(W, cL + (W.rs > 0 ? 60 : -60), 0, d), Fy = wpt(W, cL + (W.rs > 0 ? 60 : -60), y, d);
     bar(F, Fy, 0x263238, 1.6);
     const fw = fromWalls(W, t.c0, t.c1);
-    const yh = Math.round(y - (M.floor || 0));
-    addTag(F.clone().lerp(Fy, 0.5), `<b>${fmt(yh)}</b><small>от пола до центра шины</small>`, 'h');
-    addTag(A.clone().lerp(B, 0.5), `Шина · центр <b>${fmt(yh)}</b> от пола · ${t.pieces && t.pieces.length > 1 ? t.pieces.length + ' куска, ' : ''}${fmt(Math.round(t.c1 - t.c0))} мм` + (t.top ? ` · верх шкафов ${fmt(Math.round(t.top - (M.floor || 0)))}` : ''), 'rail');
-    if (t.pieces && t.pieces.length > 1) t.pieces.forEach(([a, b]) => addTag(wpt(W, (a + b) / 2, y, d), `${fmt(Math.round(b - a))}`, 'pc'));
+    const fl = M.floor || 0, h5 = (v) => { const r = Math.round(v * 2) / 2; return Number.isInteger(r) ? fmt(r) : fmt(Math.floor(r)) + ',5'; };
+    addTag(F.clone().lerp(Fy, 0.5), `<b>${h5(y - fl)}</b><small>от пола до центра шины</small>`, 'h');
+    const tb = t.real ? ` · верх ${h5(t.yt - fl)} · низ ${h5(t.yb - fl)}` : '';
+    addTag(A.clone().lerp(B, 0.5), `Шина · центр <b>${h5(y - fl)}</b> от пола${tb} · ${t.stub ? 'по ширине шкафов ' : !t.pieces || t.pieces.length < 2 ? 'длина ' : t.pieces.length + ' куска, '}${fmt(Math.round(t.c1 - t.c0))} мм` + (t.top ? ` · верх шкафов ${h5(t.top - fl)} (центр шины на ${h5(t.top - y)} ниже)` : ''), 'rail');
+    if (t.stub) addTag(wpt(W, (t.c0 + t.c1) / 2, y - 120, d), `в модели планка только под навесами: ${t.pieces.map(([a, b]) => fmt(Math.round(b - a))).join(' + ')} мм`, 'lo');
+    else if (t.pieces && t.pieces.length > 1) t.pieces.forEach(([a, b]) => addTag(wpt(W, (a + b) / 2, y, d), `${fmt(Math.round(b - a))}`, 'pc'));
     // от стен — горизонтальные линии на высоте шины
     const WL = wpt(W, W.rs > 0 ? W.e0 : W.e1, y, d), WR = wpt(W, W.rs > 0 ? W.e1 : W.e0, y, d);
-    if (fw.L > 5) { bar(WL, wpt(W, cL, y, d), 0x263238, 1.6); addTag(WL.clone().lerp(wpt(W, cL, y, d), 0.5), `← <b>${fmt(fw.L)}</b> от левой стены`, 'w'); }
-    else addTag(wpt(W, cL, y, d), `от левой стены <b>0</b>`, 'w');
-    if (fw.R > 5) { bar(wpt(W, cR, y, d), WR, 0x263238, 1.6); addTag(wpt(W, cR, y, d).lerp(WR, 0.5), `<b>${fmt(fw.R)}</b> от правой стены →`, 'w'); }
-    else addTag(wpt(W, cR, y, d), `от правой стены <b>0</b>`, 'w');
+    const endTxt = (k, side) => { const o = W[k + 'w']; return o ? `от стены ${o} (угол)` : W.room ? `от ${side} края стены ${W.L}` : `от ${side} стены`; };
+    const kL = W.rs > 0 ? 'e0' : 'e1', kR = W.rs > 0 ? 'e1' : 'e0';
+    if (fw.L > 0) { bar(WL, wpt(W, cL, y, d), 0x263238, 1.6); addTag(WL.clone().lerp(wpt(W, cL, y, d), 0.5), `← <b>${fmt(fw.L)}</b> ${endTxt(kL, 'левого')}`, 'w'); }
+    else addTag(wpt(W, cL, y, d), `${endTxt(kL, 'левого')} <b>${fmt(fw.L)}</b>`, 'w');
+    if (fw.R > 0) { bar(wpt(W, cR, y, d), WR, 0x263238, 1.6); addTag(wpt(W, cR, y, d).lerp(WR, 0.5), `<b>${fmt(fw.R)}</b> ${endTxt(kR, 'правого')} →`, 'w'); }
+    else addTag(wpt(W, cR, y, d), `${endTxt(kR, 'правого')} <b>${fmt(fw.R)}</b>`, 'w');
     if (t.y0 != null) addTag(wpt(W, W.rs > 0 ? t.c0 + (t.c1 - t.c0) * 0.72 : t.c1 - (t.c1 - t.c0) * 0.72, t.y0, d), `низ шкафов <b>${fmt(Math.round(t.y0 - (M.floor || 0)))}</b> от пола`, 'lo');
   }
   // рулетка
