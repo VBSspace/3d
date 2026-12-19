@@ -26,7 +26,7 @@
   </header>
   <aside id="tree" class="panel"><div class="tree-head"><b>Структура</b><span class="seg" id="tmode"><button data-m="mont" class="on">Монтаж</button><button data-m="bazis">Базис</button></span><button class="ib x" id="b-tree-x" aria-label="Закрыть">×</button></div><div id="legend"></div><div class="tree-body"></div></aside>
   <main id="stage"><canvas id="cv"></canvas><div id="labels"></div>
-    <div id="meas"></div><div id="isobar"></div><div id="mbar"></div><div class="crumbs" id="crumbs"></div>
+    <div id="meas"></div><div id="isobar"></div><div id="mbar"></div><div id="stepbar"></div><div class="crumbs" id="crumbs"></div>
     <div class="views">
       <button data-v="iso" title="Объём">3D</button><button data-v="front" title="Спереди">Спер.</button><button data-v="side" title="Сбоку">Сбоку</button><button data-v="top" title="Сверху">Сверху</button>
     </div>
@@ -37,6 +37,7 @@
     <button id="t-hide" class="tb"><svg viewBox="0 0 24 24"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><path d="M4 20L20 4"/></svg><span>Скрыть</span></button>
     <button id="t-xray" class="tb"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 2"/><circle cx="12" cy="12" r="3"/></svg><span>Насквозь</span></button>
     <button id="t-fast" class="tb on"><svg viewBox="0 0 24 24"><path d="M9 3h6l-1 4h-4z"/><path d="M11 7v12l1 2 1-2V7"/></svg><span>Крепёж</span></button>
+    <button id="t-steps" class="tb"><svg viewBox="0 0 24 24"><path d="M4 19h4v-4h4v-4h4V7h4"/><path d="M15 4h5v5"/></svg><span>По шагам</span></button>
     <button id="t-rail" class="tb"><svg viewBox="0 0 24 24"><path d="M3 9h18v3H3z"/><path d="M6 12v3M12 12v3M18 12v3"/><path d="M3 5v14" stroke-dasharray="2 2"/></svg><span>Шина</span></button>
     <button id="t-ruler" class="tb"><svg viewBox="0 0 24 24"><path d="M3 16.5 16.5 3 21 7.5 7.5 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg><span>Рулетка</span></button>
     <button id="t-all" class="tb"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Всё</span></button>

@@ -90,6 +90,7 @@ async function load() {
   const h = decodeURIComponent(location.hash.slice(1));
   if (h.startsWith('m=')) { const nd = modNode.get(h.slice(2)); if (nd) selectNode(nd, true); }
   if (h.startsWith('p=') && PIDX.has(h.slice(2))) selectPart(PIDX.get(h.slice(2)), true);
+  if (h === 's' || h.startsWith('s=')) stepStart(h.slice(2));
 }
 
 // ---------------------------------------------------------------- слои (склейка)
@@ -235,7 +236,7 @@ function partState(pi) {
 }
 function isoBar() {
   const b = $('#isobar'); if (!b) return;
-  if (!S.iso) { b.classList.remove('show'); return; }
+  if (!S.iso || ST.on) { b.classList.remove('show'); return; }
   let name = '';
   if (S.isoKey && GROUPS.has(S.isoKey)) name = GROUPS.get(S.isoKey).n;
   else if (S.isoKey) { const nd = nodeByKey(S.isoKey); name = nd ? nd.n : ''; }
@@ -273,6 +274,7 @@ function applyState() {
       let vis = S.fastOn || S.selFast.has(fi);
       if (vis && ins.length && ins.every((pi) => S.hidden.has(pi))) vis = false;
       if (vis && S.iso && !S.selFast.has(fi) && !ins.some((pi) => S.iso.has(pi))) vis = false;
+      if (vis && ST.on && !S.selFast.has(fi) && !(ins.length && ins.every((pi) => S.iso.has(pi)))) vis = false;
       if (vis && kind === 'hole' && !S.selFast.has(fi) && S.holesOf == null) vis = S.xray;
       im.setMatrixAt(j, vis ? fastOf[fi].base : zero);
       im.setColorAt(j, S.selFast.has(fi) ? hl : new THREE.Color(FK[kind].c));
@@ -325,7 +327,7 @@ function updateHoleMarks() {
       const box = boxOfPids([pi]);
       const col = GR[grpOf(p)].fg;
       const el = document.createElement('div');
-      el.className = 'lbl call' + (S.sel.has(pi) && !S.selNode ? ' on' : '');
+      el.className = 'lbl call' + (S.sel.has(pi) && !S.selNode ? ' on' : '') + (ST.on && !S.sel.has(pi) ? ' old' : '');
       el.textContent = p.num;
       el.style.background = col;
       el.title = p.num + ' ' + p.n;
@@ -718,7 +720,7 @@ function modCard(nd, rows, label) {
     (d.fasts.length ? `<span class="chip2" title="Крепёж" style="background:${GR.fast.fg};color:#fff;border-color:${GR.fast.fg}">${GR.fast.ic}${d.fasts.length}</span>` : '');
   const b = boxOfPids(pids), v = new THREE.Vector3(); b.getSize(v);
   const done = S.done.has(nd.k);
-  rows.push(`<div class="mc${sel ? ' sel' : ''}${isOpen ? ' open' : ''}${off ? ' off' : ''}${done ? ' done' : ''}">` +
+  rows.push(`<div class="mc${sel || (ST.on && ST.order[ST.mi] === nd) ? ' sel' : ''}${isOpen ? ' open' : ''}${off ? ' off' : ''}${done ? ' done' : ''}">` +
     `<div class="mh row" data-n="${esc(nd.k)}"><span class="cr">${ICON_CR}</span>${label ? `<b class="mn">${esc(label)}</b>` : ''}` +
     `<span class="mt"><b>${esc(label ? nd.n.replace(/^[\d.]+\s+/, '') : nd.n)}</b><small>${pids.length ? fmt(v.x / mm) + ' × ' + fmt(v.y / mm) + ' × ' + fmt(v.z / mm) : ''}</small></span>` +
     `${pids.length ? isoOf(nd.k) : ''}${eyeOf(`data-eye="${esc(nd.k)}"`, off)}</div><div class="chips2">${chips}` +
@@ -911,6 +913,7 @@ function selectPart(pi, fly = false) {
   } else if (fly) flyTo(boxOfPids([pi]));
 }
 function selectNode(nd, fly = false) {
+  if (ST.on && nd.mod && ST.order.includes(nd)) { stepModule(ST.order.indexOf(nd), 0); return; }
   clearSel();
   const pids = allPids(nd);
   pids.forEach((pi) => S.sel.add(pi));
@@ -1687,6 +1690,241 @@ function railView() {   // смотрим прямо на выбранную с�
   const dir = new THREE.Vector3(W.ax === 'x' ? 1 : 0, 0.12, W.ax === 'z' ? 1 : 0);
   flyTo(b, dir);
 }
+
+// ---------------------------------------------------------------- сборка по шагам: модули по очереди, детали прилетают на место
+const ST = { on: false, order: [], mi: 0, steps: [], si: 0, anim: null, dist: 0.4 };
+const animGroup = new THREE.Group(); scene.add(animGroup);
+const ANIM_MAT = new THREE.MeshLambertMaterial({ color: SEL, emissive: 0x003a48, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+const ANIM_LINE = new THREE.LineBasicMaterial({ color: 0x0b4f5e });
+const layerOf = (pi) => Object.values(layers).find((L) => L.ranges.has(pi)) || null;
+const pbx = (pi) => { const b = INFO.parts[PIDS[pi]].box; return { x0: b[0], y0: b[1], z0: b[2], x1: b[3], y1: b[4], z1: b[5] }; };
+const ctr = (b, a) => (b[a + '0'] + b[a + '1']) / 2;
+
+function modFrame(nd) {   // оси модуля: вдоль стены (run), глубина (ax), «вперёд» — от стены
+  const pb = allPids(nd).map(pbx);
+  const mb = { x0: Math.min(...pb.map((b) => b.x0)), x1: Math.max(...pb.map((b) => b.x1)), y0: Math.min(...pb.map((b) => b.y0)), y1: Math.max(...pb.map((b) => b.y1)), z0: Math.min(...pb.map((b) => b.z0)), z1: Math.max(...pb.map((b) => b.z1)) };
+  const W = wallsInfo().find((w) => w.ms.some((q) => q.m === nd));
+  let ax, run, fs;
+  if (W) { ax = W.ax; run = W.run; fs = ctr(mb, ax) >= W.plane ? 1 : -1; }
+  else { const F = INFO.front; ax = Math.abs(F[0]) > Math.abs(F[2]) ? 'x' : 'z'; run = ax === 'x' ? 'z' : 'x'; fs = Math.sign(ax === 'x' ? F[0] : F[2]) || 1; }
+  const front = new THREE.Vector3(); front[ax] = fs;
+  const right = front.clone().cross(new THREE.Vector3(0, 1, 0)).multiplyScalar(-1);   // вправо, если смотреть на модуль спереди
+  return { W, ax, run, fs, front, right, mb };
+}
+// шаги внутри модуля: дно → боковины → крыша → задняя стенка → полки → фурнитура → ящики → фасады → техника
+function stepsOf(nd) {
+  const pids = allPids(nd), own = new Set(pids), Fr = modFrame(nd), mb = Fr.mb;
+  const D = { down: new THREE.Vector3(0, -1, 0), up: new THREE.Vector3(0, 1, 0), front: Fr.front, back: Fr.front.clone().negate() };
+  const steps = new Map(), where = new Map(), hosted = [];
+  const add = (key, ord, name, pi, dir) => {
+    if (!steps.has(key)) steps.set(key, { key, ord, name, list: [] });
+    let v = D[dir];
+    if (dir === 'side') { const c = ctr(pbx(pi), Fr.run) - ctr(mb, Fr.run); v = new THREE.Vector3(); v[Fr.run] = Math.abs(c) < 20 ? 0 : Math.sign(c); if (!v.lengthSq()) v = D.front; }
+    steps.get(key).list.push({ pi, dir: v.clone() }); where.set(pi, key);
+  };
+  const BASE = ['base', 1, 'Дно и опоры', 'down'], SIDES = ['sides', 2, 'Боковины, стойки, перегородки', 'side'], TOP = ['top', 3, 'Крыша и царги', 'up'],
+    BACK = ['back', 4, 'Задняя стенка', 'back'], SHELF = ['shelf', 5, 'Полки', 'front'], HW = ['hw', 6, 'Фурнитура и профили', 'front'],
+    FRONT = ['front', 8, 'Фасады и двери', 'front'], APP = ['app', 9, 'Техника', 'front'], APPIN = ['appin', 7.9, 'Техника (встраиваемая)', 'front'], CNT = ['cnt', 8.5, 'Столешница', 'down'];
+  const put = (S0, pi) => add(S0[0], S0[1], S0[2], pi, S0[3]);
+  const units = [...new Set(pids.map((pi) => INFO.parts[PIDS[pi]]).filter((p) => p.cat === 'unit').map((p) => unitKey(p) || 'u'))]
+    .sort((a, b) => a.localeCompare(b, 'ru', { numeric: true }));
+  // встраиваемая техника (холодильник, ПММ) — до фасадов: фасад крепится к её двери; вся техника модуля — одним шагом
+  const builtIn = pids.some((pi) => { const p = INFO.parts[PIDS[pi]]; return p.cat === 'appliance' && /холодил|посудом|пмм|морозил/i.test(p.n + ' ' + (p.blk || '')); });
+  for (const pi of pids) {
+    const p = INFO.parts[PIDS[pi]], n = (p.n || '').toLowerCase(), b = pbx(pi);
+    if (p.cat === 'hw' || p.cat === 'profile') {
+      if (p.host && PIDX.has(p.host) && own.has(PIDX.get(p.host))) { hosted.push([pi, PIDX.get(p.host)]); continue; }
+      const uk = unitKey(p);
+      if (uk && units.includes(uk)) { add('u:' + uk, 7 + units.indexOf(uk) / 100, 'Ящик ' + (units.indexOf(uk) + 1) + ' (' + uk + ')', pi, 'front'); continue; }
+      put(/опор|клипс|основание/.test(n) ? BASE : HW, pi); continue;
+    }
+    if (p.cat === 'appliance') { put(builtIn ? APPIN : APP, pi); continue; }   // встраиваемая — до фасадов: фасад крепится к её двери
+    if (p.cat === 'counter') { put(CNT, pi); continue; }
+    if (p.cat === 'unit') { const uk = unitKey(p) || 'u'; add('u:' + uk, 7 + units.indexOf(uk) / 100, 'Ящик ' + (units.indexOf(uk) + 1) + (uk !== 'u' ? ' (' + uk + ')' : ''), pi, 'front'); continue; }
+    const s = { x: b.x1 - b.x0, y: b.y1 - b.y0, z: b.z1 - b.z0 }, th = Math.min(s.x, s.y, s.z);
+    const thinY = th === s.y && th < 45, thinRun = th === s[Fr.run] && th < 45, thinAx = th === s[Fr.ax] && th < 45;
+    if (p.cat === 'front') {                                   // материал фасада: по форме, а не по имени («Фасад» бывает боковиной пенала)
+      if (thinRun) put(SIDES, pi); else if (thinY) put(/царг|планк/.test(n) ? TOP : SHELF, pi); else put(FRONT, pi);
+      continue;
+    }
+    if (/^дно/.test(n)) put(BASE, pi);
+    else if (/крыш|царг/.test(n)) put(TOP, pi);
+    else if (p.cat === 'back' || /задн/.test(n)) put(BACK, pi);
+    else if (/полк|полик|горизонт/.test(n)) put(SHELF, pi);
+    else if (/боков|стойк|перегород|вертик|фальш/.test(n) || thinRun) put(SIDES, pi);
+    else if (thinY) put(b.y0 - mb.y0 < 60 ? BASE : mb.y1 - b.y1 < 60 ? TOP : SHELF, pi);
+    else if (thinAx) put(Math.abs(b[Fr.ax + '0'] - mb[Fr.ax + (Fr.fs > 0 ? '0' : '1')]) < 60 ? BACK : TOP, pi);
+    else put(SIDES, pi);
+  }
+  for (const [pi, host] of hosted) {   // фурнитура — вместе со своей деталью
+    const key = where.get(host); if (!key) { put(HW, pi); continue; }
+    const S0 = steps.get(key), hd = S0.list.find((x) => x.pi === host);
+    S0.list.push({ pi, dir: (hd ? hd.dir : Fr.front).clone() });
+  }
+  const out = [...steps.values()].sort((a, b) => a.ord - b.ord);
+  for (const S0 of out) S0.pids = S0.list.map((x) => x.pi);
+  return out;
+}
+// порядок модулей: сначала напольные от угла по каждой стене, потом цоколь, потом навесные снизу вверх, от угла
+function moduleOrder() {
+  const W = wallsInfo();
+  const rows = modsUnder(ROOT).map((nd) => {
+    const ps = allPids(nd).map((pi) => INFO.parts[PIDS[pi]]).filter((p) => p.box);
+    const cps = ps.filter((p) => ['carcass', 'back', 'front'].includes(p.cat));
+    const use = cps.length ? cps : ps;
+    const y0 = use.length ? Math.min(...use.map((p) => p.box[1])) : 0;
+    const wi = W.findIndex((w) => w.ms.some((q) => q.m === nd));
+    let dist = 0;
+    if (wi >= 0 && use.length) {
+      const w = W[wi], i0 = w.run === 'x' ? 0 : 2;
+      const c0 = Math.min(...use.map((p) => p.box[i0])), c1 = Math.max(...use.map((p) => p.box[i0 + 3]));
+      const corner = w.e0w ? w.e0 : w.e1w ? w.e1 : (w.rs > 0 ? w.e0 : w.e1);
+      dist = Math.min(Math.abs(c0 - corner), Math.abs(c1 - corner));
+    }
+    const stage = /цокол/i.test(nd.n) ? 1 : y0 < 300 ? 0 : 2 + Math.round(y0 / 100);
+    return { nd, stage, wi: wi < 0 ? 99 : wi, dist, nc: cps.length ? 0 : 1 };   // без корпуса (подсветка, профили) — в конце своего ряда
+  });
+  rows.sort((a, b) => a.stage - b.stage || a.nc - b.nc || a.wi - b.wi || a.dist - b.dist);
+  return rows.map((r) => r.nd);
+}
+
+function stopAnim() {
+  if (ST.anim) { cancelAnimationFrame(ST.anim.raf); ST.anim = null; }
+  animGroup.clear();
+}
+function animIn(list, done) {
+  stopAnim();
+  const items = [], dur = 700, stagger = Math.min(170, 1600 / Math.max(1, list.length));
+  list.forEach(({ pi, dir }, i) => {
+    const L = layerOf(pi); if (!L) return;
+    const r = L.ranges.get(pi), g = new THREE.BufferGeometry();
+    g.setAttribute('position', L.solid.geometry.attributes.position); g.setAttribute('normal', L.solid.geometry.attributes.normal);
+    g.setIndex(new THREE.BufferAttribute(L.full.slice(r[0], r[0] + r[1]), 1));
+    const grp = new THREE.Group(), m = new THREE.Mesh(g, ANIM_MAT); m.frustumCulled = false; grp.add(m);
+    const er = L.er.get(pi);
+    if (er) {
+      const lg = new THREE.BufferGeometry(); lg.setAttribute('position', L.lines.geometry.attributes.position);
+      const ix = new Uint32Array(er[1]); for (let k = 0; k < er[1]; k++) ix[k] = er[0] + k;
+      lg.setIndex(new THREE.BufferAttribute(ix, 1));
+      const l = new THREE.LineSegments(lg, ANIM_LINE); l.frustumCulled = false; grp.add(l);
+    }
+    grp.visible = false; animGroup.add(grp);
+    items.push({ grp, dir, delay: i * stagger });
+  });
+  const t0 = performance.now();
+  const tick = () => {
+    const now = performance.now(); let left = false;
+    for (const it of items) {
+      const k = Math.max(0, Math.min(1, (now - t0 - it.delay) / dur)), e = 1 - Math.pow(1 - k, 3);
+      it.grp.visible = now >= t0 + it.delay;
+      it.grp.position.copy(it.dir).multiplyScalar(ST.dist * (1 - e));
+      if (k < 1) left = true;
+    }
+    requestRender();
+    if (left) ST.anim.raf = requestAnimationFrame(tick);
+    else { ST.anim = null; animGroup.clear(); done(); }
+  };
+  ST.anim = { raf: requestAnimationFrame(tick) };
+}
+function stepPlaced(si) { const set = new Set(); for (let i = 0; i < si; i++) ST.steps[i].pids.forEach((pi) => set.add(pi)); return set; }
+function stepShow(animate = true) {
+  stopAnim();
+  const cur = ST.steps[ST.si];
+  clearSel();
+  S.iso = stepPlaced(ST.si); S.isoKey = null; S.xray = false;
+  applyState();
+  stepUI();
+  const fin = () => { cur.pids.forEach((pi) => S.iso.add(pi)); S.sel = new Set(cur.pids); applyState(); renderTree(); stepUI(); };
+  if (animate) animIn(cur.list, fin); else fin();
+}
+function stepModule(mi, si = 0, animate = true) {
+  ST.mi = Math.max(0, Math.min(ST.order.length - 1, mi));
+  const nd = ST.order[ST.mi];
+  ST.steps = stepsOf(nd);
+  ST.si = si < 0 ? ST.steps.length - 1 : Math.min(si, ST.steps.length - 1);
+  const all = allPids(nd), body = all.filter((pi) => ['carcass', 'back', 'front', 'unit'].includes(INFO.parts[PIDS[pi]].cat));   // кадр — по корпусу, без длинных планок
+  const Fr = modFrame(nd), b = boxOfPids(body.length ? body : all), sz = new THREE.Vector3(); b.getSize(sz);
+  ST.dist = Math.max(0.25, Math.max(sz.x, sz.y, sz.z) * 0.55);
+  for (let n = nd.parent; n; n = n.parent) { open.add(n.k); S.closedW.delete(n.k); }
+  open.add(nd.k); S.scrollTree = true;
+  crumbs(nd);
+  flyTo(b, Fr.front.clone().add(new THREE.Vector3(0, 0.55, 0)).addScaledVector(Fr.right, 0.5));
+  history.replaceState(null, '', '#s=' + (nd.mod || ''));
+  stepShow(animate);
+}
+function stepNext() {
+  if (ST.anim) { stepShow(false); return; }      // идёт анимация — сразу поставить на место
+  if (ST.si < ST.steps.length - 1) { ST.si++; stepShow(); return; }
+  const nd = ST.order[ST.mi];
+  if (!S.done.has(nd.k)) toggleDone(nd.k);
+  if (ST.mi < ST.order.length - 1) stepModule(ST.mi + 1, 0);
+  else toast('Все модули собраны ✓');
+}
+function stepPrev() {
+  if (ST.si > 0) { ST.si--; stepShow(false); return; }
+  if (ST.mi > 0) stepModule(ST.mi - 1, -1, false);
+}
+function stepStart(mod) {
+  if (M.rail || M.ruler) { M.rail = M.ruler = false; M.pts = []; $('#t-rail').classList.remove('on'); $('#t-ruler').classList.remove('on'); mbar(); drawMeas(); }
+  ST.on = true; ST.order = moduleOrder();
+  $('#t-steps').classList.add('on'); $('#app').classList.add('steps');
+  let mi = ST.order.findIndex((nd) => nd.mod === mod);
+  if (mi < 0) mi = Math.max(0, ST.order.findIndex((nd) => !S.done.has(nd.k)));
+  stepModule(mi, 0);
+}
+function stepStop() {
+  stopAnim();
+  ST.on = false; $('#t-steps').classList.remove('on'); $('#app').classList.remove('steps');
+  $('#stepbar').classList.remove('show');
+  clearSel(); S.iso = null; S.isoKey = null;
+  history.replaceState(null, '', location.pathname + location.search);
+  showCard('<div class="empty">Нажмите на деталь, фурнитуру или блок —<br>здесь будет всё о ней.</div>');
+  applyState(); renderTree(); flyTo(boxAll);
+}
+function stepUI() {
+  const nd = ST.order[ST.mi], cur = ST.steps[ST.si], last = ST.si === ST.steps.length - 1;
+  const bar = $('#stepbar');
+  bar.innerHTML = `<span class="sb-m" title="${esc(nd.n)}"><b>${ST.mi + 1}/${ST.order.length}</b> ${esc(nd.n)}</span>` +
+    `<span class="sb-s">Шаг ${ST.si + 1}/${ST.steps.length}: <b>${esc(cur.name)}</b></span>` +
+    `<button data-st="prev" title="Назад (←)">◀</button><button data-st="again" title="Показать ещё раз">⟲</button>` +
+    `<button data-st="next" class="pr" title="Далее (→)">${ST.anim ? 'Поставить ▶' : last ? (ST.mi < ST.order.length - 1 ? 'Собран ✓ Дальше ▶' : 'Собран ✓') : 'Далее ▶'}</button>` +
+    `<button data-st="exit" title="Выйти (Esc)">✕</button>`;
+  bar.classList.add('show');
+  // карточка справа: детали шага, крепёж шага, шаги и порядок модулей
+  const placedAfter = new Set([...stepPlaced(ST.si), ...cur.pids]), placedBefore = stepPlaced(ST.si);
+  const fc = new Map();
+  for (const fi of allFasts(nd)) {
+    const ins = (INFO.fasts[fi].in || []).map((id) => PIDX.get(id)).filter((x) => x !== undefined);
+    if (ins.length && ins.every((pi) => placedAfter.has(pi)) && !ins.every((pi) => placedBefore.has(pi))) { const t = INFO.fasts[fi].t; fc.set(t, (fc.get(t) || 0) + 1); }
+  }
+  const parts = cur.pids.filter((pi) => !['hw', 'appliance', 'profile'].includes(INFO.parts[PIDS[pi]].cat))
+    .sort((a, b) => String(INFO.parts[PIDS[a]].num || 'zz').localeCompare(String(INFO.parts[PIDS[b]].num || 'zz'), 'ru', { numeric: true }));
+  const hw = new Map();
+  cur.pids.filter((pi) => ['hw', 'appliance', 'profile'].includes(INFO.parts[PIDS[pi]].cat)).forEach((pi) => { const p = INFO.parts[PIDS[pi]], k = (!p.n || /^Сборка\d*$/.test(p.n)) ? (p.blk || p.n || '—') : p.n; hw.set(k, (hw.get(k) || 0) + 1); });
+  showCard(`<div class="k-kind">Сборка по шагам · модуль ${ST.mi + 1} из ${ST.order.length}</div><div class="k-ttl">${esc(nd.n)}</div>
+  <div class="stl">${ST.steps.map((x, i) => `<button data-sj="${i}" class="${i === ST.si ? 'on' : i < ST.si ? 'ok' : ''}"><i>${i + 1}</i>${esc(x.name)}</button>`).join('')}</div>
+  ${parts.length ? `<div class="sec"><h4>Детали шага — ${parts.length}</h4><table class="h">${parts.map((pi) => { const p = INFO.parts[PIDS[pi]]; return `<tr data-sp="${pi}"><td class="hd">${esc(p.num || '')}</td><td>${esc(p.n)}</td><td style="white-space:nowrap">${sizeStr(p.size)}</td></tr>`; }).join('')}</table></div>` : ''}
+  ${hw.size ? `<div class="sec"><h4>Фурнитура шага</h4><table class="h">${[...hw].map(([n, c]) => `<tr><td class="hd">${c}×</td><td>${esc(n)}</td></tr>`).join('')}</table></div>` : ''}
+  ${fc.size ? `<div class="sec"><h4>Крепёж шага</h4><table class="h">${[...fc].map(([n, c]) => `<tr><td class="hd">${c}×</td><td>${esc(n)}</td></tr>`).join('')}</table></div>` : ''}
+  <div class="sec"><h4>Порядок модулей</h4><div class="mol">${ST.order.map((m, i) => `<button data-mj="${i}" class="${i === ST.mi ? 'on' : ''}${S.done.has(m.k) ? ' ok' : ''}"><i>${i + 1}</i>${esc(m.n)}${S.done.has(m.k) ? ' ✓' : ''}</button>`).join('')}</div></div>`);
+}
+$('#stepbar').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-st]'); if (!b) return;
+  const a = b.dataset.st;
+  if (a === 'next') stepNext(); else if (a === 'prev') stepPrev(); else if (a === 'again') stepShow(true); else if (a === 'exit') stepStop();
+});
+$('#info').addEventListener('click', (e) => {
+  if (!ST.on) return;
+  const sj = e.target.closest('[data-sj]'), mj = e.target.closest('[data-mj]'), sp = e.target.closest('[data-sp]');
+  if (sj) { e.stopPropagation(); ST.si = +sj.dataset.sj; stepShow(true); }
+  else if (mj) { e.stopPropagation(); stepModule(+mj.dataset.mj, 0); }
+  else if (sp) { e.stopPropagation(); hotPart(+sp.dataset.sp, true); }
+}, true);
+addEventListener('keydown', (e) => {
+  if (!ST.on || e.target.matches('input,textarea')) return;
+  if (e.key === 'ArrowRight') stepNext(); else if (e.key === 'ArrowLeft') stepPrev(); else if (e.key === 'Escape') stepStop();
+});
+$('#t-steps').onclick = () => { if (ST.on) stepStop(); else stepStart(); };
 
 // ---------------------------------------------------------------- панели: скрыть/показать (планшет), пустая карточка не занимает место
 const PANE_KEY = 'montazh-panes';

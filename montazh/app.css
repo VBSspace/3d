@@ -239,3 +239,21 @@ table.h tr{cursor:pointer}table.h tr:hover td,table.h tr.on td{background:var(--
 @media (pointer:coarse){.tb{height:56px}.row .eye{width:34px;height:34px}.dn{padding:6px 11px 6px 8px}.isob{padding:5px 8px}}
 @media (max-width:900px){#mbar{bottom:10px}}
 .mtag.rail{white-space:normal;max-width:min(440px,70%);text-align:center}
+
+/* сборка по шагам */
+#stepbar{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;flex-wrap:nowrap!important;z-index:8;display:none;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 8px;max-width:calc(100% - 20px);
+  background:#263238;color:#fff;border-radius:14px;padding:8px 8px 8px 14px;font-size:13.5px;box-shadow:0 8px 24px #0004}
+#stepbar.show{display:flex}#stepbar .br{flex-basis:100%;height:0}
+#stepbar .sb-m{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:22ch;min-width:9ch}#stepbar .sb-s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:12ch}#stepbar .sb-m b{background:#ffffff26;border-radius:6px;padding:1px 6px;margin-right:4px}
+#stepbar .sb-s{opacity:.92}#stepbar .sb-s b{color:#7fe3f5}
+#stepbar button{white-space:nowrap;flex:0 0 auto;background:#ffffff1f;color:#fff;border-radius:9px;padding:9px 14px;font-size:13.5px;font-weight:600;min-height:40px}
+#stepbar button.pr{background:#00b2d6;color:#062a33;font-weight:700;padding:9px 18px}
+#app.steps .views{display:none}
+.stl{display:flex;flex-direction:column;gap:3px;margin:10px 0 4px}
+.stl button,.mol button{display:flex;align-items:center;gap:8px;text-align:left;padding:7px 9px;border-radius:9px;font-size:13px;color:#3a4650;background:#f6f4f1}
+.stl button i,.mol button i{font-style:normal;flex:0 0 22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#e4e0da;font-size:11.5px;font-weight:700}
+.stl button.on,.mol button.on{background:#e2f5fa;color:#075e7a;font-weight:700}.stl button.on i,.mol button.on i{background:#00b2d6;color:#fff}
+.stl button.ok i,.mol button.ok i{background:#2e9e3a;color:#fff}
+.mol{display:flex;flex-direction:column;gap:3px;max-height:260px;overflow:auto}
+.lbl.call.old{opacity:.45;transform-origin:center;font-size:10.5px}
+@media (max-width:900px){#stepbar{font-size:12.5px;bottom:128px;z-index:12}#stepbar .sb-m{display:none}}
