@@ -81,6 +81,30 @@ renderer.shadowMap.type = THREE.VSMShadowMap;     // мягкие размыты
 renderer.shadowMap.autoUpdate = true;            // какие тени пересчитать — решает каждый источник (shadowsDirty)
 stage.appendChild(renderer.domElement);
 
+// Khronos PBR Neutral: в three r160 его ещё нет, поэтому подставляем формулу на место CustomToneMapping.
+// Светлые бежевые и кремовые декоры ACES выбеливает, этот — нет. Включается в model.json: "toneMapping": "neutral".
+function useNeutralTone() {
+  const stub = 'vec3 CustomToneMapping( vec3 color ) { return color; }';
+  if (!THREE.ShaderChunk.tonemapping_pars_fragment.includes(stub)) { console.warn('toneMapping: заглушка не найдена, остаётся ACES'); return; }
+  THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace(stub, `
+vec3 CustomToneMapping( vec3 color ) {
+  const float StartCompression = 0.8 - 0.04;
+  const float Desaturation = 0.15;
+  color *= toneMappingExposure;
+  float x = min( color.r, min( color.g, color.b ) );
+  float offset = x < 0.08 ? x - 6.25 * x * x : 0.04;
+  color -= offset;
+  float peak = max( color.r, max( color.g, color.b ) );
+  if ( peak < StartCompression ) return color;
+  float d = 1. - StartCompression;
+  float newPeak = 1. - d * d / ( peak + d - StartCompression );
+  color *= newPeak / peak;
+  float g = 1. - 1. / ( Desaturation * ( peak - newPeak ) + 1. );
+  return mix( color, vec3( newPeak ), g );
+}`);
+  renderer.toneMapping = THREE.CustomToneMapping;
+}
+
 const labels = new CSS2DRenderer({ element: $('#labels') });
 labels.setSize(innerWidth, innerHeight);
 
@@ -359,6 +383,7 @@ async function load() {
     const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = S.data.bgColor;
   }
   if (S.data.exposure) renderer.toneMappingExposure = S.data.exposure;
+  if (S.data.toneMapping === 'neutral') useNeutralTone();   // цвета декоров как в образце, без выбеливания (по умолчанию ACES, как раньше)
   const draco = new DRACOLoader().setDecoderPath(DRACO_PATH);
   const loader = new GLTFLoader().setDRACOLoader(draco);
   const gltf = await new Promise((ok, fail) => loader.load(new URL('model.glb' + (S.data.glbVersion ? '?v=' + S.data.glbVersion : ''), base).href, ok,
@@ -585,7 +610,7 @@ function viewPose(v) {
   if (v === 'front') dir = new THREE.Vector3(0, 0.02, 1);
   else if (v === 'side') dir = new THREE.Vector3(1, 0.02, 0.0001);
   else if (v === 'top') dir = new THREE.Vector3(0, 1, 0.012);
-  else dir = new THREE.Vector3(0.55, 0.38, 1);
+  else dir = new THREE.Vector3(...(S.data.view3d || [0.55, 0.38, 1]));   // откуда смотрит «Объём» — можно задать в проекте
   dir.normalize();
   void R;
   const dist = fitBox(dir, c, 40);
