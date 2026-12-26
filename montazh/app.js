@@ -614,6 +614,7 @@ const GR = {
 const GORDER = ['carcass', 'unit', 'front', 'hw', 'appliance'];
 const grpOf = (p) => p.cat === 'unit' ? 'unit' : p.cat === 'front' ? 'front' : p.cat === 'hw' ? 'hw' : p.cat === 'appliance' ? 'appliance' : 'carcass';
 function unitKey(p) {
+  if (p.u) return p.u;   // ящик найден по блоку «Ящик» (сквозная нумерация деталей модуля)
   if (!p.num || !p.mod || !p.num.startsWith(p.mod + '.')) return null;
   const a = p.num.split('.'), b = p.mod.split('.');
   return a.length > b.length + 1 ? a.slice(0, -1).join('.') : null;
@@ -1762,6 +1763,7 @@ function stepsOf(nd) {
     S0.list.push({ pi, dir: (hd ? hd.dir : Fr.front).clone() });
   }
   const out = [...steps.values()].sort((a, b) => a.ord - b.ord);
+  if (/^[\d\s.]*(добор|фальш)/i.test(nd.n)) out.forEach((s) => { s.name = s.key === 'front' ? 'Доборы и фальш-планка — подогнать по месту' : 'Планки под доборы и фальш-планку'; });
   for (const S0 of out) S0.pids = S0.list.map((x) => x.pi);
   return out;
 }
@@ -1781,7 +1783,8 @@ function moduleOrder() {
       const corner = w.e0w ? w.e0 : w.e1w ? w.e1 : (w.rs > 0 ? w.e0 : w.e1);
       dist = Math.min(Math.abs(c0 - corner), Math.abs(c1 - corner));
     }
-    const stage = /цокол/i.test(nd.n) ? 1 : y0 < 300 ? 0 : 2 + Math.round(y0 / 100);
+    const stage = /^[\d\s.]*(добор|фальш)/i.test(nd.n) ? 900 : /^[\d\s.]*(двер|фасад)/i.test(nd.n) ? 901   // отдельные блоки доборов и дверей — после всех корпусов
+      : /цокол/i.test(nd.n) ? 1 : y0 < 300 ? 0 : 2 + Math.round(y0 / 100);
     return { nd, stage, wi: wi < 0 ? 99 : wi, dist, nc: cps.length ? 0 : 1 };   // без корпуса (подсветка, профили) — в конце своего ряда
   });
   rows.sort((a, b) => a.stage - b.stage || a.nc - b.nc || a.wi - b.wi || a.dist - b.dist);

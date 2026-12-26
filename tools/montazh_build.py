@@ -243,6 +243,17 @@ def build(folder, out_dir, title):
             f = np.array([0, 0, 1.0])
         fronts[m['key']] = nz(f)
     gfront = nz(S.front_dir(model, [p for p in parts if p['cls'] != 'TFastener']))
+    # блок без задней стенки (доборы, фальш-планки, двери отдельно): перед — по нормали его фасадов, а не по габариту
+    for m in model.modules:
+        if any(category(p) == 'back' for p in m['parts']):
+            continue
+        ar = np.zeros(3)
+        for p in m['parts']:
+            if category(p) == 'front' and p.get('fr') and p.get('box'):
+                s_ = sorted(np.array(p['box'][1], float) - np.array(p['box'][0], float))
+                ar += np.abs(nz(p['fr']['z'])) * float(s_[1] * s_[2])
+        if ar.sum() > 0 and nz(ar) @ np.abs(gfront) > 0.9:
+            fronts[m['key']] = gfront
 
     mod_center = {m['key']: (np.array(m['box'][0]) + np.array(m['box'][1])) / 2 for m in model.modules if m.get('box')}
 
@@ -279,6 +290,12 @@ def build(folder, out_dir, title):
         return sum(cs) / len(cs)
 
     def ctx_center(q):
+        # фасад, стоящий лицом вперёд: изнанка всегда со стороны корпуса — даже если двери лежат отдельным блоком
+        # (тогда центр блока в той же плоскости и сторона по нему не определяется)
+        if category(q) == 'front' and q.get('fr') and q.get('box'):
+            f = fronts.get(q.get('mod'), gfront)
+            if abs(nz(q['fr']['z']) @ f) > 0.7:
+                return (np.array(q['box'][0], float) + np.array(q['box'][1], float)) / 2 - f * 300
         nb = near_center(q)
         if nb is not None:
             return nb
@@ -316,17 +333,39 @@ def build(folder, out_dir, title):
     links = collections.defaultdict(set)
     fasts = []
     ftypes = {}
+    mirror_of = {}
+    # образец сетки каждого типа: у парной фурнитуры (направляющие Л/П) вторая — зеркальная по своей оси X,
+    # одной сеткой на обе стороны её рисовать нельзя (правая вылезает вперёд сквозь фасад)
+    samples = {}
+    for p in parts:
+        if p['cls'] == 'TFastener' and p.get('fr') and p.get('obj'):
+            samples.setdefault((p['name'] or '').strip(), p)
+
+    def mirrored(p, smp):
+        if smp is None or smp is p:
+            return False
+        a0, a1 = p['fr']['lmin'], p['fr']['lmax']
+        b0, b1 = smp['fr']['lmin'], smp['fr']['lmax']
+        return (abs(a0[0] + b1[0]) < 0.6 and abs(a1[0] + b0[0]) < 0.6 and abs(a0[0] - b0[0]) > 5
+                and all(abs(a0[k] - b0[k]) < 0.6 and abs(a1[k] - b1[k]) < 0.6 for k in (1, 2)))
+
     for p in parts:
         if p['cls'] != 'TFastener' or not p.get('fr'):
             continue
         fr = p['fr']
         name = (p['name'] or '').strip()
+        smp = samples.get(name)
+        mir = mirrored(p, smp)
+        if mir:
+            name += ' (зеркальная)'
         kind = fast_kind(name)
         O = np.array(fr['o'], float)
         X = nz(fr['x'])
         L0, L1 = float(fr['lmin'][0]), float(fr['lmax'][0])
         if name not in ftypes:
             ftypes[name] = {'name': name, 'kind': kind, 'art': p.get('art') or ''}
+            if mir:
+                mirror_of[name] = smp
         rec = {'t': name, 'o': [r1(x) for x in O], 'x': [round(float(x), 4) for x in X],
                'y': [round(float(x), 4) for x in nz(fr['y'])], 'z': [round(float(x), 4) for x in nz(fr['z'])],
                'l0': r1(L0), 'l1': r1(L1),
@@ -518,7 +557,10 @@ def build(folder, out_dir, title):
             out.append(rec)
         holes[p['id']] = out
         n_drill += len(out)
-    if n_drill:
+    if n_drill:   # выгрузка с присадкой: у детали без сверления отверстий нет (расчётные по крепежу не показываем)
+        for p in parts:
+            if p['id'] in ppanel and not p.get('drill'):
+                holes[p['id']] = []
         print('присадка из Базиса: %d отв.' % n_drill)
 
     # ---- фурнитура: деталь-основа и привязка
@@ -727,7 +769,7 @@ def build(folder, out_dir, title):
 
     # крепёж — по одной сетке на тип (из образца), экземпляры ставит просмотрщик
     for name, ft in ftypes.items():
-        smp = next((p for p in parts if p['cls'] == 'TFastener' and p['name'].strip() == name and p.get('obj')), None)
+        smp = mirror_of.get(name) or samples.get(name)
         ft['mesh'] = None
         if smp is None:
             continue
@@ -738,6 +780,8 @@ def build(folder, out_dir, title):
         O = np.array(fr['o'], float)
         R = np.stack([nz(fr['x']), nz(fr['y']), nz(fr['z'])])
         T = ((np.asarray(m.vertices, float) - O) @ R.T)[np.asarray(m.faces)]
+        if name in mirror_of:
+            T = (T * np.array([-1.0, 1.0, 1.0]))[:, ::-1]   # зеркало + обход граней обратно наружу
         if len(T) > 600:
             T = decimate(T, 0.8)
         pos, nrm, uv, idx = build_primitive(T, None, None, crease_deg=40)
@@ -746,6 +790,29 @@ def build(folder, out_dir, title):
         glb.g['nodes'][0]['children'].pop()
         ft['mesh'] = len(glb.g['meshes']) - 1
         ft['meshName'] = 'fast:' + name
+
+    # ящики со сквозной нумерацией (1.10, 1.11 … у всех ящиков модуля одинаковые): собираем по блокам «Ящик»
+    # внутри покупных направляющих — новый ящик начинается, когда номер детали повторился
+    cur, cnt = {}, collections.Counter()
+    for p in parts:
+        pth, rec = p.get('path') or [], info_parts.get(p['id'])
+        if rec is None or p['cls'] == 'TFastener' or not rec.get('mod'):
+            continue
+        num, m = rec.get('num') or '', rec['mod']
+        if re.match(r'^ящик\b', pth[-1] if pth else '', re.I) and p['cls'] == 'TFurnPanel':
+            if len(num.split('.')) != len(m.split('.')) + 1:
+                continue
+            if m not in cur or num in cur[m]['nums']:
+                cnt[m] += 1
+                cur[m] = {'u': '%s-%d' % (m, cnt[m]), 'nums': set(), 'y0': p['box'][0][1], 'y1': p['box'][1][1]}
+            c = cur[m]
+            c['nums'].add(num)
+            c['y0'], c['y1'] = min(c['y0'], p['box'][0][1]), max(c['y1'], p['box'][1][1])
+            rec['u'] = c['u']
+        elif m in cur and rec['cat'] == 'hw' and re.search(r'направляющ', p['name'] or '', re.I):
+            yc = (p['box'][0][1] + p['box'][1][1]) / 2
+            if cur[m]['y0'] - 5 <= yc <= cur[m]['y1'] + 5:
+                rec['u'] = cur[m]['u']
 
     # чертёж детали: контур, кромка, отверстия в координатах листа (вид изнутри, длинной стороной — горизонтально)
     for pid, rec in info_parts.items():
