@@ -1712,7 +1712,65 @@ function modFrame(nd) {   // оси модуля: вдоль стены (run), �
   const right = front.clone().cross(new THREE.Vector3(0, 1, 0)).multiplyScalar(-1);   // вправо, если смотреть на модуль спереди
   return { W, ax, run, fs, front, right, mb };
 }
-// шаги внутри модуля: дно → боковины → крыша → задняя стенка → полки → фурнитура → ящики → фасады → техника
+// корпус на шкантах, ХДФ в пазу: первая боковина с дном → полки → ХДФ → крыша → вторая боковина (26.12.2026)
+// вертикальная стойка на шкантах держит соседние горизонтали одним узлом: узел с дном идёт с дном, узел с крышей — с крышей
+// возвращает Map деталь → [шаг, порядок в шаге] или null, если конструкция другая (тогда обычный порядок)
+function asmPlan(nd, pids, Fr) {
+  const R = Fr.run, own = new Set(pids), kind = new Map(INFO.ftypes.map((t) => [t.name, t.kind]));
+  const P = (pi) => INFO.parts[PIDS[pi]], nm = (pi) => (P(pi).n || '').toLowerCase();
+  const pan = pids.filter((pi) => P(pi).cat === 'carcass').map((pi) => {
+    const b = pbx(pi), s = { x: b.x1 - b.x0, y: b.y1 - b.y0, z: b.z1 - b.z0 }, th = Math.min(s.x, s.y, s.z);
+    return { pi, b, s, t: th === s.y ? 'h' : th === s[R] ? 'v' : 'f' };
+  });
+  const sides = pan.filter((q) => q.t === 'v' && /боков/.test(nm(q.pi)));
+  if (sides.length !== 2) return null;
+  sides.sort((a, b) => (ctr(a.b, R) - ctr(b.b, R)) * Fr.right[R]);   // первая — левая, если смотреть спереди
+  const [A, B] = sides, link = new Map(), pins = new Set();
+  for (const fi of allFasts(nd)) {
+    const k = kind.get(INFO.fasts[fi].t), ins = (INFO.fasts[fi].in || []).map((id) => PIDX.get(id)).filter((x) => own.has(x));
+    if (k === 'shelfpin') { ins.forEach((x) => pins.add(x)); continue; }
+    if (k !== 'dowel' && k !== 'confirmat') continue;
+    for (const a of ins) for (const b of ins) if (a !== b) { if (!link.has(a)) link.set(a, new Map()); const m = link.get(a); if (m.get(b) !== 'dowel') m.set(b, k); }
+  }
+  const L = (a, b) => link.get(a)?.get(b);
+  const lo = Math.min(A.b[R + '1'], B.b[R + '1']) - 1, hi = Math.max(A.b[R + '0'], B.b[R + '0']) + 1;
+  const mid = pan.filter((q) => q !== A && q !== B && q.b[R + '0'] >= lo && q.b[R + '1'] <= hi);
+  const dow = (q) => q.t === 'h' && L(q.pi, A.pi) === 'dowel' && L(q.pi, B.pi) === 'dowel';
+  const bot = mid.find((q) => /^дно/.test(nm(q.pi)) && dow(q)), top = mid.find((q) => /крыш/.test(nm(q.pi)) && dow(q));
+  const backs = pids.filter((pi) => P(pi).cat === 'back');
+  if (!bot || !top || !backs.length || !backs.every((pi) => pbx(pi).y1 > top.b.y0 + 1 && pbx(pi).y0 < bot.b.y1 - 1)) return null;
+  const node = (q0) => { const got = new Set([q0.pi]), st = [q0.pi]; while (st.length) { const a = st.pop(); for (const q of mid) if (!got.has(q.pi) && L(a, q.pi)) { got.add(q.pi); st.push(q.pi); } } return got; };
+  const nb = node(bot), nt = node(top);
+  if (nb.has(top.pi)) return null;                                   // стойка во всю высоту — другой порядок
+  const out = new Map();
+  out.set(A.pi, ['side1', 0]);
+  for (const q of mid) {
+    const pi = q.pi, y = q.b.y0;
+    if (nb.has(pi)) out.set(pi, ['side1', 1 + y / 1e4]);
+    else if (nt.has(pi)) out.set(pi, ['top', y]);
+    else if (/цокол/.test(nm(pi))) out.set(pi, ['side1', 2]);
+    else if (q.t === 'h' && pins.has(pi) && !link.has(pi)) out.set(pi, ['loose', y]);
+    else if (q.t === 'h') out.set(pi, ['shelf', y]);
+    else if (q.t === 'v' && !link.has(pi)) out.set(pi, ['shelf', 1e5 + y]);   // накладка под петли — между полками, после них
+    else return null;
+  }
+  backs.forEach((pi) => out.set(pi, ['back', 0]));
+  out.set(B.pi, ['side2', 0]);
+  const many = (g) => mid.filter((q) => g.has(q.pi)).length > 1, any = (k, f) => [...out].some(([pi, v]) => v[0] === k && f(pi));
+  const pad = any('shelf', (pi) => /накладк/.test(nm(pi))), sh = any('shelf', (pi) => !/накладк/.test(nm(pi)));
+  out.names = {
+    side1: [1, many(nb) ? 'Дно со стойкой и полкой — узлом, на первую боковину' : 'Первая боковина и дно'],
+    shelf: [2, (sh ? 'Полки на шкантах' : '') + (sh && pad ? ', ' : '') + (pad ? 'накладка под петли' : '')],
+    back: [3, 'Задняя стенка ХДФ — в паз, до крыши'],
+    top: [3.5, many(nt) ? 'Крыша со стойкой и полкой — узлом' : 'Крыша'],
+    side2: [4, 'Вторая боковина — закрыть корпус'],
+    loose: [5, 'Полки на полкодержателях'],
+  };
+  out.wide = Math.abs(ctr(B.b, R) - ctr(A.b, R));   // пара держателей штанги одной моделью достаёт до обеих боковин
+  out.to2 = new THREE.Vector3(); out.to2[R] = Math.sign(ctr(B.b, R) - ctr(A.b, R));
+  return out;
+}
+// шаги внутри модуля: дно → боковины → крыша → задняя стенка → полки → фурнитура → ящики → фасады → техника (корпус на шкантах — asmPlan)
 function stepsOf(nd) {
   const pids = allPids(nd), own = new Set(pids), Fr = modFrame(nd), mb = Fr.mb;
   const D = { down: new THREE.Vector3(0, -1, 0), up: new THREE.Vector3(0, 1, 0), front: Fr.front, back: Fr.front.clone().negate() };
@@ -1731,7 +1789,13 @@ function stepsOf(nd) {
     .sort((a, b) => a.localeCompare(b, 'ru', { numeric: true }));
   // встраиваемая техника (холодильник, ПММ) — до фасадов: фасад крепится к её двери; вся техника модуля — одним шагом
   const builtIn = pids.some((pi) => { const p = INFO.parts[PIDS[pi]]; return p.cat === 'appliance' && /холодил|посудом|пмм|морозил/i.test(p.n + ' ' + (p.blk || '')); });
+  const asm = INFO.asm ? asmPlan(nd, pids, Fr) : null;   // ссылки, собранные до 26.12.2026, — прежний порядок
+  if (asm) {
+    D.s2 = asm.to2; D.s1 = asm.to2.clone().negate();
+    [...asm].sort((a, b) => a[1][1] - b[1][1]).forEach(([pi, [k]]) => { const [ord, name] = asm.names[k]; add('a:' + k, ord, name, pi, k === 'side1' && !steps.has('a:side1') ? 's1' : k === 'loose' || /накладк/i.test(INFO.parts[PIDS[pi]].n) ? 'front' : 's2'); });
+  }
   for (const pi of pids) {
+    if (asm && asm.has(pi)) continue;
     const p = INFO.parts[PIDS[pi]], n = (p.n || '').toLowerCase(), b = pbx(pi);
     if (p.cat === 'hw' || p.cat === 'profile') {
       if (p.host && PIDX.has(p.host) && own.has(PIDX.get(p.host))) { hosted.push([pi, PIDX.get(p.host)]); continue; }
@@ -1758,7 +1822,7 @@ function stepsOf(nd) {
     else put(SIDES, pi);
   }
   for (const [pi, host] of hosted) {   // фурнитура — вместе со своей деталью
-    const key = where.get(host); if (!key) { put(HW, pi); continue; }
+    const key = where.get(host), hb = pbx(pi); if (!key || (asm && hb[Fr.run + '1'] - hb[Fr.run + '0'] > asm.wide - 40)) { put(HW, pi); continue; }
     const S0 = steps.get(key), hd = S0.list.find((x) => x.pi === host);
     S0.list.push({ pi, dir: (hd ? hd.dir : Fr.front).clone() });
   }

@@ -829,7 +829,7 @@ def build(folder, out_dir, title):
 
     os.makedirs(out_dir, exist_ok=True)
     glb.save(os.path.join(out_dir, 'model.glb'))
-    info = {'title': title, 'front': [round(float(x), 4) for x in gfront], 'tree': tree,
+    info = {'asm': 1, 'title': title, 'front': [round(float(x), 4) for x in gfront], 'tree': tree,
             'parts': info_parts, 'fasts': fasts, 'ftypes': list(ftypes.values())}
     # помещение (стены, пол) — габарит слоя «Помещение» из выгрузки
     try:
